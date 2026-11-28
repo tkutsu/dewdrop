@@ -176,9 +176,11 @@ BarItem {
                 // icon that fills its box is drawn smaller whoever sent it.
                 ink: Theme.iconInk
                 scale: press.scale
-                transform: Translate {
-                    y: entry.shift
-                }
+                // Shrinks with the module as it folds, like a Glyph does.
+                transform: [
+                    ModuleIconScale { icon: icon },
+                    Translate { y: entry.shift }
+                ]
             }
 
             // Full height rather than centred: a Glyph centres its ink against
