@@ -169,10 +169,6 @@ function tidy(text) {
         .replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\u3164\ufeff\uffa0]/g, "")
         // Gmail's stand-ins for pictures it did not inline.
         .replace(/\[(?:image|cid):[^\]\n]*\]/gi, "")
-        // A style sheet a sender's converter wrote into the plain part
-        // (Microsoft Rewards): "a, a:link { text-decoration:none; }". A
-        // rule needs a "property: value;" inside, so prose in braces stays.
-        .replace(/(?:[.#]?[a-z][\w-]*(?::{1,2}[\w-]+)*[^\S\n]*,\s*)*[.#]?[a-z][\w-]*(?::{1,2}[\w-]+)*\s*\{\s*(?:[-\w]+\s*:[^{};]*;\s*)+(?:[-\w]+\s*:[^{};]*)?\}/gi, "")
         // Rules drawn in characters.
         .replace(/^[^\S\n]*[-=_*~•·|#.]{3,}[^\S\n]*$/gm, "")
         .replace(/[^\S\n]+$/gm, "")

@@ -296,14 +296,6 @@ class EmailTests(unittest.TestCase):
         self.check('EmailText.tidy("A\\u200b\\u034f\\u00adB\\u200c") === "AB"')
         self.check('EmailText.tidy("Logo [image: Shop logo]\\nText") === "Logo\\nText"')
         self.check('EmailText.tidy("Top\\n------------\\nBottom\\n\\n\\n\\nEnd") === "Top\\n\\nBottom\\n\\nEnd"')
-        # A style sheet leaked into a plain part goes; braces in prose and code stay.
-        css = ("Update sup, sub { font-size:100%\n!important; } sup { mso-text-raise:10%; } table, td {\n"
-               "border-collapse:collapse; } a, a:link, a:visited { text-decoration:none; } .h-display, .h-display-2 { font-family:\n"
-               "'Open Sans', Arial, sans-serif !important; }\n\nYour points expire soon.")
-        self.check('EmailText.tidy(' + json.dumps(css) + ') === "Update\\n\\nYour points expire soon."')
-        self.check('EmailText.tidy("p { color: red }") === "p { color: red }"')
-        self.check('EmailText.tidy("Open {9:00} daily") === "Open {9:00} daily"')
-        self.check('EmailText.tidy("if (x) { y(); }") === "if (x) { y(); }"')
         # Addresses in angle brackets are not tags; the emoji joiner stays.
         self.check('EmailText.tidy("From <s@example.com>") === "From <s@example.com>"')
         self.check('EmailText.tidy("\\ud83d\\udc68\\u200d\\ud83d\\udcbb") === "\\ud83d\\udc68\\u200d\\ud83d\\udcbb"')
