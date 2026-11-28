@@ -773,35 +773,54 @@ GoogleService {
         }
     }
 
-    // Large inline bodies live behind Gmail's attachment endpoint too.
     // The HTML part first: it is what the sender wrote and checked, where
     // the plain one is often a converter's afterthought (Microsoft's
-    // carries its style sheet as text, Metaboard's only its title).
+    // carries its style sheet as text, Metaboard's only its title). A
+    // forwarded message's parts only when the mail has no text of its own.
     function loadText(id: string, payload: var, then: var, failed: var): void {
-        const types = ["text/html", "text/plain"];
+        const choices = [["text/html", false], ["text/plain", false], ["text/html", true], ["text/plain", true]];
         const attempt = function (index) {
-            if (index === types.length) {
+            if (index === choices.length) {
                 then("");
                 return;
             }
-            const p = EmailText.mimePart(payload, types[index]);
-            if (!p) {
-                attempt(index + 1);
-                return;
-            }
-            const decoded = function (data) {
-                const clean = EmailText.body(data ?? "", types[index] === "text/html");
+            const [type, forwarded] = choices[index];
+            const parts = EmailText.mimeParts(payload, type, forwarded);
+            const texts = [];
+            const next = function () {
+                if (texts.length < parts.length) {
+                    root.partText(id, parts[texts.length], text => {
+                        texts.push(text);
+                        next();
+                    }, failed);
+                    return;
+                }
+                const clean = parts.length > 0 ? EmailText.clean(texts.join(type === "text/html" ? "<br>" : "\n\n"), type === "text/html") : "";
                 if (clean !== "")
                     then(clean);
                 else
                     attempt(index + 1);
             };
-            if (p.body.data)
-                decoded(p.body.data);
-            else
-                root.send("GET", `${root.api}/messages/${id}/attachments/${encodeURIComponent(p.body.attachmentId)}?fields=data`, null, body => decoded(body?.data), failed);
+            next();
         };
         attempt(0);
+    }
+
+    // A part's text: its body inline, or behind Gmail's attachment endpoint
+    // when it is large, read in its own charset.
+    function partText(id: string, part: var, then: var, failed: var): void {
+        const read = function (data) {
+            data = (data ?? "").slice(0, EmailText.partLimit);
+            const charset = EmailText.charset(part, data);
+            if (charset === "")
+                then(EmailText.decoded(data));
+            else
+                transcoder.createObject(root, { charset: charset, data: data, done: then }).running = true;
+        };
+        if (part.body.data)
+            read(part.body.data);
+        else
+            root.send("GET", `${root.api}/messages/${id}/attachments/${encodeURIComponent(part.body.attachmentId)}?fields=data`, null, body => read(body?.data), failed);
     }
 
     // --- opening -------------------------------------------------------------
@@ -1033,6 +1052,36 @@ GoogleService {
                     root.trouble = `Could not save ${download.part.name}: ${why.text.trim().split("\n").pop() || "the download failed"}`;
                 download.landed(code === 0 ? saved.text.trim() : "");
                 download.destroy();
+            }
+        }
+    }
+
+    // QML reads only UTF-8, so a part in any other charset goes through
+    // iconv. Characters iconv cannot read are left out, and a charset it
+    // does not know leaves the part read as UTF-8 after all.
+    Component {
+        id: transcoder
+
+        Process {
+            id: transcode
+
+            property string charset
+            property string data
+            property var done
+
+            command: ["sh", "-c", "base64 -d | iconv -c -f \"$1\" -t UTF-8", "sh", transcode.charset]
+            stdinEnabled: true
+            stdout: StdioCollector {
+                id: transcoded
+            }
+            stderr: StdioCollector {}
+            onStarted: {
+                transcode.write(EmailText.standard(transcode.data));
+                transcode.stdinEnabled = false;
+            }
+            onExited: {
+                transcode.done(transcoded.text !== "" ? transcoded.text : EmailText.decoded(transcode.data));
+                transcode.destroy();
             }
         }
     }

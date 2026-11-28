@@ -54,6 +54,8 @@ STATE = '''
     property string copied: ""
     function copy(text) { copied = text; }
     QtObject { id: card; function createObject(parent, props) { root.cards.push(props); return props; } }
+    property var transcodes: []
+    QtObject { id: transcoder; function createObject(parent, props) { root.transcodes.push(props); return props; } }
     property bool otherWanted: false
     property var categories: ["primary"]
     property var pending: []
@@ -262,6 +264,9 @@ class EmailTests(unittest.TestCase):
         self.check('EmailText.unentity("&unknown; &constructor; &toString; &amp;lt; &#38;amp;") === "&unknown; &constructor; &toString; &lt; &amp;"')
         self.check('EmailText.unentity("&NotEqualTilde;&ZeroWidthSpace;&#128;") === "≂̸\\u200b€"')
         self.check('EmailText.unentity("<b> &lt;b&gt;\\nline") === "<b> <b>\\nline"')
+        # The few HTML reads without a semicolon, but not inside a word or a link's query; one pass.
+        self.check('EmailText.unentity("Fish &amp chips &copy 2026 &#39x&#39 ?a=1&copy=2 &notit &Copy") === "Fish & chips © 2026 \\\'x\\\' ?a=1&copy=2 &notit &Copy"')
+        self.check('EmailText.unentity("&amp;copy &amp;lt;") === "&copy &lt;"')
 
     def test_html_layout_and_links(self):
         html = '<head>hidden</head><style>x</style><!-- hidden --><div> One </div>\n    <div> Two&nbsp; &copy; </div><a href="https://example.com?a=1&amp;b=2">Visit</a><script>hidden</script>'
@@ -277,14 +282,21 @@ class EmailTests(unittest.TestCase):
     def test_hostile_markup_reads_in_linear_time(self):
         # Thousands of openings with no closing tag sent each pattern on to
         # the end of the mail once per opening: seconds on the bar's thread.
-        for piece, count in (('<span style=\\"display:none\\">x', 8000), ('<a href=https://x.y>x', 8000),
-                             ('<!--x', 8000), ('<br x', 20000), ('<p x', 20000)):
-            expression = f'(() => {{ const t = Date.now(); const s = EmailText.tidy(EmailText.untag("{piece}".repeat({count}))); return [Date.now() - t, s.length]; }})()'
+        # Each reads as a browser shows it: a hidden element, comment, tag or
+        # quote left open hides the rest of the mail; an open link does not.
+        for piece, count, shown in (('<span style=\\"display:none\\">x', 8000, False), ('<a href=https://x.y>x', 8000, True),
+                                    ('<!--x', 8000, False), ('<br x', 20000, False), ('<p x', 20000, False),
+                                    ('<a x=\\"', 20000, False), ('<a x=\\"y\\">t</a>', 20000, True), ('<span>x', 20000, True),
+                                    ('</div>', 20000, False), ('<style>.a{display:none}/*', 5000, False), ('<select><option>x', 10000, True)):
+            expression = f'(() => {{ const t = Date.now(); const s = EmailText.clean("{piece}".repeat({count}), true); return [Date.now() - t, s.length]; }})()'
             took, length = self.js('return ' + expression + ';').toVariant()
             self.assertLess(took, 400, f'{piece!r} x{count} took {took} ms')
-            self.assertGreater(length, 0, f'{piece!r} x{count} read as nothing')
-        # A closed hidden element still goes, after unclosed ones before it.
-        self.check('EmailText.untag("<span style=\\"display:none\\">a<span style=\\"display:none\\">b</span>Seen") === "Seen"')
+            self.assertEqual(length > 0, shown, f'{piece!r} x{count} read as {length} characters')
+        took = self.js('const t = Date.now(); EmailText.unquote("From: x\\n".repeat(20000)); return Date.now() - t;')
+        self.assertLess(took, 400)
+        # A hidden element hides what is nested in it, and one left open the rest.
+        self.check('EmailText.untag("<div style=\\"display:none\\"><div>a</div><div>b</div>still hidden</div>Seen") === "Seen"')
+        self.check('EmailText.untag("<p>Top</p><span style=\\"display:none\\">a<span style=\\"display:none\\">b</span>Hidden") === "Top"')
         self.check('EmailText.untag("<!-- open <p>Kept</p>") .includes("Kept")')
 
     def test_mail_text_is_tidied(self):
@@ -292,9 +304,12 @@ class EmailTests(unittest.TestCase):
         html = '<div style="display:none;max-height:0">Preview &zwnj;&nbsp;&#847;</div><p>Hello</p><p>Second</p><ul><li>One</li><li>Two</li></ul><title>T</title>'
         self.check('EmailText.untag(' + json.dumps(html) + ') === "Hello\\n\\nSecond\\n\\n• One\\n• Two"')
         self.check('EmailText.untag("<div style=\\"mso-hide:all\\">Outlook</div><div>Seen</div>") === "Seen"')
-        # A plain part that is HTML, written-out tags, invisible padding, placeholders and rules.
-        self.check('EmailText.tidy("<p>Hi</p><br>there") === "Hi\\n\\nthere"')
-        self.check('EmailText.tidy("Hi &lt;br&gt;".replace("&lt;br&gt;", "<br/>") + " there").indexOf("<") < 0')
+        # A plain part that is HTML is read as HTML; one that only mentions a tag keeps it.
+        self.check('EmailText.clean("<p>Hi</p><br>there", false) === "Hi\\n\\nthere"')
+        self.check('EmailText.clean("Dear Ann,<html><body><p>Hi</p></body></html>", false) === "Dear Ann,\\nHi"')
+        self.check('EmailText.clean("Wrap it in a <div> and close with </div> ok", false) === "Wrap it in a <div> and close with </div> ok"')
+        self.check('EmailText.clean("<https://example.com> is the site", false) === "<https://example.com> is the site"')
+        # Invisible padding, placeholders and rules.
         self.check('EmailText.tidy("A\\u200b\\u034f\\u00adB\\u200c") === "AB"')
         self.check('EmailText.tidy("Logo [image: Shop logo]\\nText") === "Logo\\nText"')
         self.check('EmailText.tidy("Top\\n------------\\nBottom\\n\\n\\n\\nEnd") === "Top\\n\\nBottom\\n\\nEnd"')
@@ -330,6 +345,82 @@ class EmailTests(unittest.TestCase):
         self.assertEqual(self.text_of(payload), "Καλημέρα 😀\n\nHello")
         self.check('EmailText.utf8([0xf4,0xbf,0xbf,0xbf,0xed,0xa0,0x80,0xc0,0xaf,0xe2]) === "�".repeat(10)')
         self.assertEqual(self.text_of(None), "")
+
+    def reads(self, text, expected, html=True):
+        got = self.js(f'return EmailText.plain(EmailText.clean({json.dumps(text)}, {"true" if html else "false"}));')
+        self.assertEqual(got, expected, text)
+
+    def test_what_the_sender_hid_stays_hidden(self):
+        self.reads('<div style="font-family:\'Helvetica Neue\',Arial;display:none">Preview</div><p>Real</p>', 'Real')
+        self.reads('<div style="opacity:0;color:transparent">Preview</div><div hidden>Copy</div><p>Real</p>', 'Real')
+        self.reads('<span style="font:0/0 a">gone</span><span style="font-size:0px">gone</span>Seen', 'Seen')
+        # A template's columns sit in a wrapper of font size 0 and set their own.
+        self.reads('<table><tr><td style="font-size:0"> <div style="display:inline-block;font-size:14px">Left</div> <div style="font-size:14px">Right</div> </td></tr></table>', 'Left\nRight')
+        self.reads('<div style="visibility:hidden">no <span style="visibility:visible">yes</span></div>', 'yes')
+        # A style sheet's hiding classes, bar the copies one screen size shows.
+        css = '<style>.hide{display:none} .strong{display:none !important} @media (max-width:600px){.desk{display:none}}</style>'
+        self.reads(css + '<div class="x hide">Hidden</div><div class=desk>Desk</div><div class=hide style="display:block">Inline wins</div><div class=strong style="display:block">Important wins</div>', 'Desk\nInline wins')
+        self.reads('<p hidden>gone<p>shown', 'shown')
+
+    def test_layout_a_browser_keeps(self):
+        self.reads('<p>Code:</p><pre>\nline 1\n  indented\n\nline 4</pre>end', 'Code:\n\nline 1\n  indented\n\nline 4\n\nend')
+        self.reads('<div style="white-space: pre-line">a\n   b</div>', 'a\nb')
+        self.reads('<ol><li>First<li>Second</ol><ol start=5><li>Five</li></ol>', '1. First\n2. Second\n\n5. Five')
+        self.reads('<ul><li>A<ul><li>B</li></ul></li><li>C</li></ul>', '• A\n  • B\n• C')
+        self.reads('<h1>Title</h1>Intro<h2>Sub</h2>Text', 'Title\n\nIntro\n\nSub\n\nText')
+        self.reads('<select><option>One</option><option selected>Two</option></select><button>Go</button><input type=submit value=Send>x', 'Two Go Send x')
+        # Markup a browser reads as text, and ">" inside an attribute.
+        self.reads('<p>Use &lt;br&gt; &amp; &lt;div&gt;</p>', 'Use <br> & <div>')
+        self.reads('<p>if a < b and c > d</p>', 'if a < b and c > d')
+        self.reads('<a href="https://example.com/?a=1>2" title="x > y">Click</a> after', 'Click (https://example.com/?a=1>2) after')
+        self.reads('<script>if (a<b) { x = "</div><p>" }</script><p>Body</p><style>.x{color:red}', 'Body')
+
+    def test_replies_in_other_clients_and_languages(self):
+        self.reads('Sounds good\n\n________________________________\nFrom: Ann <ann@example.com>\nSent: Monday\nTo: Tom\nSubject: Re: x\n\nolder', 'Sounds good', html=False)
+        self.reads('<div>Sounds good</div><hr><div><b>From:</b> Ann<br><b>Sent:</b> Monday<br><b>Subject:</b> RE: x</div><div>older</div>', 'Sounds good')
+        self.reads('Εντάξει\n\nΑπό: Ann\nΣτάλθηκε: Δευτέρα\nΘέμα: RE: x\n\nπαλιό', 'Εντάξει', html=False)
+        self.reads('Ok\n\n-----Original Message-----\nFrom: Ann\nolder', 'Ok', html=False)
+        for line in ('Am 01.01.2026 um 10:00 schrieb Ann <ann@example.com>:', 'Le lun. 1 janv. 2026 à 10:00, Ann <ann@example.com> a écrit :',
+                     'El lun, 1 ene 2026 a las 10:00, Ann (<ann@example.com>) escribió:', 'On 1 Jan 2026, at 10:00, Ann <ann@example.com> wrote:'):
+            self.reads(f'Thanks\n\n{line}\n> old', 'Thanks', html=False)
+        # Forwards are read, not cut.
+        self.reads('FYI\n\nFrom: Ann\nSent: Monday\nSubject: FW: x\n\nnews', 'FYI\n\nFrom: Ann\nSent: Monday\nSubject: FW: x\n\nnews', html=False)
+        self.reads('<div>FYI</div><div class="gmail_quote"><div>---------- Forwarded message ---------<br>From: Ann</div><p>News</p></div>', 'FYI\n---------- Forwarded message ---------\nFrom: Ann\nNews')
+        self.reads('<div>See</div><div>Begin forwarded message:</div><blockquote type="cite"><div>Old news</div></blockquote>', 'See\nBegin forwarded message:\nOld news')
+        # A history with nothing over it is all there is; a lone comparison is no quote.
+        self.reads('From: Ann\nSent: Monday\nSubject: Re: x\n\nonly this', 'From: Ann\nSent: Monday\nSubject: Re: x\n\nonly this', html=False)
+        self.reads('Results:\n> 5 items found\nok\n> quoted\n> lines', 'Results:\n> 5 items found\nok', html=False)
+        self.reads('On Monday the boss wrote: we ship.\nMore', 'On Monday the boss wrote: we ship.\nMore', html=False)
+
+    def test_parts_in_other_charsets(self):
+        def part(charset, data, kind='text/plain'):
+            return {'mimeType': kind, 'headers': [{'name': 'Content-Type', 'value': f'{kind}; charset="{charset}"'}], 'body': {'data': data}}
+        for charset, named in (('ISO-8859-7', 'iso-8859-7'), ('UTF-8', ''), ('us-ascii', ''), ('iso-8859-1', 'windows-1252'), ('x;rm', 'x')):
+            self.assertEqual(self.js(f'return EmailText.charset({json.dumps(part(charset, ""))}, "");'), named)
+        meta = encoded('<html><head><meta http-equiv=Content-Type content="text/html; charset=windows-1253"></head>')
+        self.assertEqual(self.js(f'return EmailText.charset({json.dumps({"mimeType": "text/html", "body": {"data": meta}})}, {json.dumps(meta)});'), 'windows-1253')
+        # Greek in ISO-8859-7 goes to iconv as standard base64; its UTF-8 answer is the text.
+        greek = base64.urlsafe_b64encode(bytes([0xc3, 0xe5, 0xe9, 0xdc])).decode().rstrip('=')
+        self.js('sut.fixtureText = "pending"; sut.loadText("m", ' + json.dumps(part('iso-8859-7', greek)) + ', t => sut.fixtureText = t, why => { throw Error(why); });')
+        self.check('sut.transcodes.length === 1 && sut.transcodes[0].charset === "iso-8859-7" && sut.fixtureText === "pending"')
+        self.assertEqual(base64.b64decode(self.js('return EmailText.standard(sut.transcodes[0].data);')), bytes([0xc3, 0xe5, 0xe9, 0xdc]))
+        self.js('sut.transcodes[0].done("Γειά");')
+        self.check('sut.fixtureText === "Γειά"')
+
+    def test_split_and_forwarded_parts(self):
+        # Apple Mail's text either side of a picture is one mail.
+        payload = {'mimeType': 'multipart/alternative', 'parts': [
+            {'mimeType': 'text/plain', 'body': {'data': encoded('One\n\nTwo')}},
+            {'mimeType': 'multipart/mixed', 'parts': [
+                {'mimeType': 'text/html', 'body': {'data': encoded('<p>One</p>')}},
+                {'mimeType': 'image/png', 'headers': [{'name': 'Content-Disposition', 'value': 'inline'}], 'body': {'attachmentId': 'img'}},
+                {'mimeType': 'text/html', 'body': {'data': encoded('<p>Two</p>')}}]}]}
+        self.assertEqual(self.text_of(payload), 'One\n\nTwo')
+        # The sender's own words come before a forwarded mail's, whatever their type.
+        forward = {'mimeType': 'message/rfc822', 'parts': [{'mimeType': 'text/html', 'body': {'data': encoded('<p>Forwarded</p>')}}]}
+        payload = {'mimeType': 'multipart/mixed', 'parts': [{'mimeType': 'text/plain', 'body': {'data': encoded('See below')}}, forward]}
+        self.assertEqual(self.text_of(payload), 'See below')
+        self.assertEqual(self.text_of({'mimeType': 'multipart/mixed', 'parts': [forward]}), 'Forwarded')
 
     def test_unread_chain_order_and_read_reply_exclusion(self):
         self.js('''
