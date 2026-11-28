@@ -141,6 +141,23 @@ ShellRoot {
                 popup.pinFound(popup.found[0]);
                 tryVerify(() => Zones.pinned.some(pin => pin.city === 'Istanbul'), 3000);
                 check(Zones.pinned.find(pin => pin.city === 'Istanbul').offset === 180, 'a zone outside the table is read by name');
+                // Up and Down from the field (stepResults, as its Keys handlers call it).
+                popup.typed = 'san'; wait(50);
+                const rows = popup.resultRows();
+                check(rows.length > 2, 'san finds several cities');
+                check(popup.stepResults(1) && popup.keyItem === rows[0], 'Down from the field starts at the first result');
+                check(popup.stepResults(1) && popup.keyItem === rows[1], 'and steps through them');
+                popup.setKey(null);
+                check(popup.stepResults(-1) && popup.keyItem === rows[rows.length - 1], 'Up from the field starts at the last result');
+                popup.setKey(rows[0]);
+                check(popup.stepResults(-1) && popup.keyItem === null, 'Up off the first result goes back to the field');
+                popup.setKey(rows[1]);
+                const second = popup.found[1].city;
+                popup.pinChosen(); wait(50);
+                check(Zones.pinned.some(pin => pin.city === second) && popup.typed === '', 'Enter pins the result the keys are on: ' + second);
+                check(!popup.stepResults(1), 'with nothing typed the keys travel as usual');
+                const fieldBox = field.parent;
+                check(fieldBox.x === 0 && fieldBox.width === map.width && field.x === Theme.popupInset, 'the field spans the body like the map, its text at the rows\\' inset');
                 popup.typed = 'Paris';
                 OpenPopup.dismiss(); wait(600);
                 OpenPopup.set(clock); wait(450);

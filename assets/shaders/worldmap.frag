@@ -20,6 +20,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 dayInk;
     vec4 nightInk;
     vec4 shadeInk;
+    // The corners' radius, the same as a row's fill and the city field's.
+    float radius;
 };
 layout(binding = 1) uniform sampler2D mask;
 
@@ -45,5 +47,9 @@ void main() {
     // Qt hands colours over premultiplied, so they stack with `over` as is.
     vec4 ink = mix(nightInk, dayInk, light(centre)) * cover;
     vec4 glow = shadeInk * light(p);
-    fragColor = (ink + glow * (1.0 - ink.a)) * qt_Opacity;
+    // Rounded at the corners, antialiased over a pixel.
+    vec2 q = abs(p - size * 0.5) - (size * 0.5 - radius);
+    float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    float inside = clamp(0.5 - edge, 0.0, 1.0);
+    fragColor = (ink + glow * (1.0 - ink.a)) * inside * qt_Opacity;
 }

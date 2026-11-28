@@ -47,6 +47,7 @@ Item {
         property color dayInk: Theme.label2
         property color nightInk: Qt.rgba(1, 1, 1, 0.16)
         property color shadeInk: Qt.rgba(1, 1, 1, 0.035)
+        property real radius: Theme.selectionRadius
     }
 
     // A pinned city is a filled mark; here is a ring; the city the pointer

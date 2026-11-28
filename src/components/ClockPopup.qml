@@ -45,6 +45,45 @@ Popup {
         root.typed = "";
     }
 
+    // The results' rows, top to bottom.
+    function resultRows(): var {
+        const rows = [];
+        for (let i = 0; i < results.count; i++)
+            if (results.itemAt(i))
+                rows.push(results.itemAt(i));
+        return rows;
+    }
+
+    // Up or Down while typing: into the results from their near end (Down
+    // the first, Up the last), not from the top or bottom of the popup, then
+    // through them; Up off the first goes back to the field. Anything else is
+    // the popup's ordinary key travel.
+    function stepResults(step: int): bool {
+        const rows = root.resultRows();
+        if (root.typed.trim() === "" || rows.length === 0)
+            return false;
+        const at = rows.indexOf(root.keyItem);
+        if (at < 0)
+            root.setKey(step > 0 ? rows[0] : rows[rows.length - 1]);
+        else if (at + step < 0)
+            root.setKey(null);
+        else if (at + step < rows.length)
+            root.setKey(rows[at + step]);
+        else
+            return false;
+        return true;
+    }
+
+    // Enter in the field: the result the keys are on, or else the first.
+    function pinChosen(): void {
+        const rows = root.resultRows();
+        const at = rows.indexOf(root.keyItem);
+        if (at >= 0)
+            root.pinFound(root.found[at]);
+        else if (root.found.length)
+            root.pinFound(root.found[0]);
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -168,14 +207,15 @@ Popup {
     }
 
     // Another city by name: any it goes by, old or in another language
-    // ("Constantinople", "Αθήνα"), from GeoNames' list. Enter takes the first.
+    // ("Constantinople", "Αθήνα"), from GeoNames' list. Enter takes the
+    // first, or the one the arrow keys are on. Its box spans the body as the
+    // map and a row's fill do, and its text starts where the rows' does.
     Item {
         width: root.bodyWidth
         height: 30
 
         Rectangle {
-            x: Theme.popupInset
-            width: parent.width - Theme.popupInset * 2
+            width: parent.width
             height: parent.height
             radius: Theme.selectionRadius
             color: Theme.well
@@ -186,8 +226,8 @@ Popup {
                 id: field
                 Accessible.name: "Add a city"
                 anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
+                anchors.leftMargin: Theme.popupInset
+                anchors.rightMargin: Theme.popupInset
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.fg
                 selectionColor: Theme.textSelection
@@ -206,10 +246,10 @@ Popup {
                     event.accepted = root.typed !== "";
                     root.typed = "";
                 }
-                Keys.onReturnPressed: if (root.found.length)
-                    root.pinFound(root.found[0])
-                Keys.onEnterPressed: if (root.found.length)
-                    root.pinFound(root.found[0])
+                Keys.onReturnPressed: root.pinChosen()
+                Keys.onEnterPressed: root.pinChosen()
+                Keys.onDownPressed: event => event.accepted = root.stepResults(1)
+                Keys.onUpPressed: event => event.accepted = root.stepResults(-1)
                 TextMenu { frame: field.parent }
 
                 PopupText {
@@ -237,6 +277,7 @@ Popup {
     }
 
     Repeater {
+        id: results
         model: root.found
 
         delegate: PopupRow {
