@@ -28,14 +28,19 @@ function city(zone) {
 // scripts/zones.sh's output: the local zone, whether the clock is synced, and
 // every zone with its place and offset.
 function parse(text) {
-    const out = { local: "", synced: null, zones: [] };
+    const out = { local: "", synced: null, zones: [], extra: {} };
     for (const line of text.split("\n")) {
         const words = line.trim().split(/\s+/);
         if (words[0] === "local")
             out.local = words[1] ?? "";
         else if (words[0] === "synced")
             out.synced = words[1] === "yes" ? true : words[1] === "no" ? false : null;
-        else if (words.length === 3) {
+        // A pinned city's zone that zone1970.tab does not list: no place.
+        else if (words.length === 3 && words[0] === "-") {
+            const minutes = offset(words[2]);
+            if (minutes !== null)
+                out.extra[words[1]] = minutes;
+        } else if (words.length === 3) {
             const place = coords(words[0]);
             const minutes = offset(words[2]);
             if (place && minutes !== null)
@@ -130,4 +135,68 @@ function place(fx, fy) {
 
 function spot(where) {
     return { x: (where.lon + 180) / 360, y: (north - where.lat) / (north - south) };
+}
+
+// Lower case without accents, as scripts/world-cities.py folds the names:
+// "Κωνσταντινούπολη" and "κωνσταντινουπολη" are the same search.
+function fold(text) {
+    return String(text).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+// assets/map/cities.tsv: name, country, zone, latitude, longitude,
+// population, then the folded names joined by "|".
+function cities(text) {
+    const out = [];
+    for (const line of text.split("\n")) {
+        if (line === "" || line[0] === "#")
+            continue;
+        const f = line.split("\t");
+        if (f.length >= 7)
+            out.push({ city: f[0], country: f[1], zone: f[2], lat: Number(f[3]), lon: Number(f[4]),
+                population: Number(f[5]), names: f[6].split("|") });
+    }
+    return out;
+}
+
+// The cities a typed name could mean, best first: one of its names exactly,
+// then one beginning with it, then its own name containing it; the bigger
+// city first inside each, as the list is already. Two letters only match a
+// whole name, and three are too few for a whole name to beat a bigger city
+// that begins with them ("san": Santiago before San, Mali).
+function search(list, typed, limit) {
+    const query = fold(typed);
+    if (query.length < 2)
+        return [];
+    const ranks = [[], [], [], [], []];
+    for (const place of list) {
+        const names = place.names;
+        if (names.includes(query) && query.length !== 3)
+            ranks[names[0] === query ? 0 : 1].push(place);
+        else if (query.length > 2) {
+            if (names[0].startsWith(query))
+                ranks[2].push(place);
+            else if (names.some(name => name.startsWith(query)))
+                ranks[3].push(place);
+            else if (names[0].includes(query))
+                ranks[4].push(place);
+        }
+    }
+    return [].concat(...ranks).slice(0, limit);
+}
+
+// A pin as Settings.worldClocks keeps it: a tz name alone (the zone's own
+// city), or a city with its zone and place.
+function pin(saved, zones) {
+    if (typeof saved === "string") {
+        const zone = zones.find(z => z.zone === saved);
+        return zone ? { city: zone.city, zone: zone.zone, lat: zone.lat, lon: zone.lon } : null;
+    }
+    if (saved && typeof saved.zone === "string" && typeof saved.city === "string")
+        return { city: saved.city, zone: saved.zone, lat: Number(saved.lat) || 0, lon: Number(saved.lon) || 0 };
+    return null;
+}
+
+// Two pins are the same city in the same zone.
+function same(a, b) {
+    return a.city === b.city && a.zone === b.zone;
 }

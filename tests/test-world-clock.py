@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The clock's world map: zones read, hover snapping, pin and unpin, wheeling through the day."""
+"""The clock's world map: zones read, hover snapping, pin and unpin by map or name, wheeling through the day."""
 
 import os
 import subprocess
@@ -17,6 +17,7 @@ synced no
 +4043-07400 America/New_York -0500
 +2232+08822 Asia/Kolkata +0530
 EOF
+for zone in "$@"; do printf -- '- %s +0300\n' "$zone"; done
 """
 
 QML = '''import QtQuick
@@ -55,11 +56,13 @@ ShellRoot {
                 return null;
             }
             function run() {
-                Settings.user = {timeFormat: 'HH:mm', worldClocks: []};
+                Settings.user = {timeFormat: 'HH:mm', worldClocks: ['Asia/Kolkata']};
                 tryVerify(() => Zones.loaded, 5000);
                 check(Zones.zones.length === 5 && Zones.local === 'Europe/Athens' && Zones.here?.city === 'Athens', 'zones and here are read');
                 check(Zones.synced === false, 'an unsynced clock is noticed');
                 check(Zones.zone('Asia/Kolkata').offset === 330 && Zones.zone('America/New_York').offset === -300, 'offsets are minutes east');
+                check(Zones.pinned.length === 1 && Zones.pinned[0].city === 'Kolkata' && Zones.pinned[0].offset === 330, 'a tz name alone pins its own city');
+                Settings.set('worldClocks', []);
 
                 OpenPopup.set(clock); wait(450);
                 const popup = clock.popupItem;
@@ -78,10 +81,11 @@ ShellRoot {
                 check(map.hovered === null, 'the open sea finds nothing');
 
                 mouseClick(map, tokyo.x * map.width, tokyo.y * map.height); wait(50);
-                check(Settings.worldClocks.join(',') === 'Asia/Tokyo' && Zones.pinned.length === 1, 'a click pins the city');
+                check(Settings.worldClocks.length === 1 && Settings.worldClocks[0].city === 'Tokyo' && Settings.worldClocks[0].zone === 'Asia/Tokyo'
+                    && Zones.pinned.length === 1, 'a click pins the city');
                 const london = Lib.spot(Zones.zone('Europe/London'));
                 mouseClick(map, london.x * map.width, london.y * map.height); wait(100);
-                check(Settings.worldClocks.join(',') === 'Asia/Tokyo,Europe/London', 'pins keep their order');
+                check(Settings.worldClocks.map(pin => pin.city).join(',') === 'Tokyo,London', 'pins keep their order');
                 const unpin = popup.keyTargets().find(item => item.name === 'Unpin Tokyo');
                 check(unpin !== undefined, 'each row can unpin its own city');
                 check(clock.tooltip.indexOf('Tokyo · ') === 0 && clock.tooltip.indexOf('London · ') > 0, 'the module tooltip lists pinned cities');
@@ -103,7 +107,44 @@ ShellRoot {
                 }
 
                 unpin.tapped(); wait(450);
-                check(Settings.worldClocks.join(',') === 'Europe/London', 'the row unpins its city');
+                check(Settings.worldClocks.map(pin => pin.city).join(',') === 'London', 'the row unpins its city');
+
+                popup.typed = 'Constantinople';
+                tryVerify(() => popup.found.length > 0, 3000);
+                check(popup.found[0].city === 'Istanbul' && popup.found[0].zone === 'Europe/Istanbul', 'an old name finds the city: ' + popup.found[0]?.city);
+                popup.typed = 'Κωνσταντινούπολη';
+                check(popup.found[0]?.city === 'Istanbul', 'so does its Greek name, accents and all');
+                if (SHOT !== '') {
+                    popup.typed = 'san';
+                    wait(200);
+                    grabImage(popup.contentItem ?? popup).save(SHOT.replace(/\\.png$/, '-search.png'));
+                }
+                popup.typed = 'Αθήνα';
+                check(popup.found[0]?.city === 'Athens', 'Athens in Greek');
+                popup.typed = 'Qwzxv';
+                check(popup.found.length === 0, 'nothing for a name no city has');
+                const field = find(popup.contentItem ?? popup, item => item.Accessible?.name === 'Add a city' && item.cursorDelegate !== undefined);
+                check(field !== null, 'the clock has a city field');
+                popup.typed = '';
+                mouseClick(field, 10, field.height / 2); wait(50);
+                check(field.focus && popup.keyInput === field, 'clicking the field takes the keys');
+                // The bar forwards its keys to the field (Popup.keyInput); this
+                // fixture has no bar, so the text goes in as typing would leave it.
+                field.text = 'Bombay';
+                field.textEdited();
+                check(popup.typed === 'Bombay' && popup.found[0]?.city === 'Mumbai', 'typing finds Mumbai: ' + popup.typed);
+                popup.pinFound(popup.found[0]); wait(50);
+                check(Settings.worldClocks.map(pin => pin.city).join(',') === 'London,Mumbai' && popup.typed === '', 'Enter pins the first city and clears the field');
+                const mumbai = Settings.worldClocks[1];
+                check(mumbai.zone === 'Asia/Kolkata' && Math.abs(mumbai.lat - 19.07) < 0.1, 'the city keeps its own place, not the place of its zone');
+                popup.typed = 'Constantinople';
+                popup.pinFound(popup.found[0]);
+                tryVerify(() => Zones.pinned.some(pin => pin.city === 'Istanbul'), 3000);
+                check(Zones.pinned.find(pin => pin.city === 'Istanbul').offset === 180, 'a zone outside the table is read by name');
+                popup.typed = 'Paris';
+                OpenPopup.dismiss(); wait(600);
+                OpenPopup.set(clock); wait(450);
+                check(clock.popupItem.typed === '', 'a half-typed city is gone when the clock opens again');
                 OpenPopup.dismiss(); wait(600);
                 OpenPopup.set(clock); wait(450);
                 check(clock.popupItem?.opened && clock.popupItem.shift === 0, 'opening again comes back to now');

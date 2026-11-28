@@ -26,7 +26,7 @@ One shortcut for the small stuff: open apps, preview files, jump to a window, se
 
 ## Popovers
 
-Calendar, mail, tasks and feeds open in popovers that grow out of the bar, and all of them work from the keyboard. The time opens your timers and alarms over a world map lit where the sun is up: point at a city for its time, click to pin it, and scroll to plan across the day.
+Calendar, mail, tasks and feeds open in popovers that grow out of the bar, and all of them work from the keyboard. The time opens your timers and alarms over a world map lit where the sun is up: point at a city for its time, click to pin it or type its name (Constantinople finds Istanbul), and scroll to plan across the day.
 
 ![Calendar, task, mail, feed, notification, music and timer popovers](docs/media/popovers-productivity.gif)
 
@@ -101,4 +101,4 @@ If something doesn't work, see [Troubleshooting](docs/troubleshooting.md).
 
 ## License
 
-[MIT](LICENSE). Bundled icons and the alarm sound keep their own licenses; see [icon credits](assets/icons/README.md).
+[MIT](LICENSE). Bundled icons and the alarm sound keep their own licenses; see [icon credits](assets/icons/README.md). The clock's city names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and its world map from [Natural Earth](https://www.naturalearthdata.com/) (public domain).

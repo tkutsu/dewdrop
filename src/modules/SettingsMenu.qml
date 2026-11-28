@@ -570,6 +570,9 @@ OverlayWindow {
         },
         {
             title: "Date & Time",
+            // GeoNames' licence (CC BY 4.0) asks for a visible credit: the
+            // clock's city search.
+            credit: { text: "City names by GeoNames.org", url: "https://www.geonames.org/" },
             sections: [
                 {
                     title: "Display",
@@ -591,15 +594,6 @@ OverlayWindow {
                     rows: [
                         { type: "text", id: "timeFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.timeFormat, get: () => Settings.timeFormat, set: v => Settings.set("timeFormat", v || Settings.defaults.timeFormat) },
                         { type: "choice", id: "timeCase", title: "Letter Case", tooltip: "Also sets AM/PM's case wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.timeCase, set: v => Settings.set("timeCase", v) }
-                    ]
-                },
-                {
-                    title: "World Clock",
-                    rows: [
-                        { type: "list", id: "worldClocks", title: "Pinned Cities", text: "Click the clock's world map to pin the city under the pointer.",
-                            tooltip: "Time zone names, as in Asia/Tokyo or America/New_York.",
-                            placeholder: "Time zone", validate: v => !Zones.loaded || Zones.zone(v.trim()) ? "" : "Not a time zone, like Asia/Tokyo.",
-                            get: () => Settings.worldClocks, set: v => Settings.set("worldClocks", v.map(zone => zone.trim()).filter(Boolean)) }
                     ]
                 }
             ]

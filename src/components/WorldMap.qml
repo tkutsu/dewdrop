@@ -108,7 +108,7 @@ Item {
         onClicked: mouse => {
             root.nearest = area.find(mouse.x, mouse.y);
             if (root.nearest)
-                Zones.toggle(root.nearest.zone);
+                Zones.toggle(root.nearest);
         }
         // A touchpad sends many small steps: they add up to a notch.
         property real wheel: 0

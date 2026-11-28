@@ -94,8 +94,11 @@
     "dateCase": "normal",
     "timeCase": "normal",
 
-    // Time zones pinned to the clock's world map, as tz names. Clicking the
-    // map pins the city under the pointer; each row unpins its own.
+    // Cities pinned to the clock's world map. Click the map or type a city's
+    // name, old or in another language ("Constantinople", "Αθήνα"), in the
+    // clock to add one; each row unpins its own. Each is
+    // {"city": "Osaka", "zone": "Asia/Tokyo", "lat": 34.69, "lon": 135.5},
+    // or a tz name alone ("Asia/Tokyo") for that zone's own city.
     "worldClocks": [],
 
     // How a typed date reads, with / or -, as in the launcher's `,` line:

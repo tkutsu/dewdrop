@@ -22,11 +22,27 @@ Popup {
     readonly property double moment: Math.floor(clock.date.getTime() / 60000) * 60000 + root.shift * 60000
     readonly property int localOffset: -new Date(root.moment).getTimezoneOffset()
 
+    // A city's name as typed below the list, and what it could mean.
+    property string typed: ""
+    readonly property var found: root.typed.trim().length >= 2 ? Zones.search(root.typed) : []
+
     onOpenedChanged: {
         if (root.opened)
             Zones.ensure();
-        else
+        else {
             root.shift = 0;
+            root.typed = "";
+        }
+    }
+
+    function plain(text: string): string {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function pinFound(place: var): void {
+        if (!Zones.isPinned(place))
+            Zones.toggle(place);
+        root.typed = "";
     }
 
     SystemClock {
@@ -123,15 +139,15 @@ Popup {
         color: Theme.label2
         font.pixelSize: Theme.footnoteSize
         elide: Text.ElideRight
-        text: map.hovered ? root.sayPlace(map.hovered) + (Zones.isPinned(map.hovered.zone) ? "" : " · Click to pin")
+        text: map.hovered ? root.sayPlace(map.hovered) + (Zones.isPinned(map.hovered) ? "" : " · Click to pin")
             : Zones.here ? root.sayPlace(Zones.here) + (root.shift !== 0 ? " · " + root.sayShift(root.shift) : "")
             : root.shift !== 0 ? root.sayShift(root.shift) : ""
     }
 
     PopupNote {
-        visible: Zones.loaded && Zones.pinned.length === 0
+        visible: Zones.loaded && Zones.pinned.length === 0 && root.typed === ""
         width: root.bodyWidth
-        text: "Click the map to pin a city."
+        text: "Click the map, or type a city's name below."
     }
 
     PopupNote {
@@ -208,7 +224,111 @@ Popup {
                 height: 22
                 glyph: Theme.glyph.close
                 name: "Unpin " + row.modelData.city
-                onTapped: Zones.toggle(row.modelData.zone)
+                onTapped: Zones.toggle(row.modelData)
+            }
+        }
+    }
+
+    // Another city by name: any it goes by, old or in another language
+    // ("Constantinople", "Αθήνα"), from GeoNames' list. Enter takes the first.
+    Item {
+        width: root.bodyWidth
+        height: 30
+
+        Rectangle {
+            x: Theme.popupInset
+            width: parent.width - Theme.popupInset * 2
+            height: parent.height
+            radius: Theme.selectionRadius
+            color: Theme.well
+            border.width: Theme.pillBorder
+            border.color: field.focus ? Theme.outline : "transparent"
+
+            TextInput {
+                id: field
+                Accessible.name: "Add a city"
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                verticalAlignment: TextInput.AlignVCenter
+                color: Theme.fg
+                selectionColor: Theme.textSelection
+                selectedTextColor: Theme.fg
+                cursorDelegate: TextCaret { textInput: field }
+                font.family: Theme.bodyFont
+                font.pixelSize: Theme.captionSize
+                selectByMouse: true
+                clip: true
+                text: root.typed
+                onTextEdited: root.typed = text
+                // The bar hands the popup its keys (the popup itself is never
+                // the active window); the field takes them once clicked.
+                onFocusChanged: root.keyInput = focus ? field : null
+                Keys.onEscapePressed: event => {
+                    event.accepted = root.typed !== "";
+                    root.typed = "";
+                }
+                Keys.onReturnPressed: if (root.found.length)
+                    root.pinFound(root.found[0])
+                Keys.onEnterPressed: if (root.found.length)
+                    root.pinFound(root.found[0])
+                TextMenu { frame: field.parent }
+
+                PopupText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: field.text === ""
+                    text: "Add a city"
+                    color: Theme.label3
+                    font.pixelSize: Theme.captionSize
+                }
+            }
+        }
+    }
+
+    PopupNote {
+        visible: root.typed.trim().length >= 2 && root.found.length === 0 && Zones.cities.length > 0
+        width: root.bodyWidth
+        text: "No city by that name."
+    }
+
+    Repeater {
+        model: root.found
+
+        delegate: PopupRow {
+            id: result
+
+            required property var modelData
+            // A zone outside zone1970.tab has no offset until it is pinned.
+            readonly property var offset: Zones.offsetOf(result.modelData.zone)
+
+            width: root.bodyWidth
+            height: 22
+            name: "Pin " + result.modelData.city
+            onTapped: root.pinFound(result.modelData)
+
+            PopupText {
+                anchors {
+                    left: parent.left
+                    leftMargin: Theme.popupInset
+                    right: resultWhen.left
+                    rightMargin: 8
+                    verticalCenter: parent.verticalCenter
+                }
+                textFormat: Text.StyledText
+                text: root.plain(result.modelData.city) + `<font color="${Theme.label2}"> · ${root.plain(result.modelData.country)}</font>`
+                elide: Text.ElideRight
+            }
+
+            PopupText {
+                id: resultWhen
+                anchors {
+                    right: parent.right
+                    rightMargin: Theme.popupInset
+                    verticalCenter: parent.verticalCenter
+                }
+                color: Theme.label2
+                text: result.offset === null ? "" : [Lib.gap(result.offset, root.localOffset),
+                    Settings.sayTime(Lib.wall(root.moment, result.offset))].filter(Boolean).join(" · ")
             }
         }
     }

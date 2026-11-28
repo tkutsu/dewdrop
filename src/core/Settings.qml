@@ -70,8 +70,10 @@ Singleton {
     readonly property string timeFormat: root.values.timeFormat ?? "HH:mm"
     // Alarm readouts use the same casing and hour notation as the time.
     readonly property string timeCase: ["normal", "uppercase", "lowercase"].includes(root.values.timeCase) ? root.values.timeCase : "normal"
-    // Time zones pinned to the clock's world map, as tz names ("Asia/Tokyo").
-    readonly property var worldClocks: Array.isArray(root.values.worldClocks) ? root.values.worldClocks.filter(zone => typeof zone === "string" && zone !== "") : []
+    // Cities pinned to the clock's world map: {city, zone, lat, lon}, or a tz
+    // name alone ("Asia/Tokyo") for that zone's own city.
+    readonly property var worldClocks: Array.isArray(root.values.worldClocks)
+        ? root.values.worldClocks.filter(pin => typeof pin === "string" ? pin !== "" : typeof pin?.zone === "string" && typeof pin?.city === "string") : []
     readonly property string dateOrder: ["dmy", "mdy", "ymd"].includes(root.values.dateOrder) ? root.values.dateOrder : "dmy"
     readonly property bool smallAmPm: root.values.smallAmPm === true
     readonly property bool twelveHour: /AP|ap/.test(root.timeFormat.replace(/'(?:[^']|'')*'/g, ""))

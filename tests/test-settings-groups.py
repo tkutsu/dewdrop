@@ -40,7 +40,7 @@ ShellRoot {
             check(menu.pages.map(p => p.title).join("|") === "Bar|Modules|Indicators|Keyboard|Appearance|Lock Screen|Date & Time|Weather|Launcher|Web Search|Launcher Apps|Default Apps|Notifications|Music|Tasks & Calendar|Feeds|Mail|Accessibility", "eighteen focused tabs appear in the agreed order");
             const ids = rows().map(r => r.id);
             check(new Set(ids).size === ids.length, "settings and generated rows appear once");
-            const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom"]));
+            const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom", "worldClocks"]));
             const missing = Object.keys(Settings.defaults).filter(key => !covered.has(key));
             check(missing.length === 0, "every default preference is reachable (missing: " + missing.join(", ") + ")");
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
@@ -71,10 +71,10 @@ ShellRoot {
             check(hits("24h").includes("twelveHour"), "search includes choice labels");
             check(hits("gmail").includes("webApp:gmail"), "search finds the app name behind Open With");
             menu.page = menu.pages.findIndex(p => p.title === "Date & Time"); menu.query = "";
-            check(menu.entries.filter(e => e.setting).length === 8, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
+            check(menu.entries.filter(e => e.setting).length === 7, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
             check(ids.includes("dateFormat") && ids.includes("timeFormat") && !ids.includes("datetimeFormat"), "the date and the time have a format each");
-            check(sections("Date & Time") === "Display|Date Module Text|Clock Module Text|World Clock", "date, clock and world clock sections: " + sections("Date & Time"));
-            check(ids.includes("worldClocks"), "pinned cities are editable as a list");
+            check(sections("Date & Time") === "Display|Date Module Text|Clock Module Text", "date and clock sections: " + sections("Date & Time"));
+            check(!ids.includes("worldClocks") && menu.pages.find(p => p.title === "Date & Time").credit?.url === "https://www.geonames.org/", "pinned cities live in the clock; the page credits GeoNames");
             row("timeCase").set("normal");
             check(Settings.timeCase === "normal" && row("timeCase").get() === "normal", "Default preserves the formatter's letter case");
             row("dateCase").set("capitalize");

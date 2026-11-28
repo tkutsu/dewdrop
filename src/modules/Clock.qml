@@ -18,7 +18,7 @@ BarItem {
     popup: ClockPopup {}
 
     // The pinned places, each at its own time.
-    tooltip: Zones.pinned.map(place => `${place.city} · ${Settings.sayTime(Zones.at(place.zone, WallClock.now))}`).join("\n")
+    tooltip: Zones.pinned.map(place => `${place.city} · ${Settings.sayTime(Zones.at(place, WallClock.now))}`).join("\n")
 
     SystemClock {
         id: clock
