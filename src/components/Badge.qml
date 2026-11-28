@@ -1,9 +1,10 @@
 import QtQuick
 import qs.src.core
 
-// A count or attention dot on an icon's top right corner. Counts use the workspace
-// mark's glass, made solid (Theme.badgeBg) over its own pill, with a white number. It grows into a pill rather than staying round, because "20" and "99"
-// have to fit the same badge a "2" does.
+// A count or attention dot on an icon's top right corner. Counts sit on a
+// solid disc of their pill's glass (Theme.badgeBg) with a white number. It
+// grows into a pill rather than staying round, because "20" and "99" have to
+// fit the same badge a "2" does.
 //
 // The disc is opaque unless its owner says otherwise. It spends half its area
 // over the icon's own white strokes, and anything it let through came up under

@@ -543,10 +543,10 @@ Singleton {
     readonly property color menuText: label2
     readonly property color menuSelectionText: label
 
-    // The workspace mark's glass, made solid: the mark's white laid over the
-    // pill laid over the wallpaper, worked out here rather than left to the
-    // compositor. The badge sits over an icon's strokes, and glass would let
-    // them up under the number or the pin. It takes the mark's rim as well.
+    // A solid disc of the pill's own glass with a little white over it,
+    // worked out here rather than left to the compositor. The badge sits over
+    // an icon's strokes, and glass would let them up under the number or the
+    // pin. It takes the workspace mark's rim.
     // A count badge samples the wallpaper under its icon's area. Pin marks
     // keep the pill's surface; outside a pill, use the wallpaper's average.
     function badgeBg(item, area) {
@@ -566,12 +566,16 @@ Singleton {
                 break;
             }
         }
-        return mix(saturate(ground, badgeSaturation), Qt.rgba(1, 1, 1, 1), selectionStrong.a);
+        return mix(saturate(ground, badgeSaturation), Qt.rgba(1, 1, 1, 1), badgeLift);
     }
     // A badge over a red wallpaper went red, and red on a count reads as an
     // alert. Taking some of the colour out keeps it the wallpaper's without
     // letting it say more than the number does.
-    readonly property real badgeSaturation: 0.7
+    readonly property real badgeSaturation: 0.85
+    // The white that sets the disc off its pill. At the workspace mark's 0.2
+    // it washed the badge out to a grey and the white number sank into it;
+    // the rim already draws the edge, so a tenth is enough.
+    readonly property real badgeLift: 0.1
 
     // What the clear glass makes of a colour behind it, the way liquid.frag
     // does it: saturation raised by glassSaturation, then the tint laid over
