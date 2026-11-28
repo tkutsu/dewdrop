@@ -60,9 +60,9 @@ ShellRoot {
                 const sample = new Date(2026, 10, 3, 14, 5);
                 check(Settings.dateDisplay(sample).text === Qt.formatDate(sample, 'ddd d MMM').toLocaleUpperCase(), 'the date takes its own case');
                 check(Settings.clockDisplay(sample).text === '2:05 pm', 'the time takes its own case');
-                check(ModulePlaces.centre.join(',') === 'weather,time,email,privacy', 'saved centre order, a missing fixed module at its end');
-                check(ModulePlaces.right[0] === 'date' && ModulePlaces.right[1] === 'network' && !ModulePlaces.right.includes('time') && !ModulePlaces.right.includes('email'),
-                    'the date may sit in the right pill; the time always sits in the centre');
+                check(ModulePlaces.centre.join(',') === 'weather,time,email,privacy,date', 'saved centre order, missing fixed modules at its end');
+                check(ModulePlaces.right[0] === 'network' && !ModulePlaces.right.includes('date') && !ModulePlaces.right.includes('time') && !ModulePlaces.right.includes('email'),
+                    'a date saved in the right pill comes back to the centre, as the time does');
                 Settings.setTwelveHour(false);
                 check(Settings.timeFormat === 'HH:mm' &&!Settings.twelveHour && Settings.dateFormat === 'ddd d MMM', '24h toggle rewrites only the time');
                 Settings.setTwelveHour(true);

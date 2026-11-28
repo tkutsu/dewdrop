@@ -236,7 +236,7 @@ PanelWindow {
         visible: false
     }
 
-    // The modules the two pills order. The time, Weather and Privacy never
+    // The modules the two pills order. The date, the time, Weather and Privacy never
     // leave the centre pill (ModulePlaces.fixedCentre; Privacy is declared
     // there, recordingNote); the bell, timers and alarms are fused to its right
     // end instead, where they trade places the way the media notes do on its

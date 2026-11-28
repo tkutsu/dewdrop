@@ -40,6 +40,9 @@ Item {
     // A framed one is a popup header's (PopupHeader), a size down from the
     // controls on a row.
     property int glyphSize: framed ? Theme.captionSize : Theme.popupTextSize
+    // The ink's extent in pixels, for a glyph that fills more of its box than
+    // its neighbours do (Glyph.inkSize); 0 keeps the font's own size.
+    property int glyphInk: 0
     // Degrees the glyph is turned on its own middle; spin() runs it.
     property real glyphTurn: 0
     property int textSize: Theme.captionSize
@@ -142,6 +145,7 @@ Item {
             text: root.shownGlyph
             alternates: root.alternates.length > 0 ? [root.glyph].concat(root.alternates) : []
             fontSize: root.glyphSize
+            inkSize: root.glyphInk
             turn: root.glyphTurn
             implicitHeight: root.height
             color: (turning.running ? root.turningWarn : root.warn) ? Theme.warn : Theme.fg

@@ -118,7 +118,7 @@ ShellRoot {
                 bar.check(OpenPopup.owner === item, key + ': popup still opens');
                 OpenPopup.dismiss();
             }
-            // The time, Weather and Privacy can be reordered but never leave.
+            // The date, the time, Weather and Privacy can be reordered but never leave.
             function checkFixed(item) {
                 const key = item.settingsKey;
                 const prior = JSON.stringify(ModulePlaces.places);
@@ -165,7 +165,7 @@ ShellRoot {
                     mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(DrawerPins.mode(key) === 'auto', 'middle click unpins central ' + key);
                 }
-                for (const item of [clock, weather, recordingNote]) checkFixed(item);
+                for (const item of [day, clock, weather, recordingNote]) checkFixed(item);
                 // Privacy moves freely inside the centre pill.
                 ModulePlaces.move('privacy', 'centre', null, centralItems().map(item => item.settingsKey)); settle();
                 bar.check(centralItems()[centralItems().length - 1] === recordingNote, 'Privacy can move to the right of the other central modules');
@@ -237,11 +237,6 @@ ShellRoot {
                     transfer(item, clockPill, null);
                     transfer(item, rightPill, null);
                 }
-                // The date may leave the centre too, and come back.
-                transfer(day, rightPill, null);
-                bar.check(ModulePlaces.right.includes('date') && !ModulePlaces.centre.includes('date'), 'the date can sit in the right pill');
-                transfer(day, clockPill, clock);
-                bar.check(centralItems().indexOf(day) === centralItems().indexOf(clock) - 1, 'and back just before the time');
                 transfer(tray, clockPill, null);
                 DrawerPins.setMode('tray:fixture', 'drawer'); wait(10);
                 drawer.open = false; settle();
@@ -343,7 +338,7 @@ def main():
         (target / 'src/core/Settings.qml').write_text((ROOT / 'src/core/Settings.qml').read_text())
         for name in ('WeatherPopup',):
             (target / f'src/components/{name}.qml').write_text('import QtQuick\nItem {}\n')
-        (target / 'src/components/Glyph.qml').write_text('import QtQuick\nItem { property real inkBase; property real turn; implicitWidth: 16; implicitHeight: 20; property string text; property var alternates: []; property int fontSize; property color color; property real nudge: 0 }\n')
+        (target / 'src/components/Glyph.qml').write_text('import QtQuick\nItem { property real inkBase; property real turn; property int inkSize; implicitWidth: 16; implicitHeight: 20; property string text; property var alternates: []; property int fontSize; property color color; property real nudge: 0 }\n')
         (target / 'src/components/AppIcon.qml').write_text('import QtQuick\nItem { implicitWidth: 16; implicitHeight: 20; property string windowClass; property bool tightWidth: false }\n')
         (target / 'src/components/RollingText.qml').write_text('import QtQuick\nItem { implicitWidth: 48; implicitHeight: 20; property string text; property var smallRanges; property bool tightWidth: false }\n')
         (target / 'src/modules/Clock.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { id: root; settingsKey: "time"; property int middleClicks: 0; actions: ({ [Qt.MiddleButton]: () => root.middleClicks++ }); popup: Component { Item {} } Rectangle { implicitWidth: 50; implicitHeight: 20 } }\n')

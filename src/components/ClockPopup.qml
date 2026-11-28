@@ -22,7 +22,7 @@ Popup {
     readonly property double moment: Math.floor(clock.date.getTime() / 60000) * 60000 + root.shift * 60000
     readonly property int localOffset: -new Date(root.moment).getTimezoneOffset()
 
-    // A city's name as typed below the list, and what it could mean.
+    // A city's name as typed under the map, and what it could mean.
     property string typed: ""
     readonly property var found: root.typed.trim().length >= 2 ? Zones.search(root.typed) : []
 
@@ -69,13 +69,9 @@ Popup {
     PopupHeader {
         width: root.bodyWidth
         title: "Clock"
-        // The way in to setting another: the launcher, which takes any
-        // duration or time of day.
-        addable: true
-        addName: "New timer or alarm"
-        onAdd: Launcher.openWith(Launcher.taskPrefix)
 
-        // The moment as Unix seconds, for logs, APIs and the like.
+        // The moment as Unix seconds, for logs, APIs and the like. Left of
+        // New, which keeps the far end.
         PopupButton {
             id: stamp
             anchors.verticalCenter: parent.verticalCenter
@@ -83,11 +79,25 @@ Popup {
             label: "Timestamp"
             glyph: Theme.glyph.copy
             alternates: [Theme.glyph.check]
+            // The copy mark fills half again as much of its box as the plus
+            // beside it; drawn about the size of the plus's ink instead.
+            glyphInk: Math.round(Theme.captionSize * 0.75)
             name: "Copy Unix timestamp"
             onTapped: {
                 Quickshell.clipboardText = String(Math.floor(Date.now() / 1000));
                 stamp.confirm();
             }
+        }
+
+        // The way in to setting another: the launcher, which takes any
+        // duration or time of day.
+        PopupButton {
+            anchors.verticalCenter: parent.verticalCenter
+            framed: true
+            label: "New"
+            glyph: Theme.glyph.plus
+            name: "New timer or alarm"
+            onTapped: Launcher.openWith(Launcher.taskPrefix)
         }
     }
 
@@ -125,6 +135,11 @@ Popup {
         width: root.bodyWidth
         title: "World Clock"
         ruled: !timers.empty
+        // What the map is pointing at: the city under the pointer, or else
+        // here, with how far the map is from now while it is wheeled.
+        caption: map.hovered ? root.sayPlace(map.hovered) + (Zones.isPinned(map.hovered) ? "" : " · Click to pin")
+            : Zones.here ? root.sayPlace(Zones.here) + (root.shift !== 0 ? " · " + root.sayShift(root.shift) : "")
+            : root.shift !== 0 ? root.sayShift(root.shift) : ""
 
         PopupButton {
             visible: root.shift !== 0
@@ -145,97 +160,11 @@ Popup {
         onScrolled: notches => root.shift = Math.max(-10080, Math.min(10080, root.shift + notches * 15))
     }
 
-    // What the map is pointing at: the city under the pointer, or else here,
-    // with how far the map is from now while it is wheeled.
-    PopupText {
-        width: root.bodyWidth
-        leftPadding: Theme.popupInset
-        rightPadding: Theme.popupInset
-        color: Theme.label2
-        font.pixelSize: Theme.footnoteSize
-        elide: Text.ElideRight
-        text: map.hovered ? root.sayPlace(map.hovered) + (Zones.isPinned(map.hovered) ? "" : " · Click to pin")
-            : Zones.here ? root.sayPlace(Zones.here) + (root.shift !== 0 ? " · " + root.sayShift(root.shift) : "")
-            : root.shift !== 0 ? root.sayShift(root.shift) : ""
-    }
-
     PopupNote {
         visible: !Zones.loaded && Zones.readAt > 0
         width: root.bodyWidth
         text: "Time zones unavailable."
         warn: true
-    }
-
-    Repeater {
-        model: Zones.pinned
-
-        delegate: PopupRow {
-            id: row
-
-            required property var modelData
-            readonly property date there: Lib.wall(root.moment, row.modelData.offset)
-
-            width: root.bodyWidth
-            height: 22
-            acceptsTap: false
-
-            Glyph {
-                x: Theme.popupInset
-                anchors.verticalCenter: parent.verticalCenter
-                text: Lib.daylight(row.modelData, root.moment) ? Theme.glyph.daytime : Theme.glyph.nighttime
-                fontSize: Theme.popupGlyphSize
-                implicitHeight: 22
-                color: Theme.label2
-            }
-
-            PopupText {
-                anchors {
-                    left: parent.left
-                    leftMargin: 24
-                    right: when.left
-                    rightMargin: 8
-                    verticalCenter: parent.verticalCenter
-                }
-                text: row.modelData.city
-                elide: Text.ElideRight
-            }
-
-            // The day and the gap, in grey, before the time itself.
-            PopupText {
-                id: when
-                anchors {
-                    right: time.left
-                    rightMargin: 8
-                    verticalCenter: parent.verticalCenter
-                }
-                color: Theme.label2
-                text: [Lib.dayWord(root.moment, row.modelData.offset), Lib.gap(row.modelData.offset, root.localOffset)]
-                    .filter(Boolean).join(" · ")
-            }
-
-            PopupText {
-                id: time
-                anchors {
-                    right: unpin.left
-                    rightMargin: 6
-                    verticalCenter: parent.verticalCenter
-                }
-                textFormat: Text.RichText
-                text: Settings.timeMarkup(Settings.hourDisplay(row.there), Theme.popupTextSize)
-            }
-
-            PopupButton {
-                id: unpin
-                anchors.right: parent.right
-                anchors.rightMargin: Theme.popupInset
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20
-                height: 22
-                glyph: Theme.glyph.close
-                name: "Unpin " + row.modelData.city
-                onTapped: Zones.toggle(row.modelData)
-            }
-        }
     }
 
     // Another city by name: any it goes by, old or in another language
@@ -345,6 +274,78 @@ Popup {
                 color: Theme.label2
                 text: result.offset === null ? "" : [Lib.gap(result.offset, root.localOffset),
                     Settings.sayTime(Lib.wall(root.moment, result.offset))].filter(Boolean).join(" · ")
+            }
+        }
+    }
+
+    Repeater {
+        model: Zones.pinned
+
+        delegate: PopupRow {
+            id: row
+
+            required property var modelData
+            readonly property date there: Lib.wall(root.moment, row.modelData.offset)
+
+            width: root.bodyWidth
+            height: 22
+            acceptsTap: false
+
+            Glyph {
+                x: Theme.popupInset
+                anchors.verticalCenter: parent.verticalCenter
+                text: Lib.daylight(row.modelData, root.moment) ? Theme.glyph.daytime : Theme.glyph.nighttime
+                fontSize: Theme.popupGlyphSize
+                implicitHeight: 22
+                color: Theme.label2
+            }
+
+            PopupText {
+                anchors {
+                    left: parent.left
+                    leftMargin: 24
+                    right: when.left
+                    rightMargin: 8
+                    verticalCenter: parent.verticalCenter
+                }
+                text: row.modelData.city
+                elide: Text.ElideRight
+            }
+
+            // The day and the gap, in grey, before the time itself.
+            PopupText {
+                id: when
+                anchors {
+                    right: time.left
+                    rightMargin: 8
+                    verticalCenter: parent.verticalCenter
+                }
+                color: Theme.label2
+                text: [Lib.dayWord(root.moment, row.modelData.offset), Lib.gap(row.modelData.offset, root.localOffset)]
+                    .filter(Boolean).join(" · ")
+            }
+
+            PopupText {
+                id: time
+                anchors {
+                    right: unpin.left
+                    rightMargin: 6
+                    verticalCenter: parent.verticalCenter
+                }
+                textFormat: Text.RichText
+                text: Settings.timeMarkup(Settings.hourDisplay(row.there), Theme.popupTextSize)
+            }
+
+            PopupButton {
+                id: unpin
+                anchors.right: parent.right
+                anchors.rightMargin: Theme.popupInset
+                anchors.verticalCenter: parent.verticalCenter
+                width: 20
+                height: 22
+                glyph: Theme.glyph.close
+                name: "Unpin " + row.modelData.city
+                onTapped: Zones.toggle(row.modelData)
             }
         }
     }

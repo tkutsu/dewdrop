@@ -15,6 +15,9 @@ Item {
     id: root
 
     property string title: ""
+    // A line of what the section shows right now, after the name (the world
+    // map's pointed-at city). Elided before the controls.
+    property string caption: ""
     property bool ruled: true
     default property alias controls: row.data
 
@@ -40,7 +43,7 @@ Item {
 
             x: Theme.popupInset
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, row.x - x - 8)
+            width: root.caption !== "" ? Math.min(implicitWidth, Math.max(0, row.x - x - 8)) : Math.max(0, row.x - x - 8)
             text: root.title
             color: Theme.label2
             font.pixelSize: Theme.captionSize
@@ -48,6 +51,18 @@ Item {
             elide: Text.ElideRight
             Accessible.role: Accessible.Heading
             Accessible.name: root.title
+        }
+
+        PopupText {
+            visible: root.caption !== ""
+            anchors.left: name.right
+            anchors.leftMargin: 8
+            anchors.baseline: name.baseline
+            width: Math.max(0, row.x - x - 8)
+            text: root.caption
+            color: Theme.label2
+            font.pixelSize: Theme.footnoteSize
+            elide: Text.ElideRight
         }
 
         Row {
