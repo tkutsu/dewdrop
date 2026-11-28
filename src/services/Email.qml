@@ -774,8 +774,11 @@ GoogleService {
     }
 
     // Large inline bodies live behind Gmail's attachment endpoint too.
+    // The HTML part first: it is what the sender wrote and checked, where
+    // the plain one is often a converter's afterthought (Microsoft's
+    // carries its style sheet as text, Metaboard's only its title).
     function loadText(id: string, payload: var, then: var, failed: var): void {
-        const types = ["text/plain", "text/html"];
+        const types = ["text/html", "text/plain"];
         const attempt = function (index) {
             if (index === types.length) {
                 then("");

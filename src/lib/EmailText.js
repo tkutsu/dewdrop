@@ -136,6 +136,10 @@ function untag(html) {
     html = elements(html, /<(div|span|p|td|table|a)\b[^<>]*\bstyle\s*=\s*["'][^"'<>]*(?:display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|max-height\s*:\s*0(?:px)?\s*(?:;|["']))[^<>]*>/gi, closing, gone);
     html = html.replace(/<(?:div|blockquote)\b[^<>]*(?:\bclass\s*=\s*["'][^"'<>]*\bgmail_quote\b|\btype\s*=\s*["']?cite\b)[^<>]*>[\s\S]*$/i, "");
     html = elements(html, /<a\b([^<>]*)>/gi, () => "<\\/a\\s*>", function (m, label) {
+        // A picture's link has no words to read, and in its place the
+        // reader would only spell out a tracking site's name.
+        if (!unentity(label.replace(/<[^<>]*>/g, "")).trim())
+            return "";
         const href = m[1].match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         const url = href ? unentity(href[1] ?? href[2] ?? href[3]).trim() : "";
         return /^https?:\/\//i.test(url) ? "\ue000" + label + "\ue001" + url.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "\ue002" : label;
