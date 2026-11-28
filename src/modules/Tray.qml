@@ -99,6 +99,12 @@ BarItem {
             // Where the icon is drawn against its line, bouncing for attention.
             readonly property real shift: bounce.offset
 
+            // Each icon rides the pill's stretch at its own place, so the
+            // gaps between tray icons open and close like those between modules.
+            transform: Translate {
+                x: root.shiftWithin(entry)
+            }
+
             // A click lights the glass under it and pops the icon.
             PressGlass {
                 id: press

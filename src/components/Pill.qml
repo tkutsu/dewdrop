@@ -163,8 +163,10 @@ Item {
         const from = item => left ? item.x : row.width - item.x - item.width;
         const span = from(left ? shown[shown.length - 1] : shown[0]);
         for (const item of row.children)
-            if ("shift" in item)
-                item.shift = item.visible && span > 0 ? dir * stretch * from(item) / span : 0;
+            if ("shift" in item) {
+                item.shiftRate = item.visible && span > 0 ? dir * stretch / span : 0;
+                item.shift = item.shiftRate * from(item);
+            }
     }
 
     property real rate: 0

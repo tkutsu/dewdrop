@@ -291,6 +291,17 @@ ClickArea {
     // How far the pill has pushed this module along, drawn only, while its
     // glass runs past or is squeezed in (Pill.stretch).
     property real shift: 0
+    // The push per pixel from the pill's far end, signed like `shift`.
+    property real shiftRate: 0
+    // How much further than the module a child of its row is pushed, for a
+    // module of several icons (the tray) whose own gaps should open and
+    // close with the pill's rather than ride it as one block.
+    function shiftWithin(child: Item): real {
+        if (root.shiftRate === 0 || !child.parent)
+            return 0;
+        const x = child.parent.mapToItem(root, child.x, 0).x;
+        return root.shiftRate * (root.pill?.side === Pill.Side.Left ? x : root.width - x - child.width);
+    }
     transform: Translate {
         x: root.shift
     }
