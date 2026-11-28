@@ -65,13 +65,16 @@ Singleton {
         ? root.values.weatherUnit : "celsius"
     // Checked against the models the Weather service offers.
     readonly property string weatherModel: root.values.weatherModel ?? "best_match"
-    readonly property string datetimeFormat: root.values.datetimeFormat ?? "ddd d MMM HH:mm"
-    readonly property string datetimeCase: ["normal", "uppercase", "lowercase"].includes(root.values.datetimeCase) ? root.values.datetimeCase : "normal"
-    // Alarm readouts use the same casing and hour notation as Date & Time.
-    readonly property string timeCase: root.datetimeCase
+    readonly property string dateFormat: root.values.dateFormat ?? "ddd d MMM"
+    readonly property string dateCase: ["normal", "uppercase", "lowercase", "capitalize"].includes(root.values.dateCase) ? root.values.dateCase : "normal"
+    readonly property string timeFormat: root.values.timeFormat ?? "HH:mm"
+    // Alarm readouts use the same casing and hour notation as the time.
+    readonly property string timeCase: ["normal", "uppercase", "lowercase"].includes(root.values.timeCase) ? root.values.timeCase : "normal"
+    // Time zones pinned to the clock's world map, as tz names ("Asia/Tokyo").
+    readonly property var worldClocks: Array.isArray(root.values.worldClocks) ? root.values.worldClocks.filter(zone => typeof zone === "string" && zone !== "") : []
     readonly property string dateOrder: ["dmy", "mdy", "ymd"].includes(root.values.dateOrder) ? root.values.dateOrder : "dmy"
     readonly property bool smallAmPm: root.values.smallAmPm === true
-    readonly property bool twelveHour: /AP|ap/.test(root.datetimeFormat.replace(/'(?:[^']|'')*'/g, ""))
+    readonly property bool twelveHour: /AP|ap/.test(root.timeFormat.replace(/'(?:[^']|'')*'/g, ""))
     readonly property var layoutNames: root.values.layoutNames ?? ({})
     readonly property bool layoutChangeBounce: root.values.layoutChangeBounce === true
     readonly property string font: root.values.font ?? ""
@@ -216,7 +219,11 @@ Singleton {
     }
 
     function clockDisplay(date: date): var {
-        return root.timeDisplay(date, root.datetimeFormat);
+        return root.timeDisplay(date, root.timeFormat);
+    }
+
+    function dateDisplay(date: date): var {
+        return root.timeDisplay(date, root.dateFormat, undefined, root.dateCase);
     }
 
     // The formatted time, with the ranges RollingText draws two-thirds size:
@@ -311,7 +318,7 @@ Singleton {
     // Switch hour notation while preserving custom separators, literals and other tokens.
     function setTwelveHour(enabled: bool): void {
         if (enabled !== root.twelveHour)
-            root.set("datetimeFormat", root.withTwelveHour(root.datetimeFormat, enabled));
+            root.set("timeFormat", root.withTwelveHour(root.timeFormat, enabled));
     }
 
     function setLockTwelveHour(enabled: bool): void {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise timer placement, visibility, badges and legacy clock migration."""
+"""Exercise the date and time modules, timer placement, visibility and badges."""
 
 from pathlib import Path
 from test_support import fixture_root
@@ -35,12 +35,12 @@ ShellRoot {
         readonly property real clockRight: clockPill.x + clockPill.width
         QtObject { id: drawer; property bool out: false }
         Item { id: wallpaperImage }
-        Morph { id: countdownMorph; open: countdown.popupOpen }
         Pill {
             id: clockPill
             drawsSlab: false
             place: 'centre'
-            Clock { id: clock; pinKey: "datetime" }
+            Day { id: day; pinKey: "date" }
+            Clock { id: clock; pinKey: "time" }
             TIMER_MODULE
         }
         Pill { id: rightPill; side: Pill.Side.Right; drawsSlab: false; place: 'right' }
@@ -51,31 +51,34 @@ ShellRoot {
             function check(ok, why) { if (!ok) throw Error(why); }
             function settle() { wait(Theme.dropMs + Theme.foldMs + 200); }
             function run() {
-                Settings.user = {datetimeFormat: 'd MMM h:mm AP', datetimeCase: 'lowercase', reduceMotion: REDUCED};
-                check(Settings.datetimeFormat === 'd MMM h:mm AP' && Settings.datetimeCase === 'lowercase', 'format and casing are read');
-                check(ModulePlaces.centre.join(',') === 'weather,datetime,email,privacy', 'saved centre order, a missing fixed module at its end');
-                check(ModulePlaces.right[0] === 'network' && !ModulePlaces.right.includes('datetime') && !ModulePlaces.right.includes('email'),
-                    'each module sits in one pill, fixed ones always in the centre');
+                Settings.user = {dateFormat: 'ddd d MMM', dateCase: 'uppercase', timeFormat: 'h:mm AP', timeCase: 'lowercase', reduceMotion: REDUCED};
+                check(Settings.dateFormat === 'ddd d MMM' && Settings.dateCase === 'uppercase', 'date format and casing are read');
+                check(Settings.timeFormat === 'h:mm AP' && Settings.timeCase === 'lowercase', 'time format and casing are read');
+                const sample = new Date(2026, 10, 3, 14, 5);
+                check(Settings.dateDisplay(sample).text === Qt.formatDate(sample, 'ddd d MMM').toLocaleUpperCase(), 'the date takes its own case');
+                check(Settings.clockDisplay(sample).text === '2:05 pm', 'the time takes its own case');
+                check(ModulePlaces.centre.join(',') === 'weather,time,email,privacy', 'saved centre order, a missing fixed module at its end');
+                check(ModulePlaces.right[0] === 'date' && ModulePlaces.right[1] === 'network' && !ModulePlaces.right.includes('time') && !ModulePlaces.right.includes('email'),
+                    'the date may sit in the right pill; the time always sits in the centre');
                 Settings.setTwelveHour(false);
-                check(Settings.datetimeFormat === 'd MMM H:mm' && !Settings.twelveHour, '24h toggle retains the date');
+                check(Settings.timeFormat === 'HH:mm' &&!Settings.twelveHour && Settings.dateFormat === 'ddd d MMM', '24h toggle rewrites only the time');
                 Settings.setTwelveHour(true);
-                check(Settings.datetimeFormat === 'd MMM h:mm AP' && Settings.twelveHour, '12h toggle retains the date');
+                check(Settings.timeFormat === 'h:mm AP' && Settings.twelveHour, '12h toggle comes back');
                 settle();
-                check(clock.settingsKey === 'datetime' && clock.visible, 'single datetime module is visible');
+                check(day.settingsKey === 'date' && day.visible && clock.settingsKey === 'time' && clock.visible, 'date and time are two modules');
+                mouseClick(day, day.width / 2, day.height / 2); wait(450);
+                check(day.popupOpen && day.popupItem?.opened && day.popupItem.offset !== undefined, 'left click on the date opens the calendar');
+                OpenPopup.dismiss(); settle();
                 mouseClick(clock, clock.width / 2, clock.height / 2); wait(450);
-                check(clock.popupOpen && clock.popupItem?.opened, 'left click on datetime opens calendar');
+                check(clock.popupOpen && clock.popupItem?.opened && clock.popupItem.moment !== undefined, 'left click on the time opens the clock');
                 OpenPopup.dismiss(); settle();
                 check(timerModule.quiet && timerModule.stowed && countdown.stowed, 'an idle timer has no slot');
                 check(timerModule.pinKey === '', 'the timer has no pin or mode');
                 drawer.out = true; settle();
                 check(timerModule.stowed && !timerModule.visible && countdown.stowed, 'the open drawer leaves an idle timer out, like the media notes');
                 drawer.out = false; settle();
-                OpenPopup.set(timerModule); wait(450);
-                check(!timerModule.stowed && timerModule.visible && timerModule.popupOpen && timerModule.popupItem?.opened, 'its popup, opened, brings the icon out to anchor it');
-                check(timerModule.icon.glyph === Theme.glyph.timer && timerModule.icon.badge === '', 'idle icon has no badge');
+                check(timerModule.popup === null && countdown.popup === null, 'neither timer control has a popover of its own');
                 Services.Timers.countdown(600000, 'Tea'); settle();
-                check(!countdown.stowed && timerModule.popupOpen, 'creating a timer keeps its open editor accessible');
-                OpenPopup.dismiss(); settle();
                 check(!countdown.stowed && countdown.reveal === 1 && timerModule.stowed, 'active central timer expands and replaces its icon');
                 check(countdownPill.x >= bar.clockRight, 'timer pill sits to the right of centre');
                 Settings.set('countdownBadgeStyle', 'badge');
@@ -97,7 +100,14 @@ ShellRoot {
                         + timerModule.width + ' after ' + narrowest + ' at reveal ' + countdown.reveal.toFixed(2));
                     narrowest = Math.min(narrowest, timerModule.width);
                 }
-                check(!countdown.dismissed && !countdown.stowed && timerModule.stowed && !timerModule.popupOpen, 'central icon re-expands without opening the popup');
+                check(!countdown.dismissed && !countdown.stowed && timerModule.stowed && OpenPopup.owner === null, 'central icon re-expands without opening anything');
+                const findLabel = item => item.figures !== undefined ? item
+                    : Array.from(item.children).map(findLabel).find(Boolean) ?? null;
+                const label = findLabel(countdown);
+                mouseClick(label, label.width / 2, label.height / 2); settle();
+                check(countdown.dismissed && countdown.stowed && OpenPopup.owner === null, 'a click on the figures hides the pill too');
+                mouseClick(timerModule, timerModule.width / 2, timerModule.height / 2); settle();
+                check(!countdown.dismissed && !countdown.stowed, 'and the central icon shows it again');
                 mouseClick(countdown, countdown.width / 2, countdown.height / 2, Qt.RightButton); settle();
                 check(countdown.dismissed && timerModule.visible && JSON.stringify(Services.Timers.entries) === beforeCollapse, 'right click collapses and leaves timer state unchanged');
                 mouseClick(timerModule, timerModule.width / 2, timerModule.height / 2); settle();
@@ -108,9 +118,6 @@ ShellRoot {
                 const alarm = {id: 'alarm', kind: 'alarm', hour: 20, minute: 5, label: 'Dinner', running: true, days: [], endsAt: Date.now() + 7200000};
                 Services.Timers._commit([...Services.Timers.entries, alarm]); settle();
                 check(timerModule.activeCount === 2 && countdown.runningCount === 2, 'timers and enabled alarms share the badge');
-                OpenPopup.set(countdown); wait(450);
-                check(countdown.popupOpen && countdown.popupItem?.opened, 'expanded pill opens timer controls');
-                OpenPopup.dismiss(); settle();
                 check(timerModule.pill === clockPill && timerModule.trailingControl && timerModule.settingsKey === '', 'timers are fused to the centre pill');
                 for (const style of ['badge', 'underdot', 'hide']) {
                     Settings.set('countdownBadgeStyle', style); wait(20);
@@ -143,19 +150,18 @@ ShellRoot {
                 check(landed || Theme.reduceMotion, 'the last timer lands in the central slot, as it was, before leaving');
                 settle();
                 check(timerModule.stowed && !timerModule.visible, 'the empty slot folds away after landing');
-                OpenPopup.set(timerModule); wait(450);
-                check(timerModule.icon.glyph === Theme.glyph.timer, 'an idle icon shown again is the plain timer');
-                OpenPopup.dismiss(); settle();
                 Services.Timers.countdown(600000, 'Last Timer'); settle();
-                OpenPopup.set(countdown); wait(450);
-                const cancel = countdown.popupItem.keyTargets().find(item => item.name === 'Cancel Last Timer');
-                check(cancel !== undefined, 'expanded timer exposes cancel action');
+                OpenPopup.set(clock); wait(450);
+                const cancel = clock.popupItem.keyTargets().find(item => item.name === 'Cancel Last Timer');
+                check(cancel !== undefined, 'the clock lists the timer with its cancel button');
                 cancel.tapped(); settle();
-                check(OpenPopup.owner === null && countdown.stowed, 'last cancellation closes popup and retracts side pill');
+                check(countdown.stowed && Services.Timers.entries.length === 0, 'cancelling it from the clock retracts the side pill');
+                check(clock.popupOpen, 'and the clock stays open on its world map');
+                OpenPopup.dismiss(); settle();
                 drawer.out = true; settle();
                 check(!timerModule.visible && timerModule.stowed && countdown.stowed, 'an empty timer stays out of the open drawer');
                 drawer.out = false;
-                console.log('PASS: datetime calendar click, migration, timer placement, visibility, counts and indicator styles');
+                console.log('PASS: date and time modules, timer placement, visibility, counts and indicator styles');
             }
         }
         Timer { interval: 200; running: true; onTriggered: {
@@ -177,7 +183,7 @@ def main():
             copy_shell(target)
             state = target / 'state/quickshell'
             state.mkdir(parents=True, exist_ok=True)
-            (state / 'modules.json').write_text(json.dumps({'centre': ['weather', 'datetime', 'email'], 'right': ['datetime', 'network', 'email']}))
+            (state / 'modules.json').write_text(json.dumps({'centre': ['weather', 'time', 'email'], 'right': ['date', 'time', 'network', 'email']}))
             service = target / 'src/services/Timers.qml'
             service.write_text(service.read_text().replace('["pw-play", root.alarmSound]', '["/usr/bin/true"]'))
             (target / 'src/core/Notify.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function send(summary, body, options) {} }\n')
@@ -186,7 +192,7 @@ def main():
             result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=shell_env(target), capture_output=True, text=True, timeout=60)
             output = result.stdout + result.stderr
             print(output, end='')
-            assert result.returncode == 0 and 'PASS: datetime calendar click' in output, output
+            assert result.returncode == 0 and 'PASS: date and time modules' in output, output
             assert not any(error in output for error in ('FAIL:', 'ReferenceError:', 'TypeError:', 'Binding loop', 'Unable to assign', 'Cannot assign', 'Failed to load configuration')), output
 
 

@@ -29,7 +29,7 @@ for (const bad of [{}, 'audio', 42, { centre: 'audio', right: null }]) equal(nor
 // Duplicates, unknown keys and keys in both pills keep their first place;
 // fixed modules come back to the centre, missing ones go to their pill's end.
 equal(normalise({ centre: ['audio', 'weather', 'audio', 'obsolete'], right: ['privacy', 'network', 'audio'] }),
-    { centre: ['audio', 'weather', 'privacy', 'datetime'], right: ['network', ...defaults.right.filter(k => !['audio', 'network'].includes(k))] });
+    { centre: ['audio', 'weather', 'privacy', 'date', 'time'], right: ['network', ...defaults.right.filter(k => !['audio', 'network'].includes(k))] });
 // Within a pill: visible slots refill, hidden modules keep theirs.
 const visible = ['audio', 'tasks', 'network'];
 const moved = plain(move(start, 'audio', 'right', null, visible));
@@ -42,8 +42,8 @@ for (const noop of [['audio', 'tasks'], ['audio', 'audio'], ['email', null], ['a
     equal(move(start, noop[0], 'right', noop[1], visible), start);
 equal(move(start, 'audio', 'right', null, ['audio']), start);
 // Between pills: out of one list, into the other at the drop.
-const across = plain(move(start, 'audio', 'centre', 'datetime', [...defaults.centre, 'audio']));
-equal(across.centre, ['privacy', 'audio', 'datetime', 'weather']);
+const across = plain(move(start, 'audio', 'centre', 'date', [...defaults.centre, 'audio']));
+equal(across.centre, ['privacy', 'audio', 'date', 'time', 'weather']);
 equal(across.right, defaults.right.filter(k => k !== 'audio'));
 const back = plain(move(across, 'audio', 'right', null, ['email', 'audio']));
 equal(back.centre, defaults.centre);
@@ -468,7 +468,7 @@ import Quickshell
 import qs.src.core
 import qs.src.bar
 ShellRoot { Timer { interval: 150; running: true; onTriggered: {
-    if (ModulePlaces.right[0] !== 'audio' || ModulePlaces.right.length + ModulePlaces.centre.length !== 21 || ModulePlaces.right.includes('bell') || ModulePlaces.centre.includes('countdown')) console.log('FAIL: defaults');
+    if (ModulePlaces.right[0] !== 'audio' || ModulePlaces.right.length + ModulePlaces.centre.length !== 22 || ModulePlaces.right.includes('bell') || ModulePlaces.centre.includes('countdown')) console.log('FAIL: defaults');
     else if (ModulePlaces.move('audio', 'right', 'tasks', ['audio', 'tasks'])) console.log('FAIL: no-op');
     else console.log('PASS: defaults and no-op');
     Qt.quit();

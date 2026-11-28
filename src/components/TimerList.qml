@@ -1,20 +1,21 @@
 import QtQuick
+import Quickshell
 import qs.src.core
 import qs.src.components
 import qs.src.services
 
-// The timers popup: everything that is set, and a way to
-// set something else.
-//
-// The timer pill only ever shows one timer — the one nearest its end — which
-// is the right answer to a glance and the wrong one to a question. This is the
-// question: all of them, each with the things that can be done to it.
-Popup {
+// Everything that is set — ringing, running, standing by — each with the
+// things that can be done to it. The clock's popup carries it (ClockPopup);
+// the timer pill only shows the one nearest its end, which is the right
+// answer to a glance and the wrong one to a question.
+Item {
     id: root
 
-    readonly property int bodyWidth: Theme.popupWidth
+    property int bodyWidth: Theme.popupWidth
     readonly property int rowHeight: 22
-    readonly property int listMax: Math.max(120, Math.min(560, (root.screen?.height ?? 900) - 160))
+    property int listMax: 560
+    readonly property var choice: QsWindow.window?.choice ?? null
+    readonly property bool empty: root.rows.length === 0
 
     // The readout is a fixed column rather than as wide as what it says. It
     // changes every second, and a popup that sized itself to it would ask the
@@ -24,6 +25,8 @@ Popup {
     readonly property int buttonWidth: 20
     readonly property int gutter: 18
 
+    implicitWidth: root.bodyWidth
+    implicitHeight: list.height
 
     // An alarm's time as the bar draws it, Smaller AM/PM and all.
     function time(e: var): string {
@@ -126,34 +129,11 @@ Popup {
         return out;
     }
 
-    PopupHeader {
-        width: root.bodyWidth
-        title: "Timers"
-        // The way in to setting another: the launcher, which takes any
-        // duration or time of day.
-        addable: true
-        onAdd: Launcher.openWith(Launcher.taskPrefix)
-    }
-
-    PopupNote {
-        visible: Timers.phoneWarning !== ""
-        width: root.bodyWidth
-        text: Timers.phoneWarning
-        warn: true
-        font.pixelSize: Theme.footnoteSize
-    }
-
-    PopupNote {
-        visible: root.rows.length === 0
-        width: root.bodyWidth
-        text: "Nothing set"
-    }
-
     ListView {
         id: list
         width: root.bodyWidth
         height: Math.min(contentHeight, root.listMax)
-        spacing: root.spacing
+        spacing: Theme.popupSpacing
         clip: true
         interactive: contentHeight > height
         boundsBehavior: Flickable.StopAtBounds
@@ -175,7 +155,7 @@ Popup {
             height: root.rowHeight
             name: row.modelData.name
             gesturePolicy: TapHandler.ReleaseWithinBounds
-            onTapped: root.choice.start(row, row.modelData.act)
+            onTapped: root.choice ? root.choice.start(row, row.modelData.act) : row.modelData.act()
 
             Glyph {
                 x: Theme.popupInset
@@ -245,7 +225,7 @@ Popup {
                         height: root.rowHeight
                         name: modelData.name
                         glyph: modelData.glyph
-                        live: !root.choice.running
+                        live: !(root.choice?.running ?? false)
                         onTapped: modelData.act()
                     }
                 }

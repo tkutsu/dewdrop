@@ -31,15 +31,15 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 400; implicitHeight: 200
         Countdown { id: pill; height: 30 }
-        TimerPopup { id: popup; y: 50 }
+        TimerList { id: popup; y: 50; bodyWidth: 300 }
     }
     Timer {
         interval: 150; running: true; repeat: true
         onTriggered: {
             try {
                 if (test.phase === 0) {
-                    Settings.set("datetimeFormat", "h:mm AP");
-                    Settings.set("datetimeCase", "lowercase");
+                    Settings.set("timeFormat", "h:mm AP");
+                    Settings.set("timeCase", "lowercase");
                     Settings.set("smallAmPm", true);
                     Settings.set("reduceMotion", true);
                     Timers._commit([{id: "alarm", kind: "alarm", hour: 20, minute: 5, label: "Dinner", running: true, days: [], endsAt: Timers.now + 86400000}]);
@@ -51,7 +51,7 @@ ShellRoot {
                     check(readout.text === `8:05<span style="font-size: ${small}px">pm</span>`, "popup closes up a smaller AM/PM in the selected case: " + readout.text);
                     check(readout.textFormat === Text.RichText && readout.font.pixelSize === Theme.popupTextSize, "popup draws the time as markup at popup size");
                     test.smallWidth = readout.implicitWidth;
-                    Settings.set("datetimeCase", "uppercase");
+                    Settings.set("timeCase", "uppercase");
                     Settings.set("smallAmPm", false);
                 } else if (test.phase === 2) {
                     check(pill.shownLabel === "8:05 PM" && pill.shownSmallRanges.length === 0, "bar settings update live");
@@ -114,12 +114,10 @@ def main():
         copy_shell(target)
         for filename, names in (
             ("src/modules/Countdown.qml", ("words", "rolling")),
-            ("src/components/TimerPopup.qml", ("readout", "title")),
+            ("src/components/TimerList.qml", ("readout", "title")),
         ):
             path = target / filename
             source = path.read_text()
-            if filename == "src/components/TimerPopup.qml":
-                source = source.replace("Popup {", "Column {\n    property bool morphs: false\n    readonly property ChoiceBlink choice: ChoiceBlink {}", 1)
             for name in names:
                 source = source.replace(f"id: {name}\n", f'id: {name}\n                objectName: "{name}"\n')
             path.write_text(source)

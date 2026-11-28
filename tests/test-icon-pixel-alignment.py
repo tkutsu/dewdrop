@@ -24,11 +24,11 @@ ShellRoot {
             id: host; anchors.fill: parent
             Pill {
                 id: clockPill; side: Pill.Side.Centre; drawsSlab: false
-                order: ["datetime", "audio", "bell"]; moduleGap: Theme.gap + 3
+                order: ["time", "audio", "bell"]; moduleGap: Theme.gap + 3
                 animatePosition: true
                 CENTRAL_ANCHOR
                 BarItem {
-                    id: timeClock; settingsKey: "datetime"; visibilityKey: "datetime"
+                    id: timeClock; settingsKey: "time"; visibilityKey: "time"
                     Layout.leftMargin: -1; Layout.rightMargin: -1
                     RollingText { Layout.fillHeight: true; tightWidth: true; text: "7:15 PM"; smallRanges: [{start: 5, end: 7}] }
                 }
@@ -62,7 +62,7 @@ ShellRoot {
                     "notification has no residual scaling or blur");
             }
             function run() {
-                DrawerPins.pins = {datetime: true}; wait(700);
+                DrawerPins.pins = {time: true}; wait(700);
                 settled("bell hidden");
                 Notifications.waiting = 1; wait(700);
                 settled("bell visible with a pinned time anchor");

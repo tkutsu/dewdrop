@@ -29,7 +29,6 @@ def main():
         (target / "src/components/PressGlass.qml").write_text('''import QtQuick
 QtObject { required property Item icon; required property var area; property bool down: false; property bool textPress: false; property real scale: 1 }
 ''')
-        (target / "src/components/TimerPopup.qml").write_text('import QtQuick\nItem { property bool morphs: false }\n')
         (target / "src/components/BarItem.qml").write_text('''import QtQuick
 import QtQuick.Layouts
 ClickArea {
@@ -115,11 +114,15 @@ ShellRoot {
                 const mark = named(pill, "mark");
                 const rolling = named(pill, "rolling");
                 check(mark.mapToItem(pill, 0, 0).x > rolling.mapToItem(pill, rolling.width, 0).x, "cancel sits to the right of the readout");
+                check(pill.popup === null, "the pill has no popover of its own");
                 const name = named(pill, "name");
                 mouseClick(name, name.width / 2, 15); wait(20);
-                check(pill.popupOpens === 1 && Timers.toggles === 0, "timer name opens its popup without pausing");
+                check(pill.dismissed && pill.popupOpens === 0 && Timers.toggles === 0, "timer name hides the pill without pausing");
+                pill.expand(); mouseMove(pill, 15, 15); wait(30);
                 mouseClick(rolling, rolling.width / 2, 15); wait(20);
-                check(pill.popupOpens === 2 && Timers.toggles === 0, "timer figures open its popup without pausing");
+                check(pill.dismissed && pill.popupOpens === 0 && Timers.toggles === 0, "timer figures hide the pill without pausing");
+                pill.expand(); mouseMove(pill, 15, 15); wait(30);
+                tryVerify(() => cancel.enabled, 500, "hover reveals cancel again");
                 mouseClick(cancel, cancel.width / 2, 15); wait(20);
                 check(Timers.cancellations === 1 && Timers.toggles === 0, "right cancel cancels exactly once");
                 const slot = named(pill, "slot");

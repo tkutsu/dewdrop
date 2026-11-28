@@ -4,14 +4,14 @@ import qs.src.core
 import qs.src.components
 import qs.src.services as Services
 
-// No slot while idle, like the media notes; active central timers open into the side pill.
+// No slot while idle, like the media notes; active central timers open into
+// the side pill. It has no popover: the whole list is the clock's.
 BarItem {
     id: root
     name: "Timers"
     settingsKey: "countdown"
     quiet: !Services.Timers.loaded
     tooltip: Services.Timers.tooltip()
-    popup: TimerPopup {}
 
     property bool expanded: false
     property bool collapsed: false
@@ -22,7 +22,7 @@ BarItem {
     property bool landing: false
     property string landingGlyph: ""
     signal expandRequested()
-    popupButton: root.collapsed && root.pill?.side === Pill.Side.Centre && Services.Timers.loaded ? Qt.NoButton : Qt.LeftButton
+    popupButton: Qt.NoButton
     actions: ({ [Qt.LeftButton]: () => root.expandRequested() })
     handedOver: root.handoffProgress < 1
     implicitWidth: Math.round(_fullWidth * _fold * root.handoffProgress)

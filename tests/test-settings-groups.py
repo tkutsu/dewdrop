@@ -71,10 +71,15 @@ ShellRoot {
             check(hits("24h").includes("twelveHour"), "search includes choice labels");
             check(hits("gmail").includes("webApp:gmail"), "search finds the app name behind Open With");
             menu.page = menu.pages.findIndex(p => p.title === "Date & Time"); menu.query = "";
-            check(menu.entries.filter(e => e.setting).length === 5, "clearing search restores the combined Date & Time settings");
-            check(!ids.includes("dateFormat") && !ids.includes("timeFormat"), "separate date and time format controls are replaced");
-            row("datetimeCase").set("normal");
-            check(Settings.datetimeCase === "normal" && row("datetimeCase").get() === "normal", "Default preserves the formatter's letter case");
+            check(menu.entries.filter(e => e.setting).length === 8, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
+            check(ids.includes("dateFormat") && ids.includes("timeFormat") && !ids.includes("datetimeFormat"), "the date and the time have a format each");
+            check(sections("Date & Time") === "Display|Date Module Text|Clock Module Text|World Clock", "date, clock and world clock sections: " + sections("Date & Time"));
+            check(ids.includes("worldClocks"), "pinned cities are editable as a list");
+            row("timeCase").set("normal");
+            check(Settings.timeCase === "normal" && row("timeCase").get() === "normal", "Default preserves the formatter's letter case");
+            row("dateCase").set("capitalize");
+            check(Settings.dateCase === "capitalize" && row("dateCase").get() === "capitalize", "the date also takes Capitalize");
+            row("dateCase").set("normal");
 
             check(hits("ephemeral").includes("ephemeralNotificationApps"), "search finds the ephemeral app list");
             wait(80);

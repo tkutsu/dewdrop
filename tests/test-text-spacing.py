@@ -120,10 +120,10 @@ QtObject {
         )
         bar = (ROOT / "src/bar/Bar.qml").read_text()
         start = bar.rfind("        BarItem {", 0, bar.index("id: nowPlayingNote"))
-        end = bar.rfind("        Clock {", 0, bar.index("id: clock\n"))
+        end = bar.rfind("        Day {", 0, bar.index("id: day\n"))
         notes = bar[start:end].replace("AppIcon {", 'AppIcon {\n                source: test.phase < 4 ? Qt.resolvedUrl("fixture-player.svg") : ""', 1)
-        # Date and time are one module (Clock.qml), with one padding for both.
-        date_source = time_source = (ROOT / "src/modules/Clock.qml").read_text()
+        date_source = (ROOT / "src/modules/Day.qml").read_text()
+        time_source = (ROOT / "src/modules/Clock.qml").read_text()
         qml = QML.replace("PLAYER_NOTES", notes)
         for token, source in [("DATE_PADDING", date_source), ("TIME_PADDING", time_source)]:
             padding = [line.strip() for line in source.splitlines()

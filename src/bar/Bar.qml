@@ -236,12 +236,12 @@ PanelWindow {
         visible: false
     }
 
-    // The modules the two pills order. Date & Time, Weather and Privacy
-    // never leave the centre pill (ModulePlaces.fixedCentre; Privacy is
-    // declared there, recordingNote); the bell and timers are fused to its
-    // right end instead, where they trade places the way the media notes do
-    // on its left (fusedModules).
-    readonly property var movableModules: [clock, weather, audio, email, tasks, updater, feeds, downloads,
+    // The modules the two pills order. The time, Weather and Privacy never
+    // leave the centre pill (ModulePlaces.fixedCentre; Privacy is declared
+    // there, recordingNote); the bell and timers are fused to its right end
+    // instead, where they trade places the way the media notes do on its left
+    // (fusedModules).
+    readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds, downloads,
         satty, idle, wallpaper, night, sys, settings, drives, energy, bluetooth, network, tray, language]
     // The bell and timers have no mode: like the media notes they come out
     // while they have something going, and are absent otherwise, open drawer
@@ -457,6 +457,10 @@ PanelWindow {
                 })
         }
 
+        Day {
+            id: day
+        }
+
         Clock {
             id: clock
         }
@@ -495,7 +499,7 @@ PanelWindow {
             trailingControl: true
             onLandingChanged: if (landing)
                 clockPill.putOutside(timerModule)
-            expanded: countdown.reveal > 0 && !countdown.iconInCentre && !popupOpen && !drawer.out
+            expanded: countdown.reveal > 0 && !countdown.iconInCentre && !drawer.out
             collapsed: countdown.dismissed
             // Follow the handoff until the side pill settles, so the slot it
             // left stays shut instead of reopening to fold a second time.
@@ -504,10 +508,8 @@ PanelWindow {
             handoffOffset: handingOff ? countdown.iconHandoff.targetX : 0
             landing: handingOff && countdown.stowed && countdown.reveal > 0
             landingGlyph: countdown.shownGlyph
-            stowed: expanded || (quiet && !popupOpen && !landing)
+            stowed: expanded || (quiet && !landing)
             onExpandRequested: countdown.expand()
-            onWantsExpansionChanged: if (!wantsExpansion && Services.Timers.loaded)
-                OpenPopup.close(countdown)
         }
     }
 
@@ -585,20 +587,16 @@ PanelWindow {
     readonly property real nowPlayingEdge: bar.leftEdges[bar.leftOrder.indexOf(nowPlaying)]
     readonly property vector4d nowPlayingDrop: bar.restingGlass(nowPlaying, bar.nowPlayingEdge)
     readonly property vector4d nowPlayingBulge: bar.drops.bulge(bar.nowPlayingEdge, -1, nowPlaying.reveal, nowPlaying.stowed)
-    readonly property vector4d countdownDrop: bar.drops.morph(bar.drops.drop(bar.clockRight, 1, countdownPill.width, countdownPill.dropReveal, countdown.stowed), countdownMorph.value)
+    readonly property vector4d countdownDrop: bar.drops.drop(bar.clockRight, 1, countdownPill.width, countdownPill.dropReveal, countdown.stowed)
 
-    // The music and timer pills turn into their popovers rather than opening
-    // them (Popup.morphs): the pill's contents go, its glass gathers into a
+    // The music pill turns into its popover rather than opening it
+    // (Popup.morphs): the pill's contents go, its glass gathers into a
     // drop at its middle and starts sinking halfway through gathering. It
     // sinks through the slab's foot, where the bar's glass ends, into the
     // popover coming out under it.
     Morph {
         id: musicMorph
         open: music.popupOpen
-    }
-    Morph {
-        id: countdownMorph
-        open: countdown.popupOpen
     }
     // Follow the timer's glass as it arrives or leaves, falling back to the
     // clock's right edge once the timer is inside it.
@@ -681,10 +679,8 @@ PanelWindow {
         id: countdownPill
         control: countdown
         slidesContent: true
-        morphValue: countdownMorph.value
         closeWhenEmpty: true
         empty: Services.Timers.entries.length === 0 && Services.Timers.ringing.length === 0
-        emptyPopupOwner: OpenPopup.owner === timerModule ? timerModule : countdown
         backdrop: wallpaperImage
 
         side: Pill.Side.Left
@@ -704,7 +700,7 @@ PanelWindow {
         Countdown {
             id: countdown
             stowed: (dismissed || !timerModule.wantsExpansion) && !exitHeld
-            mergedIcon: !timerModule.popupOpen && !drawer.out ? timerModule.icon : null
+            mergedIcon: !drawer.out ? timerModule.icon : null
             foldDuration: Theme.dropMs
             foldEasing: Easing.Linear
         }

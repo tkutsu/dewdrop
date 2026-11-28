@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise empty-popover returns with real pills, popups and isolated timers."""
+"""Exercise music's empty-popover return, and the timer pill leaving while the clock lists its timers."""
 
 from pathlib import Path
 from test_support import fixture_root
@@ -47,7 +47,6 @@ ShellRoot {
     FloatingWindow {
         implicitWidth: 1000; implicitHeight: 100
         Morph { id: musicMorph; open: music.popupOpen }
-        Morph { id: timerMorph; open: countdown.popupOpen }
         SidePill {
             id: musicPill; control: music; morphValue: musicMorph.value; slidesContent: true
             closeWhenEmpty: true; empty: !Mpd.connected
@@ -55,17 +54,16 @@ ShellRoot {
             Music { id: music; mergedIcon: musicNote.keyBox.children[0]; foldDuration: Theme.dropMs; foldEasing: Easing.Linear }
         }
         SidePill {
-            id: timerPill; control: countdown; morphValue: timerMorph.value; slidesContent: true
+            id: timerPill; control: countdown; slidesContent: true
             closeWhenEmpty: true
             empty: Timers.entries.length === 0 && Timers.ringing.length === 0
-            emptyPopupOwner: OpenPopup.owner === timeClock ? timeClock : countdown
             side: Pill.Side.Left; edgeOffset: 400
             Countdown { id: countdown; foldDuration: Theme.dropMs; foldEasing: Easing.Linear }
         }
         Pill {
             side: Pill.Side.Left; edgeOffset: 750
             MUSIC_NOTE
-            BarItem { id: timeClock; popup: TimerPopup {} BarText { text: "Clock" } }
+            BarItem { id: timeClock; popup: ClockPopup {} BarText { text: "Clock" } }
         }
         TestCase {
             id: test; when: false
@@ -114,45 +112,37 @@ ShellRoot {
             }
             function run() {
                 open(timeClock); wait(100);
-                check(timeClock.popupOpen && !timerPill.retiring, "opening an already empty popup leaves it open");
-                OpenPopup.dismiss();
+                check(timeClock.popupOpen && !timerPill.retiring, "the clock opens with nothing set");
+                OpenPopup.dismiss(); wait(300);
 
+                // The timer pill has no popover: the clock lists what is set,
+                // and the pill leaves the ordinary way when the last one goes,
+                // with the clock still open.
+                check(countdown.popup === null, "the timer pill has no popover");
                 Timers.countdown(600000, "Tea"); Timers.countdown(1200000, "Bread"); wait(750);
-                open(countdown); cancel("Tea");
-                check(countdown.popupOpen && !timerPill.retiring, "another timer keeps popup open");
-                cancel("Bread"); returned(timerPill, countdown, timerMorph);
+                check(countdown.reveal === 1 && timerPill.visible, "set timers bring the pill out");
+                open(timeClock); cancel("Tea");
+                check(timeClock.popupOpen && countdown.reveal === 1 && !timerPill.retiring, "another timer keeps the pill out");
+                cancel("Bread");
+                check(OpenPopup.owner === timeClock && !timerPill.retiring && !countdown.exitHeld, "the clock stays open and the pill keeps no empty capsule");
+                until(() => countdown.stowed && countdown.reveal === 0 && !timerPill.visible, "the empty pill leaves");
+                OpenPopup.dismiss(); wait(300);
 
-                Timers.countdown(600000, "From Clock"); wait(750); open(timeClock); cancel("From Clock");
-                returned(timerPill, countdown, timerMorph);
-
-                Timers.countdown(600000, "Browsed"); wait(750);
-                open(timeClock); open(countdown); cancel("Browsed");
-                returned(timerPill, countdown, timerMorph);
-
-                Timers.countdown(600000, "Bell"); wait(750); open(countdown);
+                Timers.countdown(600000, "Bell"); wait(750); open(timeClock);
                 Timers.fire(Timers.entries[0]); wait(30);
-                check(countdown.popupOpen && Timers.ringing.length === 1 && !timerPill.retiring,
-                      "timer moving from entries into ringing does not close popup");
-                Timers.hush(); wait(20); returned(timerPill, countdown, timerMorph);
+                check(timeClock.popupOpen && Timers.ringing.length === 1 && !timerPill.retiring && countdown.reveal > 0,
+                      "a timer moving from entries into ringing keeps its pill and the clock");
+                Timers.hush(); wait(20);
+                until(() => countdown.reveal === 0 && !timerPill.visible, "hushing the last one lets the pill go");
+                check(timeClock.popupOpen, "the clock stays open through it");
+                OpenPopup.dismiss(); wait(300);
 
-                // Disabled alarms have no side pill, but removing the last one
-                // from the clock popup still returns a capsule before leaving.
-                Timers.entries = [{id: "alarm", kind: "alarm", hour: 7, minute: 30, days: [], running: false, label: "Morning"}];
-                wait(50); open(timeClock); cancel("Morning");
-                returned(timerPill, countdown, timerMorph);
-
-                Timers.countdown(600000, "Old"); wait(750); open(countdown); cancel("Old");
-                Timers.countdown(600000, "New"); wait(800);
-                check(!timerPill.retiring && !countdown.exitHeld && countdown.reveal === 1 && timerPill.contentOpacity === 1,
-                      "new timer cancels an empty return");
-                Timers.cancel(Timers.entries[0].id); wait(750);
-                check(!timerPill.visible && !timerPill.retiring, "clearing without an open popup uses normal exit");
-
-                Timers.countdown(600000, "Leaving"); wait(750); open(countdown); cancel("Leaving");
-                until(() => countdown.stowed && countdown.reveal < 0.8 && countdown.reveal > 0, "reach the empty collapse");
+                Timers.countdown(600000, "Leaving"); wait(750);
+                Timers.cancel(Timers.entries[0].id);
+                until(() => countdown.stowed && countdown.reveal < 0.8 && countdown.reveal > 0, "reach the collapse");
                 Timers.countdown(600000, "Returned"); wait(800);
                 check(!timerPill.retiring && countdown.reveal === 1 && timerPill.contentOpacity === 1,
-                      "new timer reverses an in-progress empty collapse");
+                      "a new timer reverses an in-progress collapse");
                 Timers.cancel(Timers.entries[0].id); wait(750);
 
                 open(music);
@@ -201,9 +191,6 @@ ShellRoot {
                 check(music.reveal === 1 && !musicPill.retiring && musicPill.contentOpacity === 1, "music reconnect cancels an empty return");
 
                 Settings.set("reduceMotion", true);
-                Timers.countdown(600000, "Calm"); wait(750); open(countdown); cancel("Calm");
-                check(OpenPopup.owner === null && !countdown.exitHeld && !timerPill.retiring && timerMorph.value === 0,
-                      "reduce motion closes without the extra return and rest");
                 open(music); Mpd.connected = false; wait(20);
                 check(OpenPopup.owner === null && !music.exitHeld && !musicPill.retiring && musicMorph.value === 0,
                       "reduce motion skips music's extra return and rest too");
@@ -246,7 +233,7 @@ QtObject {
         timers.write_text(timers.read_text().replace('command: ["pw-play", root.alarmSound]', 'command: ["true"]'))
         bar = (target / "src/bar/Bar.qml").read_text()
         empty_binding = next(line.strip() for line in bar.splitlines() if "empty: !Services.Mpd." in line)
-        note = bar[bar.rfind('        BarItem {', 0, bar.index('id: musicNote')):bar.index('        Clock {')]
+        note = bar[bar.rfind('        BarItem {', 0, bar.index('id: musicNote')):bar.index('        Day {')]
         (target / "shell.qml").write_text(SHELL.replace("empty: !Mpd.connected", empty_binding.replace("Services.Mpd", "Mpd")).replace("MUSIC_NOTE", note))
         result = subprocess.run(["qs", "-p", str(target), "--no-color"], env=shell_env(target),
                                 capture_output=True, text=True, timeout=50)

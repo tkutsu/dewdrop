@@ -80,15 +80,23 @@
     // programs that speak through the terminal they run in.
     "ephemeralNotificationSummaries": ["Claude Code", "hyprwhspr"],
 
-    // One date and time format. Names use your locale; quote literal text.
-    // Seconds ("HH:mm:ss") make the readout tick every second.
-    // Alarms follow the same 12h/24h notation, always without seconds.
+    // The bar's date and time, as Qt date/time formats. Names use your
+    // locale; quote literal text. "ddd d MMM" reads Tue 13 Oct; "HH:mm" reads
+    // 14:05 and "h:mm AP" 2:05 PM. Seconds ("HH:mm:ss") tick every second.
+    // Alarms follow the time's 12h/24h notation, always without seconds.
     // https://doc.qt.io/qt-6/qml-qtqml-qt.html#formatDateTime-method
-    "datetimeFormat": "ddd d MMM HH:mm",
+    "dateFormat": "ddd d MMM",
+    "timeFormat": "HH:mm",
 
-    // Letter case for Date & Time and alarms: normal, uppercase or lowercase.
-    // Normal preserves the case supplied by the format.
-    "datetimeCase": "normal",
+    // Letter case for each: normal, uppercase or lowercase; the date also
+    // takes capitalize (the first letter of each word). Normal keeps the
+    // format's own case. The time's case also sets AM/PM's in alarms.
+    "dateCase": "normal",
+    "timeCase": "normal",
+
+    // Time zones pinned to the clock's world map, as tz names. Clicking the
+    // map pins the city under the pointer; each row unpins its own.
+    "worldClocks": [],
 
     // How a typed date reads, with / or -, as in the launcher's `,` line:
     // "dmy" (20/11/2026), "mdy" (11/20/2026) or "ymd" (2026/11/20). Without a

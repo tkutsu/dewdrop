@@ -208,7 +208,8 @@ OverlayWindow {
             network: { title: "Network", glyph: Theme.glyph.wifiStrength[Theme.glyph.wifiStrength.length - 1] },
             tray: { title: "Tray", glyph: Theme.glyph.tray },
             language: { title: "Keyboard Layout", glyph: Theme.glyph.keyboard },
-            datetime: { title: "Date & Time", glyph: Theme.glyph.calendar },
+            date: { title: "Date", glyph: Theme.glyph.calendar },
+            time: { title: "Clock", glyph: Theme.glyph.clock },
             weather: { title: "Weather", glyph: Theme.glyph.weather },
             privacy: { title: "Privacy", glyph: Theme.glyph.mic },
             countdown: { title: "Timers", glyph: Theme.glyph.timer }
@@ -437,7 +438,7 @@ OverlayWindow {
             sections: [
                 {
                     title: "Module Visibility",
-                    text: "Auto shows active modules. Pinned always shows them. Drawer keeps them behind the chevron. The open drawer lists every module, even one with nothing behind it, so it can be moved. Drag modules to move or reorder them; Date & Time, Weather and Privacy stay in the centre pill. Notifications and Timers are fused to its right end and come out on their own while something is going. The centre pill centres the span of its pinned modules on the screen, or itself when none is pinned.",
+                    text: "Auto shows active modules. Pinned always shows them. Drawer keeps them behind the chevron. The open drawer lists every module, even one with nothing behind it, so it can be moved. Drag modules to move or reorder them; The Clock, Weather and Privacy stay in the centre pill. Notifications and Timers are fused to its right end and come out on their own while something is going. The centre pill centres the span of its pinned modules on the screen, or itself when none is pinned.",
                     rows: [...ModulePlaces.centre, ...ModulePlaces.right].filter(k => root.modules[k]).map(k => root.placement(k))
                 },
                 {
@@ -579,10 +580,26 @@ OverlayWindow {
                     ]
                 },
                 {
-                    title: "Calendar Module Text",
+                    title: "Date Module Text",
                     rows: [
-                        { type: "text", id: "datetimeFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.datetimeFormat, get: () => Settings.datetimeFormat, set: v => Settings.set("datetimeFormat", v || Settings.defaults.datetimeFormat) },
-                        { type: "choice", id: "datetimeCase", title: "Letter Case", tooltip: "Also sets AM/PM's case wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.datetimeCase, set: v => Settings.set("datetimeCase", v) }
+                        { type: "text", id: "dateFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.dateFormat, get: () => Settings.dateFormat, set: v => Settings.set("dateFormat", v || Settings.defaults.dateFormat) },
+                        { type: "choice", id: "dateCase", title: "Letter Case", options: [{ value: "normal", label: "Default" }, { value: "capitalize", label: "Capitalize" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.dateCase, set: v => Settings.set("dateCase", v) }
+                    ]
+                },
+                {
+                    title: "Clock Module Text",
+                    rows: [
+                        { type: "text", id: "timeFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.timeFormat, get: () => Settings.timeFormat, set: v => Settings.set("timeFormat", v || Settings.defaults.timeFormat) },
+                        { type: "choice", id: "timeCase", title: "Letter Case", tooltip: "Also sets AM/PM's case wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.timeCase, set: v => Settings.set("timeCase", v) }
+                    ]
+                },
+                {
+                    title: "World Clock",
+                    rows: [
+                        { type: "list", id: "worldClocks", title: "Pinned Cities", text: "Click the clock's world map to pin the city under the pointer.",
+                            tooltip: "Time zone names, as in Asia/Tokyo or America/New_York.",
+                            placeholder: "Time zone", validate: v => !Zones.loaded || Zones.zone(v.trim()) ? "" : "Not a time zone, like Asia/Tokyo.",
+                            get: () => Settings.worldClocks, set: v => Settings.set("worldClocks", v.map(zone => zone.trim()).filter(Boolean)) }
                     ]
                 }
             ]

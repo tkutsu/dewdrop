@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Click real music and timer popup targets through their press animation."""
+"""Click the real music popup target and the timer's label through their press animation, up to the top edge."""
 
 import os
 from pathlib import Path
@@ -40,7 +40,6 @@ QtObject {
 ''',
     'src/services/Launcher.qml': 'pragma Singleton\nimport QtQuick\nQtObject { property string taskPrefix: ""; function openWith(prefix) {} }\n',
     'src/components/MusicPopup.qml': 'import QtQuick\nItem { property bool morphs }\n',
-    'src/components/TimerPopup.qml': 'import QtQuick\nItem { property bool morphs }\n',
     'src/components/HoverPopup.qml': 'import QtQuick\nItem { property Item anchorItem; property bool hovered; property bool pressed; property bool open; property string text; property Component popup; property var item: null }\n',
 }
 SHELL = '''import QtQuick
@@ -90,7 +89,12 @@ ShellRoot {
                 mousePress(item, x, y); wait(delay);
                 check(target.scale < 1, item.objectName + " target shrinks during press");
                 mouseRelease(item, x, y); wait(30);
-                check(OpenPopup.owner === item, item.objectName + " popup opens at y=" + y + " after " + delay + "ms press");
+                if (item === countdown) {
+                    // The timer has no popover: its label hides the pill.
+                    check(countdown.dismissed && OpenPopup.owner === null, "timer label hides the pill at y=" + y + " after " + delay + "ms press");
+                    countdown.expand();
+                } else
+                    check(OpenPopup.owner === item, item.objectName + " popup opens at y=" + y + " after " + delay + "ms press");
             }
             function run() {
                 mouseMove(window.contentItem, 850, 80); wait(500);
@@ -238,7 +242,7 @@ def main():
         (target / 'settings.json').write_text('{}\n')
         offscreen_meters(target)
         bar = (ROOT / 'src/bar/Bar.qml').read_text()
-        note = bar[bar.rfind('        BarItem {', 0, bar.index('id: musicNote')):bar.index('        Clock {')]
+        note = bar[bar.rfind('        BarItem {', 0, bar.index('id: musicNote')):bar.index('        Day {')]
         (target / 'shell.qml').write_text(SHELL.replace('MUSIC_NOTE', note))
         runtime = target / 'runtime'
         runtime.mkdir(mode=0o700)

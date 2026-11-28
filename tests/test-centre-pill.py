@@ -107,7 +107,7 @@ ShellRoot {
                 bar.check(destination.children.some(child => child._at !== undefined && !isNaN(child.target)), 'destination shows insertion line');
                 mouseRelease(destination, x, 20); settle();
                 bar.check(item.pill === destination && !source.dragging, key + ': same live module arrives');
-                bar.check(bar.movableModules.length === 20 && clockPill.modules.length + rightPill.modules.length === 21, 'every module has exactly one instance');
+                bar.check(bar.movableModules.length === 21 && clockPill.modules.length + rightPill.modules.length === 22, 'every module has exactly one instance');
                 bar.check(item.pinKey === key, 'pin controls remain available in either pill');
                 if (destination === rightPill) bar.check(DrawerPins.pinned(key), key + ': transfer automatically pins');
                 else bar.check(!item.stowed && item.visible, key + ': open drawer reveals central modules');
@@ -117,7 +117,7 @@ ShellRoot {
                 bar.check(OpenPopup.owner === item, key + ': popup still opens');
                 OpenPopup.dismiss();
             }
-            // Date & Time and Weather can be reordered but never leave.
+            // The time, Weather and Privacy can be reordered but never leave.
             function checkFixed(item) {
                 const key = item.settingsKey;
                 const prior = JSON.stringify(ModulePlaces.places);
@@ -135,17 +135,17 @@ ShellRoot {
             }
             function run() {
                 // Fixed and fused modules.
-                bar.check(clock.pill === clockPill && weather.pill === clockPill, 'Date & Time and Weather start in the centre pill');
+                bar.check(day.pill === clockPill && clock.pill === clockPill && weather.pill === clockPill, 'the date, the time and Weather start in the centre pill');
                 bar.check(bell.pill === clockPill && timerModule.pill === clockPill && bell.trailingControl && timerModule.trailingControl
                     && bell.settingsKey === '' && timerModule.settingsKey === '', 'the bell and timers are fused to the centre pill');
                 bar.check(![...ModulePlaces.centre, ...ModulePlaces.right].some(key => key === 'bell' || key === 'countdown'), 'fused modules are not ordered');
                 bar.check(recordingNote.pill === clockPill && recordingNote.settingsKey === 'privacy' && !recordingNote.leadingControl,
                     'Privacy is one of the centre pill\'s own modules');
-                bar.check(centralItems().map(item => item.settingsKey).join(',') === 'datetime', 'Auto hides quiet central weather and idle privacy by default');
+                bar.check(centralItems().map(item => item.settingsKey).join(',') === 'date,time', 'Auto hides quiet central weather and idle privacy by default');
                 bar.check(weather.stowed && recordingNote.stowed && drawer.holding, 'quiet central modules are available through the drawer');
                 checkCentre('nothing pinned');
                 drawer.open = true; settle();
-                bar.check(centralItems()[0] === recordingNote, 'Privacy starts left of Date & Time');
+                bar.check(centralItems()[0] === recordingNote && centralItems()[1] === day && centralItems()[2] === clock, 'Privacy starts left of the date, then the time');
                 bar.check(bell.pinKey === '' && timerModule.pinKey === '' && !bar.drawerRows.some(row => row.id === 'pin:bell' || row.id === 'pin:countdown'),
                     'the bell and timers have no pin, like the media notes');
                 // The timers stub is never idle by itself. (The bell has notices
@@ -153,7 +153,7 @@ ShellRoot {
                 timerModule.quiet = true; settle();
                 bar.check(timerModule.stowed, 'the open drawer leaves idle timers out, like the media notes');
                 timerModule.quiet = false; settle();
-                for (const item of [clock, weather, recordingNote]) {
+                for (const item of [day, clock, weather, recordingNote]) {
                     const key = item.pinKey;
                     mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(DrawerPins.pinned(key), 'middle click pins central ' + key);
@@ -168,21 +168,23 @@ ShellRoot {
                 // Privacy moves freely inside the centre pill.
                 ModulePlaces.move('privacy', 'centre', null, centralItems().map(item => item.settingsKey)); settle();
                 bar.check(centralItems()[centralItems().length - 1] === recordingNote, 'Privacy can move to the right of the other central modules');
-                ModulePlaces.move('privacy', 'centre', 'datetime', centralItems().map(item => item.settingsKey)); settle();
-                bar.check(centralItems().indexOf(recordingNote) === centralItems().indexOf(clock) - 1, 'and back just before Date & Time');
+                ModulePlaces.move('privacy', 'centre', 'date', centralItems().map(item => item.settingsKey)); settle();
+                bar.check(centralItems().indexOf(recordingNote) === centralItems().indexOf(day) - 1, 'and back just before the date');
                 drawer.open = false; settle(); waitVisibility(weather, false); waitVisibility(recordingNote, false);
 
                 // Centring on the pinned span.
-                DrawerPins.setMode('datetime', 'pinned'); settle();
-                checkCentre('Date & Time pinned alone');
+                DrawerPins.setMode('time', 'pinned'); settle();
+                checkCentre('the time pinned alone');
+                DrawerPins.setMode('date', 'pinned'); settle();
+                checkCentre('the date and time pinned');
                 weather.quiet = false; settle(); waitVisibility(weather, true);
                 checkCentre('an Auto module coming out leaves the pinned centre alone');
                 DrawerPins.setMode('weather', 'pinned'); settle();
-                checkCentre('Date & Time and Weather pinned');
-                ModulePlaces.move('weather', 'centre', 'datetime', ['datetime', 'weather']); settle();
-                checkCentre('Weather before Date & Time');
-                ModulePlaces.move('weather', 'centre', null, ['weather', 'datetime']); settle();
-                checkCentre('Weather after Date & Time');
+                checkCentre('the date, the time and Weather pinned');
+                ModulePlaces.move('weather', 'centre', 'date', ['date', 'time', 'weather']); settle();
+                checkCentre('Weather before the date');
+                ModulePlaces.move('weather', 'centre', null, ['weather', 'date', 'time']); settle();
+                checkCentre('Weather after the time');
                 settle();
                 checkCentre('the fused notes grow the pill round the pinned span');
 
@@ -213,10 +215,10 @@ ShellRoot {
                 transfer(audio, clockPill, clock);
                 checkCentre('an Auto module moved between the pinned ones');
                 transfer(network, clockPill, null);
-                bar.check(centralItems().length === 5, 'central modules gather round Date & Time, Weather and Privacy');
+                bar.check(centralItems().length === 6, 'central modules gather round the date, the time, Weather and Privacy');
                 transfer(audio, rightPill, null);
                 transfer(network, rightPill, null);
-                bar.check(ModulePlaces.centre.slice().sort().join(',') === 'datetime,privacy,weather', 'the last movable module can leave the centre');
+                bar.check(ModulePlaces.centre.slice().sort().join(',') === 'date,privacy,time,weather', 'the last movable module can leave the centre');
                 DrawerPins.setMode('email', 'drawer');
                 transfer(email, clockPill, null);
                 bar.check(email.quiet && !email.stowed && email.pinKey === 'email', 'open drawer reveals pinnable quiet central module');
@@ -225,15 +227,20 @@ ShellRoot {
                 drawer.open = false; settle(); waitVisibility(email, false);
                 bar.check(email.stowed && email.pill === clockPill && ModulePlaces.centre.includes('email'), 'central Auto hides quiet module without moving it');
                 emailMode.set('pinned'); wait(10); settle(); waitVisibility(email, true);
-                checkCentre('a pinned module beside Date & Time and Weather widens the span');
+                checkCentre('a pinned module beside the date, the time and Weather widens the span');
                 emailMode.set('drawer'); wait(10); settle(); waitVisibility(email, false);
                 drawer.open = true; settle(); waitVisibility(email, true);
                 transfer(email, rightPill, null);
                 // Every other movable module supports both transfer directions.
-                for (const item of bar.movableModules.filter(item => !['datetime', 'weather', 'email', 'audio', 'network'].includes(item.settingsKey))) {
+                for (const item of bar.movableModules.filter(item => !['date', 'time', 'weather', 'email', 'audio', 'network'].includes(item.settingsKey))) {
                     transfer(item, clockPill, null);
                     transfer(item, rightPill, null);
                 }
+                // The date may leave the centre too, and come back.
+                transfer(day, rightPill, null);
+                bar.check(ModulePlaces.right.includes('date') && !ModulePlaces.centre.includes('date'), 'the date can sit in the right pill');
+                transfer(day, clockPill, clock);
+                bar.check(centralItems().indexOf(day) === centralItems().indexOf(clock) - 1, 'and back just before the time');
                 transfer(tray, clockPill, null);
                 DrawerPins.setMode('tray:fixture', 'drawer'); wait(10);
                 drawer.open = false; settle();
@@ -245,8 +252,8 @@ ShellRoot {
                 DrawerPins.setMode('tray:fixture', 'auto'); wait(10);
                 transfer(tray, rightPill, null);
 
-                // Date & Time, Weather, Privacy and a right module share the drawer modes.
-                for (const item of [clock, weather, recordingNote, audio]) {
+                // The date, the time, Weather, Privacy and a right module share the drawer modes.
+                for (const item of [day, clock, weather, recordingNote, audio]) {
                     const key = item.pinKey;
                     if (DrawerPins.pinned(key)) mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(!DrawerPins.pinned(key), 'middle click unpins ' + key);
@@ -267,7 +274,7 @@ ShellRoot {
                     bar.check(item.visible && !item.stowed, 'pinned module remains visible');
                     drawer.open = true;
                 }
-                checkCentre('Date & Time and Weather pinned again');
+                checkCentre('the date, the time and Weather pinned again');
 
                 // A cancelled transfer leaves layout and pin mode untouched.
                 settle();
@@ -286,11 +293,12 @@ ShellRoot {
                 Theme.reduceMotion = true;
                 ModulePlaces.move('audio', 'centre', null, ['audio']); wait(30);
                 checkCentre('reduced motion');
-                DrawerPins.setMode('datetime', 'drawer');
+                DrawerPins.setMode('time', 'drawer');
                 drawer.open = false; settle();
                 waitVisibility(clock, false);
-                bar.check(!clock.visible && clock.stowed, 'date can remain hidden in drawer');
-                checkCentre('hidden Date & Time leaves Weather as the pinned span');
+                bar.check(!clock.visible && clock.stowed, 'the time can remain hidden in the drawer');
+                checkCentre('the hidden time leaves the date and Weather as the pinned span');
+                DrawerPins.setMode('date', 'auto'); settle();
                 DrawerPins.setMode('weather', 'auto'); settle();
                 checkCentre('nothing pinned centres the pill');
                 bar.check(ModulePlaces.centre.includes('audio'), 'central layout saved');
@@ -332,12 +340,13 @@ def main():
         paths.write_text(paths.read_text().replace('function state(name)', 'function cache(name) { return Quickshell.shellPath("cache/" + name); } function state(name)'))
         (target / 'state').mkdir(exist_ok=True)
         (target / 'src/core/Settings.qml').write_text((ROOT / 'src/core/Settings.qml').read_text())
-        for name in ('WeatherPopup', 'TimerPopup'):
+        for name in ('WeatherPopup',):
             (target / f'src/components/{name}.qml').write_text('import QtQuick\nItem {}\n')
         (target / 'src/components/Glyph.qml').write_text('import QtQuick\nItem { property real inkBase; property real turn; implicitWidth: 16; implicitHeight: 20; property string text; property var alternates: []; property int fontSize; property color color; property real nudge: 0 }\n')
         (target / 'src/components/AppIcon.qml').write_text('import QtQuick\nItem { implicitWidth: 16; implicitHeight: 20; property string windowClass; property bool tightWidth: false }\n')
         (target / 'src/components/RollingText.qml').write_text('import QtQuick\nItem { implicitWidth: 48; implicitHeight: 20; property string text; property var smallRanges; property bool tightWidth: false }\n')
-        (target / 'src/modules/Clock.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { id: root; settingsKey: "datetime"; property date date: new Date(); property int middleClicks: 0; actions: ({ [Qt.MiddleButton]: () => root.middleClicks++ }); popup: Component { Item {} } Rectangle { implicitWidth: 90; implicitHeight: 20 } }\n')
+        (target / 'src/modules/Clock.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { id: root; settingsKey: "time"; property int middleClicks: 0; actions: ({ [Qt.MiddleButton]: () => root.middleClicks++ }); popup: Component { Item {} } Rectangle { implicitWidth: 50; implicitHeight: 20 } }\n')
+        (target / 'src/modules/Day.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { settingsKey: "date"; popup: Component { Item {} } Rectangle { implicitWidth: 70; implicitHeight: 20 } }\n')
         (target / 'src/modules/Timers.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { settingsKey: "countdown"; property bool expanded: false; property bool wantsExpansion: false; property bool collapsed: false; property real handoffProgress: 1; property real handoffOffset: 0; property bool landing: false; property string landingGlyph: ""; readonly property Item icon: null; signal expandRequested(); popup: Component { Item {} } Rectangle { implicitWidth: 16; implicitHeight: 20 } }\n')
         (target / 'src/modules/Drawer.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { property bool open: false; property bool out: open; property real windup: 0; property bool moving: false; property bool holding: false; property bool pointerNear: false; present: holding; Rectangle { implicitWidth: 8; implicitHeight: 20 } }\n')
         (target / 'src/modules/LauncherButton.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { Rectangle { implicitWidth: 16; implicitHeight: 20 } }\n')
@@ -368,7 +377,7 @@ property var centreOrder: ModulePlaces.centre
 property var rightOrder: ModulePlaces.right
 property var pins: DrawerPins.pins
 Timer { interval: 150; running: true; onTriggered: {
-    if (centre.slice().sort().join(',') !== 'audio,datetime,privacy,weather' || !DrawerPins.kept('datetime') || JSON.stringify(centreOrder) !== 'CENTRE_ORDER' || JSON.stringify(rightOrder) !== 'RIGHT_ORDER') console.log('FAIL: saved layout or drawer mode: ' + centre.join(','));
+    if (centre.slice().sort().join(',') !== 'audio,date,privacy,time,weather' || !DrawerPins.kept('time') || JSON.stringify(centreOrder) !== 'CENTRE_ORDER' || JSON.stringify(rightOrder) !== 'RIGHT_ORDER') console.log('FAIL: saved layout or drawer mode: ' + centre.join(','));
     else console.log('PASS: module places and drawer modes survive restart');
     Qt.quit();
 } } }'''

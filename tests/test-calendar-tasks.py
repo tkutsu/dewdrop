@@ -19,7 +19,7 @@ import qs.src.services
 ShellRoot {
     FloatingWindow { visible: true; implicitWidth: 400; implicitHeight: 400
         Item { id: anchor; width: 40; height: 20 }
-        Clock { id: clock; y: 30; height: 30 }
+        Day { id: clock; y: 30; height: 30 }
         TestCase { id: test; when: false
             function check(ok, text) { if (!ok) throw Error(text); console.log("PASS: " + text); }
             function find(item, test) {

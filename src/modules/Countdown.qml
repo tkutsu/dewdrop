@@ -15,8 +15,9 @@ import qs.src.services
 // running, and the fact that something has gone off when something has. Those
 // are three states of one thing, so they are one pill and not three modules.
 //
-// Hover reveals the name and a cancel button on the right. The icon and a
-// right click fold it into the centre pill; the label opens the full list.
+// Hover reveals the name and a cancel button on the right. A click anywhere
+// else on it, or a right click, folds it into the centre pill; the whole list
+// is the clock's (ClockPopup).
 BarItem {
     id: root
     name: root.ringing ? "Dismiss ringing timer" : "Timers"
@@ -38,11 +39,7 @@ BarItem {
     stowed: (root.dismissed || !Timers.loaded) && !exitHeld
     folds: false
 
-    popup: TimerPopup {
-        morphs: true
-    }
-    // The label opens it (below), not the whole pill: the hands either side
-    // of it are buttons of their own.
+    // No popover of its own: it shows, hides and cancels.
     popupButton: Qt.NoButton
 
     // Whether a hover is run rather than set: only for a pill at rest (see
@@ -193,8 +190,8 @@ BarItem {
 
     // The time left rolls from one second to the next (RollingText); a timer
     // that has gone off shows its name instead, which is words and is drawn
-    // whole. And the popup's button, which presses in by itself; ringing, a
-    // click anywhere hushes instead (`actions`).
+    // whole. A click folds the pill as the icon does; ringing, a click
+    // anywhere hushes instead (`actions`).
     Item {
         id: labelBox
         readonly property bool figures: /^[0-9:]+$/.test(root.shownLabel) || root.shownSmallRanges.length > 0
@@ -216,22 +213,14 @@ BarItem {
         Accessible.name: root.shownLabel || "Timers"
         Accessible.description: "Timers"
         Accessible.onPressAction: if (labelTap.enabled && enabled && visible)
-            root.togglePopup()
+            root.collapse()
 
         TapHandler {
             id: labelTap
-            enabled: !root.ringing
+            enabled: !root.ringing && root.settled && !root.stowed
             // Keep the top screen pixel inside the target as it shrinks.
             margin: Theme.barInset
-            // On the press, as a bar item's popup opens (ClickArea.eagerButtons).
-            onPressedChanged: if (pressed)
-                root.togglePopup()
-        }
-
-        // With another module's popup up, resting on the label opens this
-        // one in its place, as the music pill's title does.
-        HoverHandler {
-            onHoveredChanged: OpenPopup.browse(root, hovered)
+            onTapped: root.collapse()
         }
         // A paused timer is the label gone quiet, the same way a paused song
         // is — the glyph beside it already says which of the two it is, and a
@@ -309,11 +298,11 @@ BarItem {
             color: Theme.label2
             maxWidth: Theme.mediaTitleWidth
 
-            // The name opens the same timer list as the figures.
+            // The name folds the pill, as the figures do.
             TapHandler {
                 id: nameTap
                 enabled: !root.ringing && root.handsOut && root.shownName !== ""
-                onTapped: root.togglePopup()
+                onTapped: root.collapse()
             }
         }
     }

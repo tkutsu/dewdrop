@@ -26,7 +26,7 @@ One shortcut for the small stuff: open apps, preview files, jump to a window, se
 
 ## Popovers
 
-Calendar, mail, tasks and feeds open in popovers that grow out of the bar, and all of them work from the keyboard.
+Calendar, mail, tasks and feeds open in popovers that grow out of the bar, and all of them work from the keyboard. The time opens your timers and alarms over a world map lit where the sun is up: point at a city for its time, click to pin it, and scroll to plan across the day.
 
 ![Calendar, task, mail, feed, notification, music and timer popovers](docs/media/popovers-productivity.gif)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check clock casing, AM/PM and ^[…]/_[…] sizing, spacing and rendered baselines."""
+"""Check clock and date casing, AM/PM and ^[…]/_[…] sizing, spacing and rendered baselines."""
 
 from pathlib import Path
 from test_support import fixture_root
@@ -20,14 +20,15 @@ ShellRoot {
     property int phase: 0
     function check(ok, why) { if (!ok) throw Error(why); }
     function display(format, mode, small) {
-        Settings.user = { datetimeFormat: format, datetimeCase: mode, smallAmPm: small, reduceMotion: true };
+        Settings.user = { timeFormat: format, timeCase: mode, smallAmPm: small, reduceMotion: true };
         return Settings.clockDisplay(test.stamp);
     }
     FontMetrics { id: fullMetrics; font.family: Theme.bodyFont; font.pixelSize: clock.fontSize; font.weight: Theme.bodyWeight }
     FontMetrics { id: smallMetrics; font.family: Theme.bodyFont; font.pixelSize: Math.round(clock.fontSize * 2 / 3); font.weight: Theme.bodyWeight }
     FloatingWindow {
         implicitWidth: 240; implicitHeight: 60
-        Clock { id: dateLabel; y: 30; height: 30 }
+        Clock { id: timeLabel; y: 30; height: 30 }
+        Day { id: dayLabel; x: 120; y: 30; height: 30 }
         RollingText {
             id: clock
             height: 30
@@ -43,7 +44,7 @@ ShellRoot {
         onTriggered: {
             try {
                 if (test.phase === 0) {
-                    check(Settings.datetimeCase === "normal" && !Settings.smallAmPm, "default case and size");
+                    check(Settings.timeCase === "normal" && Settings.dateCase === "normal" && !Settings.smallAmPm, "default case and size");
                     for (const [mode, expected] of [
                         ["normal", "tue 13 OCT"], ["capitalize", "Tue 13 Oct"],
                         ["uppercase", "TUE 13 OCT"], ["lowercase", "tue 13 oct"]
@@ -80,13 +81,16 @@ ShellRoot {
                         check(result.text === expected, format + " / " + mode + ": " + result.text);
                         check(JSON.stringify(result.smallRanges) === JSON.stringify(ranges), "AM/PM ranges: " + format);
                     }
-                    Settings.set("datetimeCase", "lowercase");
+                    Settings.set("timeCase", "lowercase");
                     Settings.set("smallAmPm", true);
-                    Settings.set("datetimeFormat", "h:mm AP");
+                    Settings.set("timeFormat", "h:mm AP");
+                    Settings.set("dateFormat", "ddd d MMM");
+                    Settings.set("dateCase", "uppercase");
                 } else if (test.phase === 1 || test.phase === 2) {
                     check(clock.text === "8:05pm", "clock binding updates");
-                    check(dateLabel.shows === Settings.clockDisplay(dateLabel.date).text, "date binding updates");
-                    check(dateLabel.testPrecision === SystemClock.Minutes, "minute precision by default");
+                    check(timeLabel.shows === Settings.clockDisplay(timeLabel.testDate).text, "time binding updates");
+                    check(dayLabel.shows === Qt.formatDate(dayLabel.testDate, "ddd d MMM").toLocaleUpperCase(), "the date takes its own format and case: " + dayLabel.shows);
+                    check(timeLabel.testPrecision === SystemClock.Minutes && dayLabel.testPrecision === SystemClock.Minutes, "minute precision by default");
                     const columns = clock.children.find(child => typeof child.itemAt === "function");
                     const label = index => columns.itemAt(index).children.find(child => child.fontSize !== undefined);
                     const full = label(2);
@@ -101,7 +105,7 @@ ShellRoot {
                     else Settings.set("smallAmPm", false);
                 } else if (test.phase === 3) {
                     check(clock.text === "8:05 pm" && clock.smallRanges.length === 0, "turning option off restores original spacing and size");
-                    Settings.set("datetimeFormat", "HH:mm^[ss]_[ss]");
+                    Settings.set("timeFormat", "HH:mm^[ss]_[ss]");
                 } else if (test.phase === 4) {
                     check(clock.text === "20:050909", "raised and lowered runs: " + clock.text);
                     const columns = clock.children.find(child => typeof child.itemAt === "function");
@@ -114,17 +118,20 @@ ShellRoot {
                         check(Math.abs(capTop(label(index), smallMetrics) - capTop(full, fullMetrics)) <= 1, "superscript tops meet the capitals: " + capTop(label(index), smallMetrics) + " vs " + capTop(full, fullMetrics));
                     for (const index of [0, 1])
                         check(Math.abs(label(index).baselineOffset - full.baselineOffset) <= 0.5, "subscript stands on the baseline as AM/PM does: " + label(index).baselineOffset + " vs " + full.baselineOffset);
-                    Settings.set("datetimeFormat", "yyyy-MM-dd HH:mm:ss");
+                    Settings.set("timeFormat", "yyyy-MM-dd HH:mm:ss");
+                    Settings.set("dateFormat", "d MMM ss");
                 } else if (test.phase === 5) {
-                    check(dateLabel.shows === Qt.formatDateTime(dateLabel.date, "yyyy-MM-dd HH:mm:ss"), "date renders time tokens");
-                    check(dateLabel.testPrecision === SystemClock.Seconds, "seconds in date update every second");
-                    Settings.set("datetimeFormat", "ddd d MMM h:mm AP 'HH:mm'");
+                    check(timeLabel.shows === Qt.formatDateTime(timeLabel.testDate, "yyyy-MM-dd HH:mm:ss"), "the time renders date tokens");
+                    check(timeLabel.testPrecision === SystemClock.Seconds, "seconds in the time update every second");
+                    check(dayLabel.testPrecision === SystemClock.Seconds, "seconds in the date update it every second too");
+                    Settings.set("timeFormat", "ddd d MMM h:mm AP 'HH:mm'");
+                    Settings.set("dateFormat", "d MMM 'ss'");
                 } else if (test.phase === 6) {
-                    check(dateLabel.shows === Settings.clockDisplay(dateLabel.date).text, "mixed date preserves casing and quoted literals");
-                    check(dateLabel.testPrecision === SystemClock.Minutes, "quoted format literals do not force second ticks");
-                    Settings.set("datetimeFormat", "HH:mm");
+                    check(timeLabel.shows === Settings.clockDisplay(timeLabel.testDate).text, "mixed time preserves casing and quoted literals");
+                    check(timeLabel.testPrecision === SystemClock.Minutes && dayLabel.testPrecision === SystemClock.Minutes, "quoted format literals do not force second ticks");
+                    Settings.set("timeFormat", "HH:mm");
                 } else {
-                    check(dateLabel.testPrecision === SystemClock.Minutes, "removing seconds restores minute precision");
+                    check(timeLabel.testPrecision === SystemClock.Minutes, "removing seconds restores minute precision");
                     console.log("PASS: clock casing, token ranges, two-thirds-size AM/PM and baselines");
                     Qt.quit();
                 }
@@ -143,8 +150,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="qs-clock-display-") as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        module = target / "src/modules/Clock.qml"
-        module.write_text(module.read_text().replace("id: root\n", "id: root\n    readonly property int testPrecision: clock.precision\n", 1))
+        for name in ("Clock", "Day"):
+            module = target / f"src/modules/{name}.qml"
+            module.write_text(module.read_text().replace("id: root\n", "id: root\n    readonly property int testPrecision: clock.precision\n    readonly property date testDate: clock.date\n", 1))
         (target / "shell.qml").write_text(QML)
         result = subprocess.run(
             ["qs", "-p", str(target), "--no-color"],

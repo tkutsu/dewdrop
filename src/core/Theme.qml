@@ -939,6 +939,13 @@ Singleton {
         timerPaused: "\u{f1adf}",     // nf-md-timer_pause_outline
         timerRing: "\u{f1acd}",       // nf-md-timer_alert_outline
         alarm: "\u{f0020}",           // nf-md-alarm
+        // A pinned city's row on the world map: the sun up there, or not.
+        daytime: "\u{f0599}",         // nf-md-weather_sunny
+        nighttime: "\u{f0594}",       // nf-md-weather_night
+        // The time module, on the settings page.
+        clock: "\u{f0150}",           // nf-md-clock_outline
+        // The world map moved off the present and back to it.
+        now: "\u{f02da}",             // nf-md-history
         // A calendar event made from the launcher's `,` line.
         event: "\u{f0b67}",           // nf-md-calendar_outline
         // The month view's arrows either side of its month.

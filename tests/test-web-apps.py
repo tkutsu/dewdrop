@@ -31,7 +31,7 @@ ShellRoot {
     FloatingWindow { visible: true; implicitWidth: 500; implicitHeight: 400
         Item { id: anchor; width: 40; height: 20 }
         Modules.Tasks { id: barTasks }
-        Modules.Clock { id: barClock }
+        Modules.Day { id: barClock }
         TestCase { id: test; when: false
             function check(ok, message) { if (!ok) throw Error(message); console.log("PASS: " + message); }
             function launch(action) { action(); wait(150); }
