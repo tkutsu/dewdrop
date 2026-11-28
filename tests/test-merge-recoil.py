@@ -36,6 +36,7 @@ def main():
     readonly property real height: window.height
     readonly property real clockRight: clockPill.x + clockPill.width
     readonly property vector4d countdownDrop: Qt.vector4d(0,0,0,0)
+    readonly property vector4d alarmDrop: Qt.vector4d(0,0,0,0)
     readonly property vector4d noticeDrop: drops.drop(noticeEdge, 1, noticePill.width, noticePill.dropReveal, notice.stowed)
 """, 1)
     glass = fixture["block"](bar, "id: rightGlass", "Liquid {")

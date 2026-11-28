@@ -74,6 +74,21 @@ Popup {
         addable: true
         addName: "New timer or alarm"
         onAdd: Launcher.openWith(Launcher.taskPrefix)
+
+        // The moment as Unix seconds, for logs, APIs and the like.
+        PopupButton {
+            id: stamp
+            anchors.verticalCenter: parent.verticalCenter
+            framed: true
+            label: "Timestamp"
+            glyph: Theme.glyph.copy
+            alternates: [Theme.glyph.check]
+            name: "Copy Unix timestamp"
+            onTapped: {
+                Quickshell.clipboardText = String(Math.floor(Date.now() / 1000));
+                stamp.confirm();
+            }
+        }
     }
 
     PopupNote {

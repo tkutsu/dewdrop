@@ -104,10 +104,28 @@ def main():
         copy_shell(target)
         countdown = target / 'src/modules/Countdown.qml'
         countdown.write_text(countdown.read_text().replace('id: root\n', 'id: root\n    readonly property alias testLabel: labelText\n', 1))
+        (target / 'src/services/TimerSide.qml').write_text('''import QtQuick
+import qs.src.core
+QtObject {
+    property bool alarms: false
+    property bool loaded: true
+    property bool empty: false
+    property var focus: ({id: 'test', running: true, total: 600000, label: 'Tea'})
+    property var ringing: []
+    property real progress: 0.5
+    property int activeCount: 1
+    property string label: '10:00'
+    property string glyph: Theme.glyph.timer
+    property var glyphs: [Theme.glyph.timer]
+    function tooltip() { return ''; }
+    function hush() {}
+}
+''')
         (target / 'src/services/Timers.qml').write_text('''pragma Singleton
 import QtQuick
 import qs.src.core
 QtObject {
+    property TimerSide timerSide: TimerSide {}
     property bool loaded: true
     property var focus: ({id: 'test', running: true, total: 600000, label: 'Tea'})
     property var entries: [focus]

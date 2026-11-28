@@ -30,7 +30,7 @@ ShellRoot {
     }
     FloatingWindow {
         implicitWidth: 400; implicitHeight: 200
-        Countdown { id: pill; height: 30 }
+        Countdown { id: pill; side: Timers.alarmSide; height: 30 }
         TimerList { id: popup; y: 50; bodyWidth: 300 }
     }
     Timer {
@@ -89,9 +89,9 @@ ShellRoot {
                     check(pill.progress === -1 && pill.rate === 0 && !Timers.counting, "disabled alarms have no track");
                     const countdown = {id: "countdown", kind: "countdown", label: "Tea", total: 120000, running: true, endsAt: base + 60000};
                     Timers._commit([Object.assign({}, alarm, {endsAt: base + 1800000}), countdown]);
-                    check(pill.progress === 0.5 && pill.rate === 1 / 120, "running countdown retains its own track duration ahead of an alarm");
-                    Timers._commit([alarm, Object.assign({}, countdown, {running: false, left: 30000})]);
-                    check(pill.progress === 0.75 && pill.rate === 0 && !Timers.counting, "paused countdown keeps its static track ahead of an alarm");
+                    check(pill.progress === 0.5 && pill.rate === 1 / 3600, "a running countdown leaves the alarm pill its own track");
+                    Timers._commit([Object.assign({}, alarm, {running: false}), Object.assign({}, countdown, {running: false, left: 30000})]);
+                    check(pill.progress === -1 && pill.rate === 0 && !Timers.counting, "a paused countdown puts no track on the alarm pill");
                     Timers._commit([]);
                     check(pill.progress === -1 && pill.rate === 0, "empty pill has no track");
                     console.log("PASS: bar and popup alarm casing, sizing, spacing, live settings and final-hour track");

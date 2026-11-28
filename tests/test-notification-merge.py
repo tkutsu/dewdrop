@@ -69,6 +69,9 @@ ShellRoot {
     QtObject { id: drawer; property bool out: false }
     QtObject { id: countdown; property bool stowed: true; property real reveal: 0 }
     QtObject { id: countdownPill; property real dropReveal: 0 }
+    property real alarmEdge: clockPill.x + clockPill.width
+    QtObject { id: alarm; property bool stowed: true; property real reveal: 0 }
+    QtObject { id: alarmPill; property real dropReveal: 0 }
     readonly property real leftLip: 0
     RIGHT_LIP
     CLOCK_GLASS

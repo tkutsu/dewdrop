@@ -101,54 +101,26 @@ Singleton {
     readonly property bool loaded: root.ringing.length > 0 || root.focus !== null || root.nextAlarm !== null
 
     readonly property real leftMs: root.focus ? root.remaining(root.focus) : 0
-    // Only the displayed alarm's final hour uses the countdown outline.
+    // Only an alarm's final hour uses the countdown outline.
     readonly property int alarmTrackMs: 60 * 60000
-    readonly property bool alarmTracking: !root.focus && root.nextAlarm !== null
-        && root.nextAlarm.endsAt - root.now <= root.alarmTrackMs
+    readonly property bool alarmTracking: root.alarmSide.tracking
 
-    // How far through the current run, for the pill's outline. Elapsed rather
-    // than remaining, the same way round as the music pill's track: a line that
-    // grows as the thing it measures proceeds. -1 for a pill with nothing
-    // running behind it, which is what Pill reads as "draw your own outline".
-    readonly property real progress: {
-        if (root.ringing.length > 0)
-            return -1;
-        if (root.focus)
-            return root.focus.total > 0 ? Math.max(0, Math.min(1, 1 - root.leftMs / root.focus.total)) : -1;
-        return root.alarmTracking ? Math.max(0, Math.min(1, 1 - (root.nextAlarm.endsAt - root.now) / root.alarmTrackMs)) : -1;
+    // Timers and alarms are two pills, each with its own slot in the centre
+    // pill and each showing whichever of its kind ends first. These are what
+    // they read (TimerSide).
+    readonly property TimerSide timerSide: TimerSide {
+        service: root
+        alarms: false
+    }
+    readonly property TimerSide alarmSide: TimerSide {
+        service: root
+        alarms: true
     }
 
-    // Every face `glyph` can be, for the slot that holds it (Glyph.alternates).
-    readonly property var glyphs: [Theme.glyph.timer, Theme.glyph.timerPaused, Theme.glyph.timerRing, Theme.glyph.alarm]
-    readonly property string glyph: {
-        if (root.ringing.length > 0)
-            return Theme.glyph.timerRing;
-        if (!root.focus)
-            return Theme.glyph.alarm;
-        return root.focus.running ? Theme.glyph.timer : Theme.glyph.timerPaused;
-    }
-
-    readonly property string label: {
-        if (root.ringing.length > 0)
-            return root.ringTitle(root.ringing[0]);
-        if (root.focus)
-            return root.clock(root.leftMs);
-        if (root.nextAlarm)
-            return root.hhmm(root.nextAlarm.hour, root.nextAlarm.minute);
-        return "";
-    }
-
-    // Format the list when the bar tooltip or IPC requests it.
+    // Everything, for `qs ipc call timer list`.
     function tooltip(): string {
-        if (root.ringing.length > 0)
-            return root.ringing.map(e => root.ringTitle(e) + " — click to dismiss").join("\n");
-        const lines = root.timers.filter(e => e.running).map(e => root.describe(e));
-        for (const e of root.timers)
-            if (!e.running)
-                lines.push(root.describe(e));
-        for (const e of root.alarms)
-            lines.push(root.describe(e));
-        return lines.length > 0 ? lines.join("\n") : "No timers";
+        const lists = [root.timerSide, root.alarmSide].filter(side => !side.empty).map(side => side.tooltip());
+        return lists.length > 0 ? lists.join("\n") : "No timers";
     }
 
     // --- formatting ----------------------------------------------------------
@@ -196,7 +168,7 @@ Singleton {
         if (e.kind === "alarm") {
             const when = root.hhmm(e.hour, e.minute);
             const days = e.days.length > 0 ? " " + e.days.map(d => Qt.locale().dayName(d, Locale.ShortFormat)).join(" ") : "";
-            return `${when}${days}${name !== "" ? "  ·  " + name : ""}`;
+            return `${when}${days}${name !== "" ? "  ·  " + name : ""}${e.running ? "" : "  ·  off"}`;
         }
         const left = root.clock(root.remaining(e));
         return `${left}${name !== "" ? "  ·  " + name : ""}${e.running ? "" : "  ·  paused"}`;
@@ -410,7 +382,13 @@ Singleton {
     // Stop local sound first, then reconcile every phone occurrence, including an in-flight start.
     function hush(): void {
         root._unring([]);
-        PhoneAlarms.dismiss();
+        PhoneAlarms.dismiss(null);
+    }
+
+    // Answer some of the rings (one pill's), leaving the other kind going.
+    function hushRings(rings: var): void {
+        root._unring(root.ringing.filter(r => !rings.some(x => x.id === r.id && x.firedAt === r.firedAt)));
+        PhoneAlarms.dismiss(rings);
     }
 
     function _unring(keep: var): void {

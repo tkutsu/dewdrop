@@ -35,7 +35,7 @@ ClickArea {
     signal scrollUp
     signal scrollDown
     property bool stowed: false; property bool exitHeld: false; property bool folds: false; property bool dips: false
-    property bool textPress: false
+    property bool textPress: false; property string tooltip: ""
     property bool contentAnimating: false; property real reveal: 1
     property Component popup: null; property int popupButton: Qt.NoButton
     property bool popupOpen: false; property int popupOpens: 0; function togglePopup() { popupOpens++; }
@@ -62,9 +62,23 @@ QtObject {
     property var glyph: ({close: "X", paused: "pause", playing: "play"})
 }
 ''')
+        (target / "src/services/TimerSide.qml").write_text('''import QtQuick
+QtObject {
+    required property var service
+    property bool alarms: false; readonly property bool loaded: true
+    readonly property var ringing: service.ringing; readonly property var focus: service.focus
+    readonly property string glyph: service.glyph; readonly property string label: service.label
+    readonly property real progress: service.progress; property var glyphs: []
+    readonly property int activeCount: 0
+    function tooltip() { return ""; }
+    function hush() { service.hush(); }
+}
+''')
         (target / "src/services/Timers.qml").write_text('''pragma Singleton
 import QtQuick
 QtObject {
+    id: root
+    property TimerSide timerSide: TimerSide { service: root }
     property bool loaded: true; property var entries: []; property var ringing: []; property var focus: null
     property var nextAlarm: null; property real progress: 0.5; property int beatMs: 1000
     property string glyph: "T"; property string label: "00:30"

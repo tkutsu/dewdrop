@@ -238,15 +238,15 @@ PanelWindow {
 
     // The modules the two pills order. The time, Weather and Privacy never
     // leave the centre pill (ModulePlaces.fixedCentre; Privacy is declared
-    // there, recordingNote); the bell and timers are fused to its right end
-    // instead, where they trade places the way the media notes do on its left
-    // (fusedModules).
+    // there, recordingNote); the bell, timers and alarms are fused to its right
+    // end instead, where they trade places the way the media notes do on its
+    // left (fusedModules).
     readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds, downloads,
         satty, idle, wallpaper, night, sys, settings, drives, energy, bluetooth, network, tray, language]
-    // The bell and timers have no mode: like the media notes they come out
-    // while they have something going, and are absent otherwise, open drawer
-    // or not.
-    readonly property var fusedModules: [bell, timerModule]
+    // The bell, timers and alarms have no mode: like the media notes they come
+    // out while they have something going, and are absent otherwise, open
+    // drawer or not.
+    readonly property var fusedModules: [bell, timerModule, alarmModule]
     // Everything with a drawer mode, in either pill.
     readonly property var drawerModules: [...bar.movableModules, recordingNote]
     readonly property var centreKeys: ModulePlaces.centre
@@ -273,7 +273,9 @@ PanelWindow {
     readonly property Item clockNeighbour: bar.leftOrder.find(item => item.reveal > 0) ?? bar.leftOrder[bar.leftOrder.length - 1]
     readonly property real clockNeighbourReveal: bar.clockNeighbour === music ? musicPill.dropReveal : bar.clockNeighbour.reveal
     readonly property real leftLip: Theme.reduceMotion ? 0 : bar.drops.lip(bar.clockNeighbourReveal, bar.clockNeighbour.stowed) * clockPill.recoilStrength
-    readonly property real rightLip: Theme.reduceMotion ? 0 : (bar.drops.lip(countdownPill.dropReveal, countdown.stowed) + (countdown.reveal > 0 ? 0 : bar.drops.lip(noticePill.dropReveal, notice.stowed))) * clockPill.recoilStrength
+    // Right of the clock it is timers, then alarms, then the notice: only the
+    // first one out pushes on the clock's end.
+    readonly property real rightLip: Theme.reduceMotion ? 0 : (bar.drops.lip(countdownPill.dropReveal, countdown.stowed) + (countdown.reveal > 0 ? 0 : bar.drops.lip(alarmPill.dropReveal, alarm.stowed) + (alarm.reveal > 0 ? 0 : bar.drops.lip(noticePill.dropReveal, notice.stowed)))) * clockPill.recoilStrength
     readonly property vector4d clockGlass: Qt.vector4d(clockPill.x - leftLip, Theme.barInset, clockPill.width + leftLip + rightLip, Theme.barHeight)
 
     Item {
@@ -315,10 +317,18 @@ PanelWindow {
             backdrop: wallpaperImage
             box0: bar.clockGlass
             box1: bar.countdownDrop
-            box2: bar.noticeDrop
-            overflow: Qt.vector4d(0, 1, 0, 0)
-            bulge1: countdown.stowed && countdown.reveal > 0 ? bar.drops.bulge(bar.clockRight + bar.rightLip, 1, countdownPill.dropReveal, true) : bar.drops.bulge(countdown.reveal > 0 ? bar.noticeEdge : bar.clockRight + bar.rightLip, 1, noticePill.dropReveal, notice.stowed)
-            reaches: Qt.vector4d(0, bar.drops.dropReach(countdownPill.dropReveal, countdown.stowed), bar.drops.dropReach(noticePill.dropReveal, notice.stowed), 0)
+            box2: bar.alarmDrop
+            box3: bar.noticeDrop
+            overflow: Qt.vector4d(0, 1, 1, 0)
+            // The end the leaving pill goes into: the clock's (pushed out by
+            // its lip) when nothing is out between them.
+            bulge1: countdown.stowed && countdown.reveal > 0
+                ? bar.drops.bulge(bar.clockRight + bar.rightLip, 1, countdownPill.dropReveal, true)
+                : alarm.stowed && alarm.reveal > 0
+                ? bar.drops.bulge(bar.alarmEdge + (countdown.reveal > 0 ? 0 : bar.rightLip), 1, alarmPill.dropReveal, true)
+                : bar.drops.bulge(bar.noticeEdge + (countdown.reveal > 0 || alarm.reveal > 0 ? 0 : bar.rightLip), 1, noticePill.dropReveal, notice.stowed)
+            reaches: Qt.vector4d(0, bar.drops.dropReach(countdownPill.dropReveal, countdown.stowed),
+                bar.drops.dropReach(alarmPill.dropReveal, alarm.stowed), bar.drops.dropReach(noticePill.dropReveal, notice.stowed))
         }
     }
 
@@ -469,10 +479,10 @@ PanelWindow {
             id: weather
         }
 
-        // The bell and timers are fused to the pill's right end, outside its
-        // order, the way the media notes are fused to its left: whichever
-        // took its side pill back in last sits on the outer edge, beside
-        // where that pill comes out. The bell starts outermost.
+        // The bell, timers and alarms are fused to the pill's right end,
+        // outside its order, the way the media notes are fused to its left:
+        // whichever took its side pill back in last sits on the outer edge,
+        // beside where that pill comes out. The bell starts outermost.
         NotificationBell {
             id: bell
             settingsKey: ""
@@ -510,6 +520,25 @@ PanelWindow {
             landingGlyph: countdown.shownGlyph
             stowed: expanded || (quiet && !landing)
             onExpandRequested: countdown.expand()
+        }
+
+        // The same for alarms, with a pill of their own.
+        Timers {
+            id: alarmModule
+            side: Services.Timers.alarmSide
+            settingsKey: ""
+            trailingControl: true
+            onLandingChanged: if (landing)
+                clockPill.putOutside(alarmModule)
+            expanded: alarm.reveal > 0 && !alarm.iconInCentre && !drawer.out
+            collapsed: alarm.dismissed
+            readonly property bool handingOff: alarm.mergedIcon === icon && !alarm.settled
+            handoffProgress: handingOff ? alarm.iconHandoff.progress : 1
+            handoffOffset: handingOff ? alarm.iconHandoff.targetX : 0
+            landing: handingOff && alarm.stowed && alarm.reveal > 0
+            landingGlyph: alarm.shownGlyph
+            stowed: expanded || (quiet && !landing)
+            onExpandRequested: alarm.expand()
         }
     }
 
@@ -598,9 +627,11 @@ PanelWindow {
         id: musicMorph
         open: music.popupOpen
     }
-    // Follow the timer's glass as it arrives or leaves, falling back to the
-    // clock's right edge once the timer is inside it.
-    readonly property real noticeEdge: countdown.reveal > 0 ? Math.max(bar.clockRight, countdownDrop.x + countdownDrop.z) : bar.clockRight
+    // Each pill right of the clock follows the glass of the one before it as
+    // that arrives or leaves, falling back to its edge once it is gone.
+    readonly property real alarmEdge: countdown.reveal > 0 ? Math.max(bar.clockRight, countdownDrop.x + countdownDrop.z) : bar.clockRight
+    readonly property vector4d alarmDrop: bar.drops.drop(bar.alarmEdge, 1, alarmPill.width, alarmPill.dropReveal, alarm.stowed)
+    readonly property real noticeEdge: alarm.reveal > 0 ? Math.max(bar.alarmEdge, alarmDrop.x + alarmDrop.z) : bar.alarmEdge
     readonly property vector4d noticeDrop: bar.drops.drop(bar.noticeEdge, 1, noticePill.width, noticePill.dropReveal, notice.stowed)
 
     // The player, in its place left of the clock (leftOrder). What it carries is a song title —
@@ -680,7 +711,7 @@ PanelWindow {
         control: countdown
         slidesContent: true
         closeWhenEmpty: true
-        empty: Services.Timers.entries.length === 0 && Services.Timers.ringing.length === 0
+        empty: Services.Timers.timerSide.empty
         backdrop: wallpaperImage
 
         side: Pill.Side.Left
@@ -701,6 +732,40 @@ PanelWindow {
             id: countdown
             stowed: (dismissed || !timerModule.wantsExpansion) && !exitHeld
             mergedIcon: !drawer.out ? timerModule.icon : null
+            foldDuration: Theme.dropMs
+            foldEasing: Easing.Linear
+        }
+    }
+
+    // The next alarm, right of the timer, or of the clock when no timer is
+    // out. Anchored by its left edge, as the timer is.
+    SidePill {
+        id: alarmPill
+        control: alarm
+        slidesContent: true
+        closeWhenEmpty: true
+        empty: Services.Timers.alarmSide.empty
+        backdrop: wallpaperImage
+
+        side: Pill.Side.Left
+        edgeOffset: bar.alarmEdge + Theme.pillSpread
+        progress: alarm.progress
+        rate: alarm.rate
+        trackWidth: alarm.handsOut ? Theme.pillTrack * 2 : Theme.pillTrack
+
+        Behavior on trackWidth {
+            enabled: alarm.settled
+            NumberAnimation {
+                duration: Theme.foldMs
+                easing.type: Easing.InOutCubic
+            }
+        }
+
+        Countdown {
+            id: alarm
+            side: Services.Timers.alarmSide
+            stowed: (dismissed || !alarmModule.wantsExpansion) && !exitHeld
+            mergedIcon: !drawer.out ? alarmModule.icon : null
             foldDuration: Theme.dropMs
             foldEasing: Easing.Linear
         }
@@ -729,8 +794,8 @@ PanelWindow {
         }
     }
 
-    // A notice grows rightwards from the timer's glass, or the clock's when
-    // no timer is present. Leave a spread before the right pill.
+    // A notice grows rightwards from the alarm's or timer's glass, or the
+    // clock's when neither is present. Leave a spread before the right pill.
     SidePill {
         id: noticePill
         control: notice

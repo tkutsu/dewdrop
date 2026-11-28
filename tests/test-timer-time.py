@@ -17,7 +17,7 @@ import qs.src.services
 ShellRoot {
     id: test
     property int phase: 0
-    readonly property string label: Timers.label
+    readonly property string label: Timers.alarmSide.label
     readonly property string tooltip: Timers.tooltip()
     readonly property string preview: Timers.brief("8:05pm", Timers.parse("8:05pm"))
     property real alarmAt: 0
@@ -109,11 +109,11 @@ import Quickshell
 import qs.src.core
 import qs.src.services
 ShellRoot {
-    readonly property string label: Timers.label
+    readonly property string label: Timers.alarmSide.label
     Timer {
         interval: 100; running: true
         onTriggered: {
-            if (Settings.timeFormat === "h:mm:ss AP" && Settings.twelveHour && Timers.entries.length === 1 && Timers.label === "8:05 PM")
+            if (Settings.timeFormat === "h:mm:ss AP" && Settings.twelveHour && Timers.entries.length === 1 && Timers.alarmSide.label === "8:05 PM")
                 console.log("PASS: notation and alarm survive restart");
             else console.log("FAIL: persisted settings or alarm");
             Qt.quit();
@@ -126,7 +126,7 @@ ShellRoot {
 def main():
     with tempfile.TemporaryDirectory(prefix="qs-timer-time-") as folder:
         target = fixture_root(folder)
-        for name in ("src/core/Settings.qml", "src/core/Tools.qml", "src/core/Paths.qml", "src/core/StateFile.qml", "src/core/Notify.qml", "settings.default.json", "src/services/Timers.qml", "src/services/TimersParse.js", "src/services/WallClock.qml"):
+        for name in ("src/core/Settings.qml", "src/core/Tools.qml", "src/core/Paths.qml", "src/core/StateFile.qml", "src/core/Notify.qml", "settings.default.json", "src/services/Timers.qml", "src/services/TimerSide.qml", "src/services/TimersParse.js", "src/services/WallClock.qml"):
             destination = target / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, destination)

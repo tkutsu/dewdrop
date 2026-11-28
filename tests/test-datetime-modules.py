@@ -33,6 +33,7 @@ ShellRoot {
         id: bar
         implicitWidth: 1200; implicitHeight: 100
         readonly property real clockRight: clockPill.x + clockPill.width
+        readonly property real alarmEdge: countdown.reveal > 0 ? countdownPill.x + countdownPill.width : clockRight
         QtObject { id: drawer; property bool out: false }
         Item { id: wallpaperImage }
         Pill {
@@ -42,9 +43,11 @@ ShellRoot {
             Day { id: day; pinKey: "date" }
             Clock { id: clock; pinKey: "time" }
             TIMER_MODULE
+            ALARM_MODULE
         }
         Pill { id: rightPill; side: Pill.Side.Right; drawsSlab: false; place: 'right' }
         COUNTDOWN_PILL
+        ALARM_PILL
         TestCase {
             id: test
             when: false
@@ -115,26 +118,44 @@ ShellRoot {
                 Services.Timers.toggle(first.id); settle();
                 check(!countdown.stowed && timerModule.activeCount === 0, 'paused timer retains its controls without an active badge');
                 Services.Timers.toggle(first.id);
-                const alarm = {id: 'alarm', kind: 'alarm', hour: 20, minute: 5, label: 'Dinner', running: true, days: [], endsAt: Date.now() + 7200000};
-                Services.Timers._commit([...Services.Timers.entries, alarm]); settle();
-                check(timerModule.activeCount === 2 && countdown.runningCount === 2, 'timers and enabled alarms share the badge');
+                const dinner = {id: 'alarm', kind: 'alarm', hour: 20, minute: 5, label: 'Dinner', running: true, days: [], endsAt: Date.now() + 7200000};
+                Services.Timers._commit([...Services.Timers.entries, dinner]); settle();
+                check(timerModule.activeCount === 1 && countdown.runningCount === 1 && alarmModule.activeCount === 1 && alarm.runningCount === 1,
+                    'timers and alarms each count their own');
                 check(timerModule.pill === clockPill && timerModule.trailingControl && timerModule.settingsKey === '', 'timers are fused to the centre pill');
+                check(alarmModule.pill === clockPill && alarmModule.trailingControl && alarmModule.settingsKey === '', 'alarms are fused to the centre pill');
                 for (const style of ['badge', 'underdot', 'hide']) {
                     Settings.set('countdownBadgeStyle', style); wait(20);
-                    check(timerModule.icon.badge === (style === 'hide' ? '' : '2'), 'badge visibility: ' + style);
+                    check(timerModule.icon.badge === (style === 'hide' ? '' : '1') && alarmModule.icon.badge === timerModule.icon.badge, 'badge visibility: ' + style);
                     check(timerModule.icon.underdot === (style === 'underdot'), 'badge shape: ' + style);
                 }
                 OpenPopup.dismiss(); drawer.out = false; settle();
-                check(!countdown.stowed && timerModule.stowed, 'active timers come out into their pill on their own');
-                Services.Timers._commit([alarm]); settle();
-                check(countdown.target.id === alarm.id && !countdown.stowed, 'alarm alone expands the pill');
-                countdown.collapse(); settle();
-                Services.Timers.ringing = [{id: alarm.id, kind: 'alarm', label: 'Dinner', firedAt: Date.now()}]; settle();
-                check(!countdown.dismissed && !countdown.stowed, 'ringing re-expands a manually collapsed timer');
-                check(timerModule.activeCount === 1 && countdown.runningCount === 1, 'a ringing recurring alarm is counted once');
+                check(!countdown.stowed && timerModule.stowed && !alarm.stowed && alarmModule.stowed, 'active timers and alarms come out into their pills on their own');
+                check(alarmPill.x >= countdownPill.x + countdownPill.width, 'the alarm pill sits right of the timer pill');
+                check(countdown.shownGlyph === Theme.glyph.timer && alarm.shownGlyph === Theme.glyph.alarm && alarm.shownLabel.startsWith('8:05'),
+                    'each pill shows its own kind');
+                Services.Timers.countdown(60000, 'Eggs'); settle();
+                check(countdown.target.label === 'Eggs', 'the timer pill shows the timer that ends first');
+                const timerTip = countdown.tooltip.split('\n');
+                check(timerTip.length === 2 && timerTip[0].includes('Eggs') && timerTip[1].includes('Tea') && !countdown.tooltip.includes('Dinner'),
+                    'the timer tooltip lists every timer, soonest first: ' + countdown.tooltip);
+                check(alarm.tooltip.includes('Dinner') && !alarm.tooltip.includes('Tea') && timerModule.tooltip === countdown.tooltip,
+                    'the alarm tooltip lists the alarms');
+                Services.Timers.cancel(Services.Timers.entries.find(e => e.label === 'Eggs').id); settle();
+                Services.Timers.ringing = [{id: 'rang', kind: 'countdown', label: 'Tea', firedAt: Date.now()},
+                    {id: dinner.id, kind: 'alarm', label: 'Dinner', firedAt: Date.now()}]; settle();
+                alarm.dismiss(); settle();
+                check(Services.Timers.ringing.length === 1 && Services.Timers.ringing[0].id === 'rang', 'dismissing the alarm leaves the timer ringing');
                 Services.Timers.ringing = [];
-                Services.Timers._commit([Object.assign({}, alarm, {running: false})]); settle();
-                check(timerModule.stowed && countdown.stowed, 'disabled alarms leave Auto quiet');
+                Services.Timers._commit([dinner]); settle();
+                check(alarm.target.id === dinner.id && !alarm.stowed && countdown.stowed && timerModule.quiet, 'an alarm alone has only its own pill');
+                alarm.collapse(); settle();
+                Services.Timers.ringing = [{id: dinner.id, kind: 'alarm', label: 'Dinner', firedAt: Date.now()}]; settle();
+                check(!alarm.dismissed && !alarm.stowed && countdown.stowed, 'ringing re-expands a manually collapsed alarm');
+                check(alarmModule.activeCount === 1 && alarm.runningCount === 1, 'a ringing recurring alarm is counted once');
+                Services.Timers.ringing = [];
+                Services.Timers._commit([Object.assign({}, dinner, {running: false})]); settle();
+                check(alarmModule.stowed && alarm.stowed, 'disabled alarms leave Auto quiet');
                 Services.Timers._commit([]); settle();
                 Services.Timers.countdown(600000, 'Landing'); settle();
                 Services.Timers.toggle(Services.Timers.entries[0].id); settle();
@@ -159,7 +180,7 @@ ShellRoot {
                 check(clock.popupOpen, 'and the clock stays open on its world map');
                 OpenPopup.dismiss(); settle();
                 drawer.out = true; settle();
-                check(!timerModule.visible && timerModule.stowed && countdown.stowed, 'an empty timer stays out of the open drawer');
+                check(!timerModule.visible && timerModule.stowed && countdown.stowed && !alarmModule.visible && alarm.stowed, 'an empty timer stays out of the open drawer');
                 drawer.out = false;
                 console.log('PASS: date and time modules, timer placement, visibility, counts and indicator styles');
             }
@@ -177,6 +198,8 @@ def main():
     source = (ROOT / 'src/bar/Bar.qml').read_text()
     qml = QML.replace('TIMER_MODULE', block(source, 'id: timerModule', 'Timers {'))
     qml = qml.replace('COUNTDOWN_PILL', block(source, 'id: countdownPill', 'SidePill {'))
+    qml = qml.replace('ALARM_MODULE', block(source, 'id: alarmModule', 'Timers {'))
+    qml = qml.replace('ALARM_PILL', block(source, 'id: alarmPill', 'SidePill {'))
     for reduced in (False, True):
         with tempfile.TemporaryDirectory(prefix='qs-datetime-modules-') as folder:
             target = fixture_root(folder)

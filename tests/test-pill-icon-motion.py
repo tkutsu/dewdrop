@@ -294,7 +294,7 @@ def main():
             path = target / f"src/modules/{module}.qml"
             path.write_text(path.read_text().replace(f"id: {text}\n", f'id: {text}\n            objectName: "sequenceText"\n', 1))
         stubs = runpy.run_path(str(ROOT / "tests/test-pill-top-edge.py"))["STUBS"]
-        for path in ("src/services/Mpd.qml", "src/services/Timers.qml"):
+        for path in ("src/services/Mpd.qml", "src/services/Timers.qml", "src/services/TimerSide.qml"):
             source = stubs[path]
             if path.endswith("Timers.qml"):
                 source = source.replace("import QtQuick", "import QtQuick\nimport qs.src.core").replace('property string glyph: "T"', 'property string glyph: Theme.glyph.timer')

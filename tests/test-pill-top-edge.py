@@ -25,9 +25,23 @@ QtObject {
     function seek(amount) {}
 }
 ''',
+    'src/services/TimerSide.qml': '''import QtQuick
+QtObject {
+    required property var service
+    property bool alarms: false; readonly property bool loaded: true
+    readonly property var ringing: service.ringing; readonly property var focus: service.focus
+    readonly property string glyph: service.glyph; readonly property string label: service.label
+    readonly property real progress: service.progress; property var glyphs: []
+    readonly property int activeCount: 0
+    function tooltip() { return ""; }
+    function hush() { service.hush(); }
+}
+''',
     'src/services/Timers.qml': '''pragma Singleton
 import QtQuick
 QtObject {
+    id: root
+    property TimerSide timerSide: TimerSide { service: root }
     property bool loaded: true; property var entries: []; property var ringing: []
     property var focus: ({id: "tea", label: "Tea", total: 30000, running: true})
     property var nextAlarm: null; property real progress: 0.5; property int beatMs: 1000

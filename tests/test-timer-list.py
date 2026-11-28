@@ -27,10 +27,11 @@ ShellRoot {
             Timers.now += 1000;
             check(Count.read() === 0, 'clock ticks do not format the unrequested IPC list');
             const listed = Timers.auditIpc.list();
-            check(listed === '1:59  ·  live\\n1:30  ·  rest  ·  paused\\n08:30  ·  alarm', 'IPC list preserves running, paused and alarm order');
+            check(listed === '1:59  ·  live\\n1:30  ·  rest  ·  paused\\n08:30  ·  alarm  ·  off', 'IPC list preserves running, paused and alarm order');
             check(Count.read() === 3, 'IPC request formats every entry once');
             Timers.ringing = [{id:'ring', kind:'countdown', label:'tea', total:30000, firedAt:Timers.now}];
-            check(Timers.auditIpc.list() === 'tea — click to dismiss', 'ringing entries retain their dismissal text');
+            check(Timers.auditIpc.list() === 'tea — click to dismiss\\n1:59  ·  live\\n1:30  ·  rest  ·  paused\\n08:30  ·  alarm  ·  off',
+                'ringing entries retain their dismissal text, ahead of the rest');
             Timers.ringing = []; Timers._commit([]);
             check(Timers.auditIpc.list() === 'No timers', 'empty IPC list retains its message');
         }

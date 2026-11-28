@@ -48,6 +48,7 @@ import qs.src.services as Services
 ShellRoot {
     id: bar
     QtObject { id: countdown; property real reveal: 0; property string shownGlyph: ""; property bool stowed: true; property bool settled: false; property bool iconInCentre: false; property bool dismissed: false; property Item mergedIcon: null; property var iconHandoff: ({progress: 1, targetX: 0}); function expand() {} }
+    QtObject { id: alarm; property real reveal: 0; property string shownGlyph: ""; property bool stowed: true; property bool settled: false; property bool iconInCentre: false; property bool dismissed: false; property Item mergedIcon: null; property var iconHandoff: ({progress: 1, targetX: 0}); function expand() {} }
     function check(ok, why) { if (!ok) throw Error(why); }
     function openFromClock(item) {}
     QtObject { id: recording; property bool iconInCentre: true; property bool stowed: true; property var iconHandoff: ({progress: 1, targetX: 0}) }
@@ -347,7 +348,8 @@ def main():
         (target / 'src/components/RollingText.qml').write_text('import QtQuick\nItem { implicitWidth: 48; implicitHeight: 20; property string text; property var smallRanges; property bool tightWidth: false }\n')
         (target / 'src/modules/Clock.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { id: root; settingsKey: "time"; property int middleClicks: 0; actions: ({ [Qt.MiddleButton]: () => root.middleClicks++ }); popup: Component { Item {} } Rectangle { implicitWidth: 50; implicitHeight: 20 } }\n')
         (target / 'src/modules/Day.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { settingsKey: "date"; popup: Component { Item {} } Rectangle { implicitWidth: 70; implicitHeight: 20 } }\n')
-        (target / 'src/modules/Timers.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { settingsKey: "countdown"; property bool expanded: false; property bool wantsExpansion: false; property bool collapsed: false; property real handoffProgress: 1; property real handoffOffset: 0; property bool landing: false; property string landingGlyph: ""; readonly property Item icon: null; signal expandRequested(); popup: Component { Item {} } Rectangle { implicitWidth: 16; implicitHeight: 20 } }\n')
+        (target / 'src/services/Timers.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var timerSide: null; property var alarmSide: null }\n')
+        (target / 'src/modules/Timers.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { settingsKey: "countdown"; property var side; property bool expanded: false; property bool wantsExpansion: false; property bool collapsed: false; property real handoffProgress: 1; property real handoffOffset: 0; property bool landing: false; property string landingGlyph: ""; readonly property Item icon: null; signal expandRequested(); popup: Component { Item {} } Rectangle { implicitWidth: 16; implicitHeight: 20 } }\n')
         (target / 'src/modules/Drawer.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { property bool open: false; property bool out: open; property real windup: 0; property bool moving: false; property bool holding: false; property bool pointerNear: false; present: holding; Rectangle { implicitWidth: 8; implicitHeight: 20 } }\n')
         (target / 'src/modules/LauncherButton.qml').write_text('import QtQuick\nimport qs.src.components\nBarItem { Rectangle { implicitWidth: 16; implicitHeight: 20 } }\n')
         names = ['Audio', 'Email', 'Tasks', 'Updater', 'Feeds', 'Downloads', 'NotificationBell', 'Satty', 'IdleInhibit', 'Wallpaper', 'NightMode', 'Sys', 'SettingsButton', 'Drives', 'Energy', 'Bluetooth', 'Network', 'Tray', 'Language']
@@ -361,7 +363,8 @@ def main():
         (target / 'src/services/Weather.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject { property string tooltip: 'Weather'; property string icon: 'sun'; property var tints: ({}); property bool outlook: true; property bool stale: false; function refresh(force) {} function formatTemperature(value, unit) { return ''; } function temperatureFigure(value) { return ''; } }\n")
         theme = (target / 'src/core/Theme.qml').read_text().replace('property int glyphSize:', 'property int textSize: 14; property string bodyFont: "sans-serif"; property int bodyWeight: 400; property var figures: ({}); function barInk(item, color) { return color; } property int trayGlyphSize: 16; property real dimOpacity: 0.5; property int glyphSize:')
         glyphs = {key: 'icon' for key in re.findall(r'Theme.glyph\.(\w+)', metadata)}
-        glyphs.update(pin='pin', track='music', micMuted='mic', vol=['volume'], wifiStrength=['wifi'])
+        glyphs.update(pin='pin', track='music', micMuted='mic', vol=['volume'], wifiStrength=['wifi'],
+                      timer='timer', timerPaused='paused', timerRing='ring', alarm='alarm')
         theme = re.sub(r'property var glyph: [^\n]+', 'property var glyph: (' + json.dumps(glyphs) + ')', theme)
         (target / 'src/core/Theme.qml').write_text(theme)
         run_shell(target, qml)

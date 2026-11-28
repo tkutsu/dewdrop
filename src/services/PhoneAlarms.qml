@@ -91,8 +91,11 @@ Singleton {
     }
 
     // Keep an in-flight start owned until its following stop has succeeded.
-    function dismiss(): void {
+    // Every alert, or only those for `rings` (Timers.ringing entries).
+    function dismiss(rings: var): void {
         for (const alert of root.phoneAlerts) {
+            if (rings && !rings.some(r => r.id === alert.id && r.firedAt === alert.firedAt))
+                continue;
             alert.dismissed = true;
             alert.due = 0;
         }

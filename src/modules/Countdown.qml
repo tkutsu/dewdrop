@@ -4,23 +4,29 @@ import qs.src.core
 import qs.src.components
 import qs.src.services
 
-// The timer pill: what is counting down, and what it is counting down to.
+// The timer pill, or the alarm pill: one of each, beside the clock.
 //
-// An pill of its own beside the music pill rather than a glyph on the right
-// one, for the same reason the player is: its label changes every second, and
-// nothing that only changes when something happens should have to move over for
-// that. With nothing set there is no pill at all.
+// A pill of its own rather than a glyph on the right one, for the same reason
+// the player is: its label changes every second, and nothing that only changes
+// when something happens should have to move over for that. With nothing of
+// its kind set there is no pill at all.
 //
-// It carries whichever timer is nearest its end, the next alarm when nothing is
-// running, and the fact that something has gone off when something has. Those
-// are three states of one thing, so they are one pill and not three modules.
+// It carries whichever of its kind goes off first (`side`, a TimerSide), and
+// the fact that one has gone off when one has. The tooltip lists them all.
 //
 // Hover reveals the name and a cancel button on the right. A click anywhere
 // else on it, or a right click, folds it into the centre pill; the whole list
 // is the clock's (ClockPopup).
 BarItem {
     id: root
-    name: root.ringing ? "Dismiss ringing timer" : "Timers"
+
+    // Timers.timerSide or Timers.alarmSide.
+    property TimerSide side: Timers.timerSide
+    readonly property bool alarms: root.side.alarms
+    readonly property string kindName: root.alarms ? "alarm" : "timer"
+
+    name: root.ringing ? "Dismiss ringing " + root.kindName : root.alarms ? "Alarms" : "Timers"
+    tooltip: root.side.tooltip()
 
     property bool dismissed: false
     function collapse() {
@@ -36,7 +42,7 @@ BarItem {
     // For the pill around it, which is this module and nothing else and so
     // is drawn into the clock with it once nothing is set: the bar draws the
     // pill off `reveal` (see Bar.drop), and nothing folds.
-    stowed: (root.dismissed || !Timers.loaded) && !exitHeld
+    stowed: (root.dismissed || !root.side.loaded) && !exitHeld
     folds: false
 
     // No popover of its own: it shows, hides and cancels.
@@ -60,25 +66,25 @@ BarItem {
     }
     readonly property bool iconInCentre: root.mergedIcon !== null && iconHandoff.progress > 0
 
-    readonly property real progress: Timers.progress
+    readonly property real progress: root.side.progress
     // Carry the line between ticks, over the countdown or the alarm's last hour.
     readonly property real rate: {
         if (root.ringing || root.progress < 0)
             return 0;
-        if (Timers.focus)
-            return Timers.focus.running ? 1000 / Timers.focus.total : 0;
-        return 1000 / Timers.alarmTrackMs;
+        if (root.alarms)
+            return 1000 / Timers.alarmTrackMs;
+        return root.target?.running ? 1000 / root.target.total : 0;
     }
 
-    readonly property bool ringing: Timers.ringing.length > 0
-    readonly property int runningCount: Timers.entries.filter(e => e.running && !Timers.ringing.some(r => r.id === e.id)).length + Timers.ringing.length
+    readonly property bool ringing: root.side.ringing.length > 0
+    readonly property int runningCount: root.side.activeCount
 
     // Cancel the displayed timer or alarm; ringing has its own dismissal.
-    readonly property var target: Timers.focus ?? Timers.nextAlarm
+    readonly property var target: root.side.focus
 
     function dismiss() {
         if (root.ringing)
-            Timers.hush();
+            root.side.hush();
         else if (root.target)
             Timers.cancel(root.target.id);
     }
@@ -101,11 +107,11 @@ BarItem {
     property string shownName: ""
 
     function sync() {
-        if (!Timers.loaded)
+        if (!root.side.loaded)
             return;
-        root.shownGlyph = Timers.glyph;
-        root.shownLabel = Timers.label;
-        const alarm = root.ringing ? Timers.ringing[0] : !Timers.focus ? Timers.nextAlarm : null;
+        root.shownGlyph = root.side.glyph;
+        root.shownLabel = root.side.label;
+        const alarm = root.ringing ? root.side.ringing[0] : root.alarms ? root.target : null;
         root.shownSmallRanges = alarm?.kind === "alarm" && (!root.ringing || alarm.label === "")
             ? Timers.alarmDisplay(alarm.hour, alarm.minute).smallRanges : [];
         root.shownName = root.ringing ? "" : root.target?.label ?? "";
@@ -114,7 +120,7 @@ BarItem {
     onTargetChanged: Qt.callLater(root.sync)
 
     Connections {
-        target: Timers
+        target: root.side
 
         function onGlyphChanged() {
             Qt.callLater(root.sync);
@@ -123,7 +129,7 @@ BarItem {
             Qt.callLater(root.sync);
         }
         function onLoadedChanged() {
-            if (!Timers.loaded)
+            if (!root.side.loaded)
                 root.dismissed = false;
             Qt.callLater(root.sync);
         }
@@ -162,7 +168,7 @@ BarItem {
             anchors.fill: parent
             enabled: root.settled && !root.stowed
             acceptedButtons: Qt.LeftButton
-            name: "Collapse timers"
+            name: root.alarms ? "Collapse alarms" : "Collapse timers"
             Accessible.ignored: !enabled
             actions: ({ [Qt.LeftButton]: root.collapse })
         }
@@ -172,7 +178,7 @@ BarItem {
             x: Math.round((slot.width - Theme.mediaGap - width) / 2)
             height: parent.height
             glyph: root.shownGlyph
-            alternates: Timers.glyphs
+            alternates: root.side.glyphs
             glyphSize: Theme.glyphSizeLarge
             badge: root.runningCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.runningCount) : ""
             underdot: Settings.badgeStyle("countdown") === "underdot"
@@ -210,8 +216,8 @@ BarItem {
 
         // A label named by the time it shows, as ClickArea's `shows`.
         Accessible.role: Accessible.StaticText
-        Accessible.name: root.shownLabel || "Timers"
-        Accessible.description: "Timers"
+        Accessible.name: root.shownLabel || (root.alarms ? "Alarms" : "Timers")
+        Accessible.description: root.alarms ? "Alarms" : "Timers"
         Accessible.onPressAction: if (labelTap.enabled && enabled && visible)
             root.collapse()
 
@@ -225,7 +231,7 @@ BarItem {
         // A paused timer is the label gone quiet, the same way a paused song
         // is — the glyph beside it already says which of the two it is, and a
         // second mark saying so again would be the loudest thing in the pill.
-        opacity: root.ringing || (Timers.focus && Timers.focus.running) || !Timers.focus ? 1 : Theme.dimOpacity
+        opacity: root.ringing || !root.target || root.target.running ? 1 : Theme.dimOpacity
 
         Behavior on opacity {
             NumberAnimation {
@@ -256,7 +262,7 @@ BarItem {
                 visible: labelBox.figures
                 text: labelBox.figures ? root.shownLabel : ""
                 smallRanges: root.shownSmallRanges
-                countsDown: !!Timers.focus
+                countsDown: !root.alarms
             }
         }
     }
@@ -342,34 +348,29 @@ BarItem {
                 anchors.fill: parent
                 enabled: root.handsOut && !root.stowed && (root.ringing || root.target !== null)
                 acceptedButtons: Qt.LeftButton
-                name: root.ringing ? "Dismiss ringing timer" : "Cancel timer"
+                name: (root.ringing ? "Dismiss ringing " : "Cancel ") + root.kindName
                 Accessible.ignored: !enabled || cancelBox.opacity <= 0
                 actions: ({ [Qt.LeftButton]: root.dismiss })
             }
         }
     }
 
-    // Right folds the pill without changing its timer. Middle retains quick cancellation.
+    // Right folds the pill without changing its timer. Middle cancels a timer
+    // quickly; an alarm, likely set for hours ahead, takes the cancel button.
     actions: ({
-            [Qt.LeftButton]: root.ringing ? () => Timers.hush() : null,
+            [Qt.LeftButton]: root.ringing ? () => root.side.hush() : null,
             [Qt.RightButton]: root.collapse,
-            // Nothing to throw away with no timer running or ringing.
-            [Qt.MiddleButton]: root.ringing || Timers.focus ? () => {
-                if (root.ringing)
-                    Timers.hush();
-                else
-                    Timers.cancel(Timers.focus.id);
-            } : null
+            [Qt.MiddleButton]: root.ringing || (!root.alarms && root.target) ? root.dismiss : null
         })
 
     // A minute a notch, on whichever timer the pill is showing. The commonest
     // correction to a timer is that it was set a bit short, and this is the one
     // gesture that does not involve opening anything.
-    scrolls: true
+    scrolls: !root.alarms
     Accessible.onScrollUpAction: scrollUp()
     Accessible.onScrollDownAction: scrollDown()
-    onScrollUp: if (Timers.focus)
-        Timers.bump(Timers.focus.id, 60000)
-    onScrollDown: if (Timers.focus)
-        Timers.bump(Timers.focus.id, -60000)
+    onScrollUp: if (!root.alarms && root.target)
+        Timers.bump(root.target.id, 60000)
+    onScrollDown: if (!root.alarms && root.target)
+        Timers.bump(root.target.id, -60000)
 }
