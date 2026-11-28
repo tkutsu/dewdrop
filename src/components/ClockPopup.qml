@@ -145,12 +145,6 @@ Popup {
     }
 
     PopupNote {
-        visible: Zones.loaded && Zones.pinned.length === 0 && root.typed === ""
-        width: root.bodyWidth
-        text: "Click the map, or type a city's name below."
-    }
-
-    PopupNote {
         visible: !Zones.loaded && Zones.readAt > 0
         width: root.bodyWidth
         text: "Time zones unavailable."
@@ -283,6 +277,13 @@ Popup {
                 }
             }
         }
+    }
+
+    // Under the field, so typing swaps it for results without moving the field.
+    PopupNote {
+        visible: Zones.loaded && Zones.pinned.length === 0 && root.typed === ""
+        width: root.bodyWidth
+        text: "Click the map, or type a city's name above."
     }
 
     PopupNote {
