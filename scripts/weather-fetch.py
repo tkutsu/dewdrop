@@ -18,8 +18,8 @@ from zoneinfo import ZoneInfo
 
 # km/h, where the six-hour summary starts saying "Strong winds".
 WINDY = 39
-# Refetch older forecasts whose feels-like came from Open-Meteo.
-CACHE_VERSION = 8
+# Refetch older forecasts whose feels-like switched formulas outright.
+CACHE_VERSION = 9
 
 
 def condition(code, daylight=True):
@@ -50,34 +50,41 @@ def number(value):
     return value if isinstance(value, (int, float)) and math.isfinite(value) else None
 
 
-def feels_like(temperature, wind, humidity):
-    """The US National Weather Service's feels-like, in °C from km/h and %.
+def wind_chill(temperature, wind):
+    """Environment Canada and the NWS's wind chill, °C from km/h. Calm air,
+    up to 4.8 km/h, has none, and wind never warms."""
+    if wind <= 4.8:
+        return temperature
+    v = wind ** 0.16
+    return min(temperature, 13.12 + 0.6215 * temperature - 11.37 * v + 0.3965 * temperature * v)
 
-    Wind chill at 10 °C and below in a wind over 4.8 km/h, the heat index
-    once it reaches 80 °F, and the air temperature between. Open-Meteo's
-    apparent temperature runs several degrees colder in a strong wind.
+
+def heat_index(temperature, humidity):
+    """The NWS's heat index, Rothfusz's regression in °F, from °C and %."""
+    t, rh = temperature * 9 / 5 + 32, humidity
+    index = (-42.379 + 2.04901523 * t + 10.14333127 * rh - 0.22475541 * t * rh - 6.83783e-3 * t * t
+             - 5.481717e-2 * rh * rh + 1.22874e-3 * t * t * rh + 8.5282e-4 * t * rh * rh - 1.99e-6 * t * t * rh * rh)
+    return (index - 32) * 5 / 9
+
+
+def feels_like(temperature, wind, humidity):
+    """Wind chill up to 10 °C, the heat index from 27 °C (80 °F), and the air
+    temperature between, faded across 10-15 °C and 24-27 °C so a degree's
+    change never moves it by three. Open-Meteo's apparent temperature runs
+    several degrees colder in a strong wind.
     """
     if temperature is None:
         return None
-    if temperature <= 10:
-        if wind is None:
-            return None
-        if wind <= 4.8:
-            return temperature
-        v = wind ** 0.16
-        return round(13.12 + 0.6215 * temperature - 11.37 * v + 0.3965 * temperature * v, 1)
-    t = temperature * 9 / 5 + 32
-    if t < 80:
-        return temperature
-    if humidity is None:
+    ramp = lambda start, end: min(1, max(0, (temperature - start) / (end - start)))
+    chill, heat = ramp(15, 10), ramp(24, 27)
+    if chill and wind is None or heat and humidity is None:
         return None
-    # Rothfusz's regression in °F, once Steadman's simple average reaches 80.
-    rh = humidity
-    if (0.5 * (t + 61 + (t - 68) * 1.2 + rh * 0.094) + t) / 2 < 80:
-        return temperature
-    index = (-42.379 + 2.04901523 * t + 10.14333127 * rh - 0.22475541 * t * rh - 6.83783e-3 * t * t
-             - 5.481717e-2 * rh * rh + 1.22874e-3 * t * t * rh + 8.5282e-4 * t * rh * rh - 1.99e-6 * t * t * rh * rh)
-    return round((index - 32) * 5 / 9, 1)
+    felt = temperature
+    if chill:
+        felt += chill * (wind_chill(temperature, wind) - temperature)
+    if heat:
+        felt += heat * (heat_index(temperature, humidity) - temperature)
+    return round(felt, 1)
 
 
 def visible_code(code, visibility, cloud_cover):

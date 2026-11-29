@@ -166,18 +166,29 @@ class WeatherTemperatures(unittest.TestCase):
             ((-5, 15, 80), -10.6),
             ((10, 30, 70), 6.6),
             ((5, 4.8, 90), 5),         # calm air has no chill
-            ((10.4, 26.3, 84), 10.4),  # above 10 °C wind no longer counts
+            ((10.4, 26.3, 84), 7.6),   # ECMWF the same hour, chill fading
+            ((12.5, 30, 70), 11.2),    # halfway: air 12.5, chill 9.8
+            ((15, 40, 99), 15),
             ((20, 40, 99), 20),
+            ((25.5, 10, 50), 25.9),    # halfway: air 25.5, index 26.2
+            ((27, 10, 20), 26.1),      # dry heat feels cooler
             ((35, 0, 50), 40.7),
-            ((27, 10, 20), 27),        # dry heat below the index
             ((None, 10, 50), None),
             ((0, None, 50), None),
+            ((12, None, 50), None),
             ((35, 10, None), None),
             ((20, None, None), 20),
         ]
         for args, expected in cases:
             with self.subTest(args=args):
                 self.assertEqual(weather.feels_like(*args), expected)
+
+    def test_feels_like_never_jumps_between_formulas(self):
+        for wind, humidity in [(5, 50), (26, 84), (60, 85), (10, 20), (10, 80), (0, 99)]:
+            # 5-30 °C in tenths; the hard switches stepped 1.5-5 here.
+            felt = [weather.feels_like(tenth / 10, wind, humidity) for tenth in range(50, 301)]
+            with self.subTest(wind=wind, humidity=humidity):
+                self.assertLessEqual(max(round(abs(b - a), 1) for a, b in zip(felt, felt[1:])), 0.5)
 
     def test_normalizes_air_and_feels_like_temperatures_including_missing_values(self):
         self.body["hourly"]["temperature_2m"] = [20, None, -5, 5, 35, 20, 20]
