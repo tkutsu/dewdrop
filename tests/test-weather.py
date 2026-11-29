@@ -144,7 +144,7 @@ class WeatherTemperatures(unittest.TestCase):
             "hourly": {
                 "time": days,
                 "temperature_2m": [20] * 7,
-                "apparent_temperature": [17, None, -3, 0, 18, 19, 20],
+                "relative_humidity_2m": [50] * 7,
                 "weather_code": [0] * 7,
                 "is_day": [1] * 7,
                 "precipitation_probability": [0] * 7,
@@ -160,25 +160,47 @@ class WeatherTemperatures(unittest.TestCase):
             },
         }
 
+    def test_feels_like_is_wind_chill_when_cold_heat_index_when_hot_else_air(self):
+        cases = [
+            ((8.4, 60.2, 85), 2.9),    # GFS over Athens, 2026-11-29
+            ((-5, 15, 80), -10.6),
+            ((10, 30, 70), 6.6),
+            ((5, 4.8, 90), 5),         # calm air has no chill
+            ((10.4, 26.3, 84), 10.4),  # above 10 °C wind no longer counts
+            ((20, 40, 99), 20),
+            ((35, 0, 50), 40.7),
+            ((27, 10, 20), 27),        # dry heat below the index
+            ((None, 10, 50), None),
+            ((0, None, 50), None),
+            ((35, 10, None), None),
+            ((20, None, None), 20),
+        ]
+        for args, expected in cases:
+            with self.subTest(args=args):
+                self.assertEqual(weather.feels_like(*args), expected)
+
     def test_normalizes_air_and_feels_like_temperatures_including_missing_values(self):
+        self.body["hourly"]["temperature_2m"] = [20, None, -5, 5, 35, 20, 20]
+        self.body["hourly"]["wind_speed_10m"][3] = 3
         forecast = weather.normalize(self.body)
         self.assertEqual(set(forecast), {"days"})
         days = forecast["days"]
         self.assertEqual(days[0]["hours"][0]["temperature"], 20)
-        self.assertEqual(days[0]["hours"][0]["feelsLike"], 17)
+        self.assertEqual(days[0]["hours"][0]["feelsLike"], 20)
         self.assertEqual((days[0]["high"], days[0]["low"]), (25, 15))
         self.assertIsNone(days[1]["hours"][0]["feelsLike"])
-        self.assertEqual(days[2]["hours"][0]["feelsLike"], -3)
-        self.assertEqual(days[3]["hours"][0]["feelsLike"], 0)
+        self.assertEqual(days[2]["hours"][0]["feelsLike"], -10.6)
+        self.assertEqual(days[3]["hours"][0]["feelsLike"], 5)
+        self.assertEqual(days[4]["hours"][0]["feelsLike"], 40.7)
 
-    def test_forecast_requests_hourly_feels_like_fields(self):
+    def test_forecast_requests_humidity_rather_than_apparent_temperature(self):
         with patch.object(weather, "urlopen", return_value=io.StringIO(json.dumps(self.body))) as opened:
             forecast = weather.fetch("forecast", ["37.98", "23.73", "Europe/Athens"])
         params = parse_qs(urlsplit(opened.call_args.args[0]).query)
-        self.assertIn("apparent_temperature", params["hourly"][0].split(","))
-        self.assertNotIn("apparent_temperature_max", params["daily"][0].split(","))
-        self.assertNotIn("apparent_temperature_min", params["daily"][0].split(","))
-        self.assertEqual(forecast["days"][0]["hours"][0]["feelsLike"], 17)
+        fields = params["hourly"][0].split(",")
+        self.assertIn("relative_humidity_2m", fields)
+        self.assertNotIn("apparent_temperature", fields)
+        self.assertEqual(forecast["days"][0]["hours"][0]["feelsLike"], 20)
 
     def test_solar_times_are_requested_and_preserved_as_epochs(self):
         rises = [stamp + 6 * 3600 for stamp in self.body["daily"]["time"]]

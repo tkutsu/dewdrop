@@ -18,8 +18,8 @@ from zoneinfo import ZoneInfo
 
 # km/h, where the six-hour summary starts saying "Strong winds".
 WINDY = 39
-# Refetch older forecasts that do not carry sunrise and sunset epochs.
-CACHE_VERSION = 7
+# Refetch older forecasts whose feels-like came from Open-Meteo.
+CACHE_VERSION = 8
 
 
 def condition(code, daylight=True):
@@ -48,6 +48,36 @@ def condition(code, daylight=True):
 def number(value):
     """Keep missing measurements null rather than displaying them as zero."""
     return value if isinstance(value, (int, float)) and math.isfinite(value) else None
+
+
+def feels_like(temperature, wind, humidity):
+    """The US National Weather Service's feels-like, in °C from km/h and %.
+
+    Wind chill at 10 °C and below in a wind over 4.8 km/h, the heat index
+    once it reaches 80 °F, and the air temperature between. Open-Meteo's
+    apparent temperature runs several degrees colder in a strong wind.
+    """
+    if temperature is None:
+        return None
+    if temperature <= 10:
+        if wind is None:
+            return None
+        if wind <= 4.8:
+            return temperature
+        v = wind ** 0.16
+        return round(13.12 + 0.6215 * temperature - 11.37 * v + 0.3965 * temperature * v, 1)
+    t = temperature * 9 / 5 + 32
+    if t < 80:
+        return temperature
+    if humidity is None:
+        return None
+    # Rothfusz's regression in °F, once Steadman's simple average reaches 80.
+    rh = humidity
+    if (0.5 * (t + 61 + (t - 68) * 1.2 + rh * 0.094) + t) / 2 < 80:
+        return temperature
+    index = (-42.379 + 2.04901523 * t + 10.14333127 * rh - 0.22475541 * t * rh - 6.83783e-3 * t * t
+             - 5.481717e-2 * rh * rh + 1.22874e-3 * t * t * rh + 8.5282e-4 * t * rh * rh - 1.99e-6 * t * t * rh * rh)
+    return round((index - 32) * 5 / 9, 1)
 
 
 def visible_code(code, visibility, cloud_cover):
@@ -84,6 +114,7 @@ def normalize(body):
     hourly, daily = body["hourly"], body["daily"]
     visibilities = hourly.get("visibility", [None] * len(hourly["time"]))
     cloud_covers = hourly.get("cloud_cover", [None] * len(hourly["time"]))
+    humidities = hourly.get("relative_humidity_2m", [None] * len(hourly["time"]))
     hours_by_day = {}
     for i, stamp in enumerate(hourly["time"]):
         local = datetime.fromtimestamp(stamp, zone)
@@ -95,14 +126,15 @@ def normalize(body):
         is_day = hourly["is_day"][i] == 1
         description, icon, severity = condition(code, is_day)
         wind = number(hourly["wind_speed_10m"][i])
+        temperature = number(hourly["temperature_2m"][i])
         # Strong wind outshows a dry sky; the description and severity keep
         # the sky for the six-hour summary.
         if 0 <= severity <= 2 and wind is not None and wind >= WINDY:
             icon = "\U000f059d"
         hours_by_day.setdefault(local.date().isoformat(), []).append({
             "at": stamp, "time": local.strftime("%H:%M"),
-            "temperature": number(hourly["temperature_2m"][i]),
-            "feelsLike": number(hourly["apparent_temperature"][i]),
+            "temperature": temperature,
+            "feelsLike": feels_like(temperature, wind, number(humidities[i])),
             "rain": number(hourly["precipitation_probability"][i]),
             "wind": wind,
             "windDirection": number(hourly["wind_direction_10m"][i]),
@@ -162,7 +194,7 @@ def fetch(mode, args):
         else:
             params.update({
                 "forecast_days": 7,
-                "hourly": "temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_direction_10m,is_day,visibility,cloud_cover",
+                "hourly": "temperature_2m,relative_humidity_2m,weather_code,precipitation_probability,wind_speed_10m,wind_direction_10m,is_day,visibility,cloud_cover",
                 "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
             })
             # Left out, Open-Meteo picks the best model for the place.
