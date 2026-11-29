@@ -42,11 +42,11 @@ Dewdrop is also your polkit agent. When `pkexec` or an app needs an administrato
 
 ## Install
 
-Dewdrop is my personal config, and I run it on Arch Linux. It needs Quickshell 0.3.2 or newer and Hyprland 0.56 or newer with a Lua config (`hyprland.lua`).
+Dewdrop is my personal config, and I run it on Arch Linux, which is the only system it is tested on. It needs Quickshell 0.3.2 or newer and Hyprland 0.56 or newer with a Lua config (`hyprland.lua`). Nothing else ties it to Arch: on another distribution, install the same programs under their own names and see [Other distributions](docs/setup.md#other-distributions).
 
 ### 1. Install The Packages
 
-In a Hyprland session, install Quickshell from Arch's official repository, with the tools and fonts the bar uses:
+In a Hyprland session, install Quickshell with the tools and fonts the bar uses. On Arch, all of it is in the official repositories:
 
 ```sh
 sudo pacman -Syu --needed quickshell git python pipewire-pulse wireplumber libnotify imagemagick ttf-nerd-fonts-symbols inter-font ttf-iosevkaterm-nerd

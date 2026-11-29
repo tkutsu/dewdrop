@@ -23,6 +23,7 @@ Singleton {
 
     // Where each comes from: an Arch package, or a page for what has none.
     // `needs` names the package, so the line says what Install installs.
+    // packageNames in the settings renames them for other systems.
     readonly property var sources: ({
             "blueman-manager": "blueman",
             "btop": "btop",
@@ -95,13 +96,14 @@ Singleton {
     }
 
     function source(name: string): string {
-        return root.sources[name] ?? "";
+        return (Settings.values.packageNames ?? {})[name] ?? root.sources[name] ?? "";
     }
 
     function label(name: string): string {
         if (name === "")
             return "a terminal";
-        return root.labels[name] ?? (root.sources[name] && !root.sources[name].includes("/") ? root.sources[name] : name);
+        const source = root.source(name);
+        return root.labels[name] ?? (source && !source.includes("/") ? source : name);
     }
 
     // What a feature lacks, as a rich-text line: "Weather needs python.", and

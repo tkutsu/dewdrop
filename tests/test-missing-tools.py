@@ -48,10 +48,12 @@ ShellRoot {
 '''
 
 
-def run(target, programs):
+def run(target, programs, settings=None):
     """The fixture with only sh and these programs on PATH."""
     copy_shell(target)
     (target / 'shell.qml').write_text(SHELL)
+    if settings:
+        (target / 'settings.json').write_text(json.dumps(settings))
     tools = target / 'tools'
     tools.mkdir()
     (tools / 'sh').symlink_to(shutil.which('sh'))
@@ -122,6 +124,12 @@ def main():
         print('PASS: with pacman and a terminal, Install is offered, as a grey link')
         assert result['launcherNotes'] == [['Needs libqalculate. Install', ['qalc']], ['Needs fd. Install', ['fd']]], result
         print('PASS: the calculator and file search offer Install too')
+
+        result, _ = run(base / 'renamed', ['foot'], {'installCommand': 'sudo dnf install', 'packageNames': {'python3': 'python3'}})
+        assert result['install'] == 'sudo dnf install', result
+        assert result['weather'] == 'Weather needs python3. <a href="install" style="color: grey">Install</a>', result
+        assert result['launcherNotes'][0] == ['Needs libqalculate. Install', ['qalc']], result
+        print('PASS: packageNames renames a package for another system, and leaves the rest')
 
         result, _ = run(base / 'helpers', ['nm-connection-editor', 'btop'])
         assert result['network'] == ['sh', '-c', 'nm-connection-editor'] and result['monitor'] == [], result

@@ -5,24 +5,25 @@ import Quickshell
 import Quickshell.Io
 import qs.src.core
 
-// Pending package updates. The counts can only come from checkupdates/yay, but
-// the 6-hour cycle, the counting and the tooltip are no longer a shell script —
-// and nothing pipes through `wc -l` any more.
+// Pending package updates. On Arch they come from checkupdates and yay; any
+// other system names a command in updateCheckCommand that prints one pending
+// update per line. The 6-hour cycle, the counting and the tooltip are the same
+// for both.
 Singleton {
     id: root
 
     property int official: 0
     property int aur: 0
-    property int officialTotal: 0
-    property int aurTotal: 0
     // checkupdates already prints "name old -> new" per line; keeping the lines
     // costs nothing and turns the tooltip into something worth reading.
     property var officialList: []
     property var aurList: []
 
     readonly property int pending: official + aur
-    // False once checkupdates turns out not to be installed: not an Arch machine,
-    // or one without pacman-contrib, and nothing here to report.
+    // The setting's command, which replaces checkupdates and yay both.
+    readonly property string checkCommand: Settings.updateCheckCommand
+    // False once the check turns out not to be installed: checkupdates on a
+    // machine without pacman-contrib, or a command that is not there.
     property bool present: true
     readonly property string icon: Theme.glyph.update
     // Held at 99 rather than spilling into "99+": the badge is for noticing
@@ -63,10 +64,19 @@ Singleton {
             return;
         }
         recovery.cancel();
-        root.checksRemaining = 2;
-        for (const p of [checkOfficial, checkAur, countOfficial, countAur])
+        const checks = root.checkCommand ? [checkOfficial] : [checkOfficial, checkAur];
+        root.checksRemaining = checks.length;
+        for (const p of checks)
             if (!p.running)
                 p.running = true;
+    }
+
+    // A new command counts from nothing: the AUR's share was yay's.
+    onCheckCommandChanged: {
+        root.aur = 0;
+        root.aurList = [];
+        root.aurTrouble = "";
+        root.refresh();
     }
 
     function retryNow(): void {
@@ -96,7 +106,8 @@ Singleton {
     // not work around — most often a database sync with no network behind it.
     // Both come back with nothing on stdout, so the exit code is the only
     // thing that tells them apart, and without it a failed check reads as a
-    // clean machine: the badge clears and the icon says up to date.
+    // clean machine: the badge clears and the icon says up to date. A command
+    // of the user's own has only 0 for success.
     //
     // The collector runs before the exit is known (checked against this
     // build), so the text is held and committed once the code is in.
@@ -106,7 +117,7 @@ Singleton {
         property string out: ""
         property string err: ""
 
-        command: ["timeout", "90s", "checkupdates"]
+        command: root.checkCommand ? ["timeout", "90s", "sh", "-c", root.checkCommand] : ["timeout", "90s", "checkupdates"]
         stdout: StdioCollector {
             onStreamFinished: checkOfficial.out = text
         }
@@ -115,16 +126,16 @@ Singleton {
         }
 
         // timeout exits 127 when it cannot find the program it was asked to
-        // run. Installed since (Install, then pacman.log's refresh), the
-        // module is back.
+        // run, and so does sh. Installed since (Install, then pacman.log's
+        // refresh), the module is back.
         onExited: function (exitCode) {
             root.present = exitCode !== 127;
             if (exitCode === 127) {
                 root.finishCheck();
                 return;
             }
-            if (exitCode !== 0 && exitCode !== 2) {
-                root.officialTrouble = root.failedCheck("Official update", exitCode, checkOfficial.err);
+            if (exitCode !== 0 && (exitCode !== 2 || root.checkCommand)) {
+                root.officialTrouble = root.failedCheck(root.checkCommand ? "Update" : "Official update", exitCode, checkOfficial.err);
             } else {
                 root.officialTrouble = "";
                 root.officialList = root.lines(checkOfficial.out);
@@ -164,24 +175,9 @@ Singleton {
         }
     }
 
-    Process {
-        id: countOfficial
-        command: ["pacman", "-Qnq"]
-        stdout: StdioCollector {
-            onStreamFinished: root.officialTotal = root.lines(text).length
-        }
-    }
-
-    Process {
-        id: countAur
-        command: ["pacman", "-Qmq"]
-        stdout: StdioCollector {
-            onStreamFinished: root.aurTotal = root.lines(text).length
-        }
-    }
-
-    // A recount by hand: qs ipc call updates refresh. Upgrades need none, the
-    // pacman.log watch below catches them.
+    // A recount by hand: qs ipc call updates refresh. On Arch upgrades need
+    // none, the pacman.log watch below catches them; elsewhere the next check
+    // or a wake does.
     IpcHandler {
         target: "updates"
 
@@ -197,9 +193,9 @@ Singleton {
         }
     }
 
-    // External pacman/yay transactions also invalidate the installed counts.
-    // Watched, never read: the log runs to megabytes and only the change
-    // matters.
+    // External pacman/yay transactions also change what is pending. Watched,
+    // never read: the log runs to megabytes and only the change matters.
+    // Without pacman there is no file and nothing fires.
     FileView {
         path: "/var/log/pacman.log"
         preload: false

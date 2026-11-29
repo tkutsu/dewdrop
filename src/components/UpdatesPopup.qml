@@ -12,7 +12,7 @@ Popup {
 
     readonly property var entries: Updates.aurList.concat(Updates.officialList).sort((a, b) => a.localeCompare(b))
     readonly property var rows: root.entries.map(line => {
-        const parts = line.split(" ");
+        const parts = line.trim().split(/\s+/);
         return { name: parts[0], versions: parts.slice(1).join(" "), aur: Updates.aurList.includes(line) };
     })
     readonly property FontMetrics rowMetrics: FontMetrics {

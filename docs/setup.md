@@ -63,7 +63,7 @@ The bar asks for [Themis Icons](https://github.com/tkutsu/themis-icons) by name,
 
 ## Optional features
 
-Each of these turns on when its tools are installed. Without them the rest of the shell keeps working. Where a program is missing, the popup that would use it says which package it needs, and Settings says the same under the module. The launcher's calculator and file search say it in their results, where Return installs it. The Install link beside it runs `sudo pacman -S --needed` with that package in your terminal, and the feature appears once the terminal closes, with no restart. Set `installCommand` to install some other way; package names are Arch's.
+Each of these turns on when its tools are installed. Without them the rest of the shell keeps working. Where a program is missing, the popup that would use it says which package it needs, and Settings says the same under the module. The launcher's calculator and file search say it in their results, where Return installs it. The Install link beside it runs `sudo pacman -S --needed` with that package in your terminal, and the feature appears once the terminal closes, with no restart. Set `installCommand` to install some other way; package names are Arch's unless `packageNames` renames them (see [Other distributions](#other-distributions)).
 
 | Feature | Needs |
 | --- | --- |
@@ -80,7 +80,7 @@ Each of these turns on when its tools are installed. Without them the rest of th
 | File previews | `file`; `pdftoppm` (poppler) for PDFs, `ffmpeg` for videos, LibreOffice (`soffice`) for office documents. ImageMagick handles additional image formats, and `jq` indents JSON and JSON Lines. Any text file previews as text except private keys. Missing renderers leave a generic icon. |
 | Calculator | `qalc` |
 | Clipboard history | `cliphist`, `wl-clipboard`, and `wl-paste --watch cliphist store` running in your session |
-| Package updates | Arch only: `checkupdates` (pacman-contrib), and `yay` to include the AUR. The module hides without `checkupdates`. |
+| Package updates | On Arch, `checkupdates` (pacman-contrib), and `yay` to include the AUR. Elsewhere, a command of your own in `updateCheckCommand`. The module hides without either. |
 | GPU stats | NVIDIA only: `nvidia-smi` |
 | Full system monitor | `btop` in your terminal, opened from the system popup and by a right click (`monitorCommand`) |
 | Weather | Python 3, no account needed. The module hides without it. |
@@ -111,15 +111,17 @@ Each run opens your browser on Google's account chooser. For the first, pick the
 
 ## Commands you can set
 
-Settings > Modules holds the first three under Updates and Monitor Bus under Display; Settings > Default Apps holds the rest under Other Commands. Each popup's gear opens its own section. `settings.default.json` documents them too.
+Settings > Modules holds the first four under Updates and Monitor Bus under Display; Settings > Default Apps holds the rest under Other Commands. Each popup's gear opens its own section. `settings.default.json` documents them too.
 
 | Setting | What it does | When empty |
 | --- | --- | --- |
-| Upgrade Command (`updateCommand`) | Runs from the Upgrade button in the updates popup | `yay` if it is installed, or else `sudo pacman -Syu` |
+| Check Command (`updateCheckCommand`) | Prints the pending updates, one per line, for the updates module | `checkupdates` and `yay -Qua` |
+| Upgrade Command (`updateCommand`) | Runs from the Upgrade button in the updates popup | The first of `yay`, `paru`, `sudo pacman -Syu`, `sudo dnf upgrade`, `sudo apt update && sudo apt upgrade` and `sudo zypper update` that is installed |
 | Clean Up Command (`cleanupCommand`) | Runs from the Clean Up button beside it | The button is hidden |
 | Open In Terminal (`commandsInTerminal`) | On by default: Upgrade and Clean Up run in your terminal. Turn it off when those two commands open their own, like a dropdown | |
 | Session Save Command (`sessionSaveCommand`) | Runs before logging out, to save your windows | Nothing is saved |
-| Install Command (`installCommand`) | Runs from an Install link, in the terminal, with Arch package names after it | `sudo pacman -S --needed` where pacman is installed, or else no Install links |
+| Install Command (`installCommand`) | Runs from an Install link, in the terminal, with the package names after it | `sudo pacman -S --needed` where pacman is installed, or else no Install links |
+| `packageNames` | Renames the package a program comes from, for a system that names it differently from Arch. Only in `settings.json` | Arch's names |
 | Monitor Bus (`displayBus`) | The DDC/CI bus from `ddcutil detect`, which is quicker than searching for the monitor | The first monitor |
 
 Open With, in each module's section of Settings > Modules, sets what a right click on Network, Bluetooth, Disks and System opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`) and `monitorCommand` (`btop`, run in the terminal). An empty one hides the button in that popup, and a right click opens the popup instead.
@@ -129,6 +131,32 @@ Power and brightness run the bundled `scripts/power.sh` and `scripts/display.sh`
 Settings > Default Apps > Screenshots accepts a shell command. The bar adds no arguments and expects no output; the tool handles selection, editing, saving and the clipboard. An empty command hides the screenshot button. Settings > Launcher > File Search accepts an optional fd ignore file, which can also be shared with a terminal file picker. Text search reads the same file through ripgrep.
 
 Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With in Settings > Mail, Settings > Tasks and Settings > Date & Time > Date lets you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper folder. Parallax zoom stays in the wallpaper popup. The music directory is read directly from MPD when it connects.
+
+## Other distributions
+
+Only Arch is tested, but only three things assume it, and each has a setting:
+
+- **Updates.** `checkupdates` and `yay` count them, and the module hides without `checkupdates`. Set `updateCheckCommand` to a command that prints one pending update per line, name first, and exits 0. Upgrade already uses dnf, apt or zypper when there is no pacman.
+- **Install links.** They appear only where pacman is. Set `installCommand` to your own, such as `sudo dnf install`.
+- **Package names.** They are Arch's. Most match elsewhere; rename the ones that do not in `packageNames`.
+
+On Debian or Ubuntu, for example:
+
+```jsonc
+"updateCheckCommand": "apt list --upgradable 2>/dev/null | awk -F'[/ ]' 'NR > 1 { print $1, $3 }'",
+"installCommand": "sudo apt install",
+"packageNames": { "python3": "python3", "qalc": "qalc", "nm-connection-editor": "network-manager-gnome", "notify-send": "libnotify-bin" }
+```
+
+Debian's `fd-find` installs the program as `fdfind`; file search needs it as `fd`, so link it into your `PATH`.
+
+On Fedora:
+
+```jsonc
+"updateCheckCommand": "dnf -q check-update | awk 'NF == 3 { print $1, $2 }'",
+"installCommand": "sudo dnf install",
+"packageNames": { "python3": "python3", "qalc": "qalculate", "nm-connection-editor": "nm-connection-editor", "fd": "fd-find" }
+```
 
 ## Testing on a fresh install
 

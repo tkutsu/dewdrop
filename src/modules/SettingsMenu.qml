@@ -299,7 +299,7 @@ OverlayWindow {
     // whose right click opens one.
     readonly property var moduleNeeds: ({
             weather: ["python3"],
-            updater: ["checkupdates"],
+            updater: Settings.updateCheckCommand ? [] : ["checkupdates"],
             night: [NightMode.needs, "hyprsunset"].filter(name => name !== ""),
             network: Settings.networkCommand ? [Settings.program(Settings.networkCommand)] : [],
             bluetooth: Settings.bluetoothCommand ? [Settings.program(Settings.bluetoothCommand)] : [],
@@ -429,9 +429,10 @@ OverlayWindow {
             // The switch is these two buttons' alone, so it sits with them
             // and names them.
             title: "Updates",
-            text: "The Upgrade and Clean Up buttons in the updates popup.",
+            text: "How updates are found, and the Upgrade and Clean Up buttons in the updates popup.",
             rows: [
-                { type: "text", id: "updateCommand", title: "Upgrade Command", text: "Empty uses yay, or else pacman.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
+                { type: "text", id: "updateCheckCommand", title: "Check Command", text: "Prints one pending update per line. Empty uses checkupdates and yay.", placeholder: "checkupdates", get: () => Settings.updateCheckCommand, set: v => Settings.set("updateCheckCommand", v.trim()) },
+                { type: "text", id: "updateCommand", title: "Upgrade Command", text: "Empty uses your package manager.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
                 { type: "text", id: "cleanupCommand", title: "Clean Up Command", text: "Empty hides the Clean Up button.", placeholder: "Not configured", get: () => Settings.cleanupCommand, set: v => Settings.set("cleanupCommand", v.trim()) },
                 { type: "toggle", id: "commandsInTerminal", title: "Open In Terminal", text: "Runs Upgrade and Clean Up in your terminal. Turn off when they open their own, like a dropdown.", get: () => Settings.commandsInTerminal, set: v => Settings.set("commandsInTerminal", v) }
             ]
@@ -814,7 +815,7 @@ OverlayWindow {
                     title: "Other Commands",
                     rows: [
                         { type: "text", id: "sessionSaveCommand", title: "Session Save Command", text: "Runs before logging out.", placeholder: "Not configured", get: () => Settings.sessionSaveCommand, set: v => Settings.set("sessionSaveCommand", v.trim()) },
-                        { type: "text", id: "installCommand", title: "Install Command", text: "Install runs it with Arch package names after it.", placeholder: Tools.installCommand || "Not configured", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) }
+                        { type: "text", id: "installCommand", title: "Install Command", text: "Install runs it with package names after it: Arch's, unless packageNames renames them.", placeholder: Tools.installCommand || "Not configured", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) }
                     ]
                 }
             ]

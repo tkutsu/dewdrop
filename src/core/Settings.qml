@@ -87,7 +87,15 @@ Singleton {
     readonly property string editor: root.values.editor || Quickshell.env("EDITOR") || "nvim"
     readonly property string fileManager: root.values.fileManager ?? ""
     readonly property string screenshotCommand: (root.values.screenshotCommand ?? "").trim()
-    readonly property string updateCommand: (root.values.updateCommand ?? "").trim() || "if command -v yay >/dev/null; then yay; else sudo pacman -Syu; fi"
+    readonly property string updateCommand: (root.values.updateCommand ?? "").trim() || root.upgradeFallback
+    // The first package manager installed upgrades, yay and paru with the AUR.
+    readonly property string upgradeFallback: [
+        ["yay", "yay"], ["paru", "paru"], ["pacman", "sudo pacman -Syu"], ["dnf", "sudo dnf upgrade"],
+        ["apt", "sudo apt update && sudo apt upgrade"], ["zypper", "sudo zypper update"]
+    ].map(([program, command], i) => `${i === 0 ? "if" : "elif"} command -v ${program} >/dev/null; then ${command}`).join("; ") + "; fi"
+    // Prints one pending update per line, for the updates module. Empty uses
+    // checkupdates and yay.
+    readonly property string updateCheckCommand: (root.values.updateCheckCommand ?? "").trim()
     readonly property string cleanupCommand: (root.values.cleanupCommand ?? "").trim()
     readonly property bool commandsInTerminal: root.values.commandsInTerminal !== false
     readonly property string sessionSaveCommand: (root.values.sessionSaveCommand ?? "").trim()

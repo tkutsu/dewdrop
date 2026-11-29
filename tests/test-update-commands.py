@@ -23,7 +23,7 @@ ShellRoot {
         onTriggered: {
             console.log("RESULT:" + JSON.stringify({ command: Settings.updateCommand, present: Updates.present,
                 line: Settings.commandLine("yay", "Upgrade"),
-                trouble: Updates.trouble, official: Updates.official }));
+                trouble: Updates.trouble, official: Updates.official, aur: Updates.aur }));
             Qt.quit();
         }
     }
@@ -80,12 +80,30 @@ def main():
 
         assert run_command(base / 'with-yay', {'yay': '', 'sudo': ''}, fallback) == ['yay ']
         print('PASS: an empty updateCommand uses yay when it is installed')
-        assert run_command(base / 'without-yay', {'sudo': ''}, fallback) == ['sudo pacman -Syu']
+        assert run_command(base / 'without-yay', {'pacman': '', 'sudo': ''}, fallback) == ['sudo pacman -Syu']
         print('PASS: an empty updateCommand falls back to pacman')
+        assert run_command(base / 'paru', {'paru': '', 'pacman': '', 'sudo': ''}, fallback) == ['paru ']
+        print('PASS: paru comes before plain pacman')
+        assert run_command(base / 'dnf', {'dnf': '', 'sudo': ''}, fallback) == ['sudo dnf upgrade']
+        assert run_command(base / 'apt', {'apt': '', 'sudo': ''}, fallback) == ['sudo apt update', 'sudo apt upgrade']
+        assert run_command(base / 'zypper', {'zypper': '', 'sudo': ''}, fallback) == ['sudo zypper update']
+        print('PASS: without pacman, Upgrade uses dnf, apt or zypper')
 
         result = shell_result(base / 'other-distro', {}, {})
         assert not result['present'] and result['trouble'] == '', result
         print('PASS: without checkupdates the module hides rather than warns')
+
+        aur = '#!/bin/sh\necho "aurpkg 1 -> 2"\n'
+        listed = 'printf "a 1 -> 2\\nb\\t3\\n"'
+        result = shell_result(base / 'own-check', {'yay': aur}, {'updateCheckCommand': listed})
+        assert result['present'] and result['trouble'] == '' and result['official'] == 2 and result['aur'] == 0, result
+        print('PASS: updateCheckCommand counts its lines, and replaces yay too')
+        result = shell_result(base / 'own-check-fails', {}, {'updateCheckCommand': 'exit 2'})
+        assert result['present'] and result['trouble'] == 'Update check failed', result
+        print('PASS: any other exit from updateCheckCommand is a failed check')
+        result = shell_result(base / 'own-check-missing', {}, {'updateCheckCommand': 'no-such-checker'})
+        assert not result['present'] and result['trouble'] == '', result
+        print('PASS: a check command that is not installed hides the module')
 
         result = shell_result(base / 'chosen', {'checkupdates': update}, {'updateCommand': 'paru', 'terminal': 'kitty'})
         assert result['command'] == 'paru', result

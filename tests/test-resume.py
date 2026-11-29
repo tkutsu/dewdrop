@@ -313,7 +313,7 @@ esac
                 source = re.sub(r"^(\s*)command:.*$", r'\1command: ["/usr/bin/true"]', source, flags=re.M)
                 source = source.replace('"/var/log/pacman.log"', '"' + str(log_path) + '"')
                 source = source.replace('    property int official: 0', '    property int testRefreshes: 0\n    property int official: 0')
-                source = source.replace('root.checksRemaining = 2;', 'root.checksRemaining = 2;\n        root.testRefreshes++;')
+                source = source.replace('root.checksRemaining = checks.length;', 'root.checksRemaining = checks.length;\n        root.testRefreshes++;')
             elif name == "Network":
                 source = source.replace('readonly property var devices: NM.Networking.devices.values', 'property var devices: []')
             (services / f"{name}.qml").write_text(source)
@@ -335,7 +335,7 @@ QtObject {
 ''')
         (services / "Mpd.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool connected: false; signal databaseChanged }\n')
         (target / "src/lib/Fuzzy.js").write_text((ROOT / "src/lib/Fuzzy.js").read_text())
-        (target / "src/core/Settings.qml").write_text(f'pragma Singleton\nimport QtQuick\nQtObject {{ property var values: ({{}}); function program(command) {{ return ""; }} property var layoutNames: ({{}}); property string wallpaperDir: "{target}"; }}\n')
+        (target / "src/core/Settings.qml").write_text(f'pragma Singleton\nimport QtQuick\nQtObject {{ property var values: ({{}}); function program(command) {{ return ""; }} property var layoutNames: ({{}}); property string updateCheckCommand: ""; property string wallpaperDir: "{target}"; }}\n')
         (target / "src/core/Theme.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property color tint: "black"; property color backdrop: "black"; property var glyph: ({notif: "", nightOn: "", nightOff: "", wifiOff: "", wired: "", wifiStrength: [""], folder: "", file: "", update: ""}); property int fadeMs: 1; property int previewFontSize: 12; property string monoFont: "monospace"; property color menuText: "white"; property int previewTextSize: 12; property color selectionStrong: "grey"; property int selectionRadius: 4; property color label2: "grey"; property color label: "white"; property int iconSize: 16; property real glyphInk: 1 }\n')
         (target / "src/core/Paths.qml").write_text(f'pragma Singleton\nimport QtQuick\nQtObject {{ function state(name) {{ return "{target}/" + name; }} function cache(name) {{ return "{target}/" + name; }} }}\n')
         (target / "src/core/OpenPopup.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { function dismiss() {} }\n')
