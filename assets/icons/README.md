@@ -15,4 +15,6 @@ pixel at its own scale with octagonal rings so it stays sharp in the tray's
 
 qbittorrent-tray.svg is our own drawing: a horseshoe magnet, for magnet
 links, placed pixel by pixel. Both tray drawings are whole-pixel rects in a
-20x20 box with ink at most 13px tall, so the tray draws them 1:1.
+20x20 box with ink 12px tall, so the tray draws them 1:1. 13px is too many:
+Ink measures a smoothed 4x grab, which adds a sliver above and below, and
+the icon gets shrunk to 19px and blurred.

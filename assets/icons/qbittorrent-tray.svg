@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="#ececec" shape-rendering="crispEdges">
-  <!-- Drawn pixel by pixel, at 1:1 in the tray's 20px box; ink 12x13. -->
+  <!-- Drawn pixel by pixel, at 1:1 in the tray's 20px box; ink 12x12. -->
   <rect x="4" y="4" width="4" height="1"/>
   <rect x="12" y="4" width="4" height="1"/>
   <rect x="4" y="5" width="1" height="1"/>
@@ -25,25 +25,21 @@
   <rect x="12" y="10" width="1" height="1"/>
   <rect x="15" y="10" width="1" height="1"/>
   <rect x="4" y="11" width="1" height="1"/>
-  <rect x="7" y="11" width="1" height="1"/>
-  <rect x="12" y="11" width="1" height="1"/>
+  <rect x="7" y="11" width="1" height="1" opacity="0.4"/>
+  <rect x="8" y="11" width="1" height="1"/>
+  <rect x="11" y="11" width="1" height="1"/>
+  <rect x="12" y="11" width="1" height="1" opacity="0.4"/>
   <rect x="15" y="11" width="1" height="1"/>
-  <rect x="4" y="12" width="1" height="1"/>
-  <rect x="7" y="12" width="1" height="1" opacity="0.4"/>
-  <rect x="8" y="12" width="1" height="1"/>
-  <rect x="11" y="12" width="1" height="1"/>
-  <rect x="12" y="12" width="1" height="1" opacity="0.4"/>
-  <rect x="15" y="12" width="1" height="1"/>
-  <rect x="4" y="13" width="1" height="1" opacity="0.4"/>
+  <rect x="4" y="12" width="1" height="1" opacity="0.4"/>
+  <rect x="5" y="12" width="1" height="1"/>
+  <rect x="8" y="12" width="4" height="1"/>
+  <rect x="14" y="12" width="1" height="1"/>
+  <rect x="15" y="12" width="1" height="1" opacity="0.4"/>
   <rect x="5" y="13" width="1" height="1"/>
-  <rect x="8" y="13" width="4" height="1"/>
   <rect x="14" y="13" width="1" height="1"/>
-  <rect x="15" y="13" width="1" height="1" opacity="0.4"/>
-  <rect x="5" y="14" width="1" height="1"/>
-  <rect x="14" y="14" width="1" height="1"/>
-  <rect x="6" y="15" width="2" height="1"/>
-  <rect x="12" y="15" width="2" height="1"/>
-  <rect x="7" y="16" width="1" height="1" opacity="0.4"/>
-  <rect x="8" y="16" width="4" height="1"/>
-  <rect x="12" y="16" width="1" height="1" opacity="0.4"/>
+  <rect x="6" y="14" width="2" height="1"/>
+  <rect x="12" y="14" width="2" height="1"/>
+  <rect x="7" y="15" width="1" height="1" opacity="0.4"/>
+  <rect x="8" y="15" width="4" height="1"/>
+  <rect x="12" y="15" width="1" height="1" opacity="0.4"/>
 </svg>
