@@ -169,6 +169,9 @@ Item {
         }
     }
 
+    // The mark on show, for a caller that animates it (SearchMark.bead).
+    readonly property Item markItem: mark.item
+
     // A mark's box is its ink, and every state of it has the same box, so
     // nothing needs measuring.
     Loader {

@@ -99,6 +99,9 @@ QtObject {
     property int fadeMs: 0
     property int rollMs: 100
     property bool reduceMotion: false
+    property var smooth: ({ spring: 8, damping: 0.6 })
+    property var snappy: ({ spring: 9, damping: 0.45 })
+    property var bouncy: ({ spring: 3.5, damping: 0.22 })
     property color fg: "white"
     property var figures: ({})
     function barInk(item, color, glyph) { return color; }
