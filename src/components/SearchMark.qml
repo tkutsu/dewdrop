@@ -10,10 +10,11 @@ import qs.src.core
 // Glyph draws one for any Theme.glyph entry spelled "search:", so every place
 // that shows a glyph can show this too.
 //
-// Designed 12px square (the drawing it replaced, launcher.svg): a 1.75px ring
-// one pixel narrower than the ink and a 2.25px handle reaching the far corner.
-// The ring's outer edge falls on whole pixels at any size, so it comes out
-// sharp rather than smeared.
+// Designed 12px square (the drawing it replaced, launcher.svg): a ring one
+// pixel narrower than the ink and a handle reaching the far corner. The ring
+// is as thin as the Wi-Fi mark's arcs, 1.5px at the bar's 13, and the handle
+// a little heavier to hold it. The ring's outer edge falls on whole pixels at
+// any size, so it comes out sharp rather than smeared.
 Item {
     id: root
 
@@ -21,9 +22,8 @@ Item {
     property int size: 12
     property color color: "white"
 
-    readonly property real unit: size / 12
-    readonly property real ringStroke: 1.75 * unit
-    readonly property real handleStroke: 2.25 * unit
+    readonly property real ringStroke: 1.5 * size / 13
+    readonly property real handleStroke: 1.9 * size / 13
     // The ring's outer edge, as a radius about the ring's centre.
     readonly property real outer: (size - 1) / 2
     // At rest the handle starts where the ring's outer edge crosses the
@@ -40,9 +40,9 @@ Item {
     property var handleCurve: Theme.snappy
     property var liftCurve: Theme.snappy
 
-    // A bead about two and a bit ring strokes across, which hops its own
-    // height.
-    readonly property real beadStroke: 2.2
+    // A bead nearly three ring strokes across (4px on the bar), which hops
+    // its own height.
+    readonly property real beadStroke: 2.8
 
     readonly property real radius: Math.max(0, (outer - ringStroke / 2) * ring)
     readonly property real inkStroke: ringStroke * stroke
