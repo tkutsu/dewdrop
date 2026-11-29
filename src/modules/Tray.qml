@@ -51,6 +51,14 @@ BarItem {
         return "";
     }
 
+    // Tray artwork too busy for the bar, redrawn here pixel by pixel
+    // (assets/icons) and drawn 1:1, by tray id. qBittorrent hands over a
+    // bare pixmap, so there is no name to theme.
+    readonly property var drawings: ({
+        steam: "steam-tray",
+        qBittorrent: "qbittorrent-tray"
+    })
+
     // An empty tray still has a place in the open drawer, so it can be moved.
     Glyph {
         visible: root.entries.length === 0
@@ -73,6 +81,7 @@ BarItem {
             required property int index
             readonly property bool inkLit: true
             readonly property bool isSteam: modelData.id === "steam"
+            readonly property string drawing: root.drawings[modelData.id] ?? ""
 
             // A tray menu is one of the bar's popups like any other: one up at
             // a time, closed by a click elsewhere, handed over as the pointer
@@ -166,9 +175,8 @@ BarItem {
                 x: Math.floor((entry.slot - inkWidth) / 2) - inkX
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !entry.glyph
-                // Steam gets a monochrome drawing rather than its tray artwork.
-                source: entry.glyph ? "" : entry.isSteam
-                    ? Theme.panel("steam-tray")
+                source: entry.glyph ? "" : entry.drawing
+                    ? Theme.panel(entry.drawing)
                     : entry.modelData.icon
                 opacity: Theme.barInk(entry, Qt.rgba(1, 1, 1, 1)).a
                 Behavior on opacity {
