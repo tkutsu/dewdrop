@@ -32,8 +32,8 @@ Singleton {
     // prompts a query because Hyprland may have selected a new main keyboard.
     property string mainKeyboard: ""
     // Whether Caps Lock was on at the last query. Hyprland sends no event for
-    // it, so a password field asks (refresh()) as it opens and follows the
-    // keys from there.
+    // it, so a bind of ours asks after each press of the key, and a password
+    // field asks (refresh()) as it opens and follows the keys from there.
     property bool capsLock: false
 
     // Every layout the main keyboard cycles through, in its order, as
@@ -152,7 +152,8 @@ Singleton {
 
         function onRawEvent(event) {
             // A reload can change which layouts there are.
-            if (event.name === "configreloaded") {
+            // Or Caps Lock was pressed (hypr/dewdrop.lua says so).
+            if (event.name === "configreloaded" || event.name === "custom" && event.data === "capslock") {
                 root.refresh();
                 return;
             }

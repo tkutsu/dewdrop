@@ -122,6 +122,9 @@
     // When the keyboard layout changes, bring the language module out for
     // three seconds and bounce it once.
     "layoutChangeBounce": false,
+    // While Caps Lock is on, the language module shows the shift mark in
+    // place of the layout's label, in the label's room.
+    "layoutCapsLock": false,
 
     // What the language module shows for each keyboard layout, keyed by the
     // name `hyprctl devices` gives it. A layout not listed here shows its

@@ -135,6 +135,20 @@ ShellRoot {
             check(module.showsClosed, "an open keyboard popup keeps the module visible");
             OpenPopup.owner = null;
             check(module.stowed, "quiet Auto mode returns to the drawer after the popup closes");
+
+            const label = module.auditLabel, mark = module.auditMark;
+            Settings.user = {};
+            Keyboard.capsLock = true;
+            wait(100);
+            const room = module.auditFace.width;
+            check(label.opacity === 1 && !mark.visible, "Caps Lock leaves the label alone with the setting off");
+            Settings.user = {layoutCapsLock: true};
+            tryVerify(() => mark.visible && label.opacity === 0, 1000);
+            check(module.auditFace.width === room && label.inked && mark.inkSize === label.inked.bottom - label.inked.top + 1,
+                "the shift mark takes the label's room at its capitals' height");
+            Keyboard.capsLock = false;
+            wait(50);
+            check(label.opacity === 1 && !mark.visible && module.auditFace.width === room, "Caps Lock off brings the label back");
             console.log("PASS: keyboard feedback complete");
         }
     }
@@ -161,7 +175,7 @@ def main():
             'pragma Singleton\nimport QtQuick\nQtObject { signal rawEvent(var event) }\n')
         language = target / "src/modules/Language.qml"
         language.write_text(language.read_text().replace('    id: root',
-            '    id: root\n    property alias auditShow: showTimer\n    property alias auditDelay: bounceDelay\n    property alias auditBounce: bounce', 1))
+            '    id: root\n    property alias auditShow: showTimer\n    property alias auditDelay: bounceDelay\n    property alias auditBounce: bounce\n    property alias auditFace: face\n    property alias auditLabel: label\n    property alias auditMark: shiftMark', 1))
         (target / "src/components/HoverPopup.qml").write_text('''import QtQuick
 Item {
     property Item anchorItem; property bool hovered; property bool pressed

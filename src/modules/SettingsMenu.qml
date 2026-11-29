@@ -463,7 +463,8 @@ OverlayWindow {
                 {
                     title: "Keyboard Layout",
                     rows: [
-                        { type: "toggle", id: "layoutChangeBounce", title: "Show And Bounce For 3s", tooltip: "Shows the module for three seconds and bounces once. Reduce Motion dims it instead.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) }
+                        { type: "toggle", id: "layoutChangeBounce", title: "Show And Bounce For 3s", tooltip: "Shows the module for three seconds and bounces once. Reduce Motion dims it instead.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
+                        { type: "toggle", id: "layoutCapsLock", title: "Show Caps Lock", text: "The shift mark stands in for the label while it is on.", get: () => Settings.layoutCapsLock, set: v => Settings.set("layoutCapsLock", v) }
                     ]
                 },
                 {

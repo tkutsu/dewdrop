@@ -79,6 +79,7 @@ Singleton {
     readonly property bool twelveHour: /AP|ap/.test(root.timeFormat.replace(/'(?:[^']|'')*'/g, ""))
     readonly property var layoutNames: root.values.layoutNames ?? ({})
     readonly property bool layoutChangeBounce: root.values.layoutChangeBounce === true
+    readonly property bool layoutCapsLock: root.values.layoutCapsLock === true
     readonly property string font: root.values.font ?? ""
     readonly property string monoFont: root.values.monoFont ?? ""
     // The setting, or the first terminal installed (Tools.terminals).

@@ -49,15 +49,35 @@ BarItem {
         periodMs: Math.ceil(flightMs)
     }
 
-    BarText {
+    // With layoutCapsLock, Caps Lock on shows the shift mark in the label's
+    // room and at its capitals' height, so the module keeps its size.
+    Item {
+        id: face
+        readonly property bool capitals: Settings.layoutCapsLock && Keyboard.capsLock
+
         Layout.fillHeight: true
-        text: Keyboard.short
-        fontSize: Theme.languageTextSize
+        implicitWidth: label.implicitWidth
         transform: Translate { y: bounce.offset }
         opacity: bounce.fade
-        // Two capitals in a row of glyphs: centred on their ink like the
-        // glyphs, not on a cap height the glyphs do not have.
-        opticalCentre: true
+
+        BarText {
+            id: label
+            height: parent.height
+            text: Keyboard.short
+            fontSize: Theme.languageTextSize
+            opacity: parent.capitals ? 0 : 1
+            // Two capitals in a row of glyphs: centred on their ink like the
+            // glyphs, not on a cap height the glyphs do not have.
+            opticalCentre: true
+        }
+
+        Glyph {
+            id: shiftMark
+            x: Math.round((parent.width - width) / 2)
+            visible: parent.capitals
+            text: Theme.glyph.capsLock
+            inkSize: label.inked ? label.inked.bottom - label.inked.top + 1 : Math.round(Theme.languageTextSize * 0.73)
+        }
     }
 
     actions: ({
