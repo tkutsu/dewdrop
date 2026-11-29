@@ -174,13 +174,8 @@ ShellRoot {
                       "adding files in the popup restores its normal MPD pill on close");
                 open(music);
                 Mpd.loaded = true; Mpd.title = "A track title"; Mpd.state = "play";
-                const popup = music.popupItem;
-                const quit = popup.keyTargets().find(item => item.name === "Quit music player");
-                check(quit !== undefined, "real music popup has quit button");
-                quit.tapped(); wait(20);
-                check(popup.quitArmed && Mpd.stops === 0 && music.popupOpen, "first quit press only arms");
-                quit.tapped(); wait(20);
-                check(Mpd.stops === 1, "confirmed quit requests daemon shutdown once");
+                // MPD put down (the pill's right click) under the open popup.
+                Mpd.stopServer(); wait(20);
                 returned(musicPill, music, musicMorph);
 
                 Mpd.connected = true; wait(750); open(music);

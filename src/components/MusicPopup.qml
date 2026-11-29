@@ -13,9 +13,7 @@ import "../lib/MediaText.js" as MediaText
 Popup {
     id: root
 
-    // Room for the control row at its widest (volume at 100%, then the
-    // equalizer, Add, Quit and the gear) with air to its left.
-    readonly property int columnWidth: 320
+    readonly property int columnWidth: 290
     // Fixed readout space keeps both tracks aligned as the figures change.
     readonly property int readoutWidth: 84
     readonly property int sliderWidth: columnWidth - readoutWidth - 2
@@ -45,9 +43,6 @@ Popup {
     readonly property int headerButtonSize: 21
     readonly property int queueTailWidth: 60
 
-    // Whether the quit button in the header has been pressed once. See the
-    // button itself for why it takes two.
-    property bool quitArmed: false
     property bool equalizerOpen: false
     property bool adjustingVolume: false
     readonly property bool volumeHovered: volumeTrackHover.hovered || volumeReadoutHover.hovered
@@ -349,9 +344,8 @@ Popup {
 
             // The popup's controls on a line of their own, framed and named
             // like a header's and gathered at the right: the volume, the
-            // equalizer, more music, and putting mpd down, then the way to the
-            // Music settings. Quitting sits at the gear, as far from the
-            // transport on the cover as the popup goes.
+            // equalizer, more music, then the way to the Music settings. MPD
+            // is put down by the pill's right click.
             Item {
                 width: root.columnWidth
                 height: root.headerButtonSize
@@ -429,29 +423,6 @@ Popup {
                         onTapped: Launcher.openWith(Launcher.musicPrefix)
                     }
 
-                    // Asked twice. Everything else in this popup can be undone
-                    // from this popup; this cannot — mpd going down takes the
-                    // pill the popup hangs from with it, so the second press is
-                    // the last chance to reconsider. Arming lasts until this
-                    // popup closes or the second press stops MPD.
-                    PopupButton {
-                        id: quit
-                        name: root.quitArmed ? "Confirm quit music player" : "Quit music player"
-                        framed: true
-                        implicitHeight: root.headerButtonSize
-                        glyph: root.quitArmed ? Theme.glyph.check : Theme.glyph.close
-                        alternates: [Theme.glyph.check]
-                        label: "Quit"
-                        warn: root.quitArmed
-                        onTapped: {
-                            if (root.quitArmed)
-                                Mpd.stopServer();
-                            else
-                                root.quitArmed = true;
-                        }
-                    }
-
-                    // The gear keeps the corner it has in every other popup.
                     SettingsGear {
                         implicitHeight: root.headerButtonSize
                         page: "Music"
