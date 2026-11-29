@@ -85,7 +85,7 @@ Before you log out and back in:
 - If you use hypridle, point it at Dewdrop's lock and remove its display-off and suspend listeners, as in [Lock screen and hypridle](docs/setup.md#lock-screen-and-hypridle). Dewdrop turns the display off and sleeps on its own timers.
 - If you have your own Escape or close-window binds, see [Escape and close keybinds](docs/setup.md#escape-and-close-keybinds).
 
-If the bar ever stops on its own, Hyprland says so, and Super+Ctrl+Alt+V starts it again.
+If the bar ever stops on its own, Hyprland says so, and Super+Ctrl+Alt+V starts it again. The same keys restart a running bar.
 
 ### 4. Make It Yours
 

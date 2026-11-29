@@ -27,8 +27,8 @@
 
 -- The bar starts with Hyprland. When it stops on its own (a crash, a config that
 -- will not load), Hyprland says so itself, since the bar was what showed
--- notifications, and Super+Ctrl+Alt+V starts it again. Quitting it on purpose
--- (`qs kill`, SIGTERM) stays quiet, and so does the shortcut while a bar is up.
+-- notifications, and Super+Ctrl+Alt+V starts it again. The shortcut restarts a
+-- bar that is up. Quitting it on purpose (`qs kill`, SIGTERM) stays quiet.
 -- A script that restarts the bar should start it the same way, so the next stop
 -- is reported too:
 --
@@ -67,7 +67,9 @@ end
 hl.on("hyprland.start", function()
 	hl.exec_cmd(bar)
 end)
-hl.bind("SUPER + CTRL + ALT + V", start_bar(), { locked = true, description = "Start the Bar" })
+-- With no bar up, the kill finds nothing and the bar just starts.
+local restart = "quickshell kill >/dev/null 2>&1\n" .. bar
+hl.bind("SUPER + CTRL + ALT + V", hl.dsp.exec_cmd(restart), { locked = true, description = "Restart the Bar" })
 hl.config({ misc = { allow_session_lock_restore = true } })
 
 -- Popups close when a click lands outside them (src/core/OpenPopup.qml listens for these
