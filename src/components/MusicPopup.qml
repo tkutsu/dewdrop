@@ -13,7 +13,9 @@ import "../lib/MediaText.js" as MediaText
 Popup {
     id: root
 
-    readonly property int columnWidth: 290
+    // Room for the control row at its widest (volume at 100%, then the
+    // equalizer, Add, Quit and the gear) with air to its left.
+    readonly property int columnWidth: 320
     // Fixed readout space keeps both tracks aligned as the figures change.
     readonly property int readoutWidth: 84
     readonly property int sliderWidth: columnWidth - readoutWidth - 2
@@ -347,8 +349,9 @@ Popup {
 
             // The popup's controls on a line of their own, framed and named
             // like a header's and gathered at the right: the volume, the
-            // equalizer, more music, and putting mpd down. Quitting is the
-            // far end, as far from the transport on the cover as the popup goes.
+            // equalizer, more music, and putting mpd down, then the way to the
+            // Music settings. Quitting sits at the gear, as far from the
+            // transport on the cover as the popup goes.
             Item {
                 width: root.columnWidth
                 height: root.headerButtonSize
@@ -446,6 +449,12 @@ Popup {
                             else
                                 root.quitArmed = true;
                         }
+                    }
+
+                    // The gear keeps the corner it has in every other popup.
+                    SettingsGear {
+                        implicitHeight: root.headerButtonSize
+                        page: "Music"
                     }
                 }
             }

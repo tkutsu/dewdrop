@@ -13,7 +13,8 @@ PopupButton {
     property string section: ""
 
     framed: true
-    glyph: Theme.glyph.gear
+    // The bar's own Settings module's tools, so both read as the one window.
+    glyph: Theme.glyph.settings
     // Not "Network Settings": that is the open-app button beside it.
     name: "Open in Settings"
     onTapped: {

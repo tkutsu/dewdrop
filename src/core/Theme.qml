@@ -978,8 +978,6 @@ Singleton {
         // Out to the fuller app: a popup header's way to Network Settings,
         // btop or Gmail, and the open mail's thread in Gmail.
         openApp: "\u{f005c}",          // nf-md-arrow_top_right
-        // In to the popup's own settings, just left of openApp (SettingsGear).
-        gear: "\u{f08bb}",             // nf-md-cog_outline
 
         // A mail row's three verbs: archive, mark read (the envelope
         // opened) and star, outlined until it is starred.
@@ -1062,8 +1060,9 @@ Singleton {
         // drawer's own chevron is drawn rather than a glyph (Drawer.qml).
         pin: "\u{f0403}",
 
-        // The settings window: its own module, and the right pill's rows for
-        // the modules that draw something other than one fixed glyph.
+        // The settings window: its own module, each popup's way in to its
+        // section (SettingsGear), and the right pill's rows for the modules
+        // that draw something other than one fixed glyph.
         settings: "\u{f425}",         // nf-oct-tools
         keyboard: "\u{f097b}",       // nf-md-keyboard_outline
         tray: "\u{f1294}",           // nf-md-tray
