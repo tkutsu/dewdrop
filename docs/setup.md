@@ -53,7 +53,7 @@ lock_cmd = qs ipc call lock lock
 before_sleep_cmd = loginctl lock-session
 ```
 
-Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or on the Lock Screen settings page. Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
+Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or in Settings > Modules > Energy (Battery on a laptop). Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
 
 ## Icons
 
@@ -111,7 +111,7 @@ Each run opens your browser on Google's account chooser. For the first, pick the
 
 ## Commands you can set
 
-Settings > Default Apps holds these, the first three under Updates and the rest under Other Commands. `settings.default.json` documents them too.
+Settings > Modules holds the first three under Updates and Monitor Bus under Display; Settings > Default Apps holds the rest under Other Commands. Each popup's gear opens its own section. `settings.default.json` documents them too.
 
 | Setting | What it does | When empty |
 | --- | --- | --- |
@@ -122,13 +122,13 @@ Settings > Default Apps holds these, the first three under Updates and the rest 
 | Install Command (`installCommand`) | Runs from an Install link, in the terminal, with Arch package names after it | `sudo pacman -S --needed` where pacman is installed, or else no Install links |
 | Monitor Bus (`displayBus`) | The DDC/CI bus from `ddcutil detect`, which is quicker than searching for the monitor | The first monitor |
 
-Settings > Default Apps > Right Click sets what a right click on Network, Bluetooth, Disks and System opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`) and `monitorCommand` (`btop`, run in the terminal). An empty one hides the button in that popup, and a right click opens the popup instead.
+Open With, in each module's section of Settings > Modules, sets what a right click on Network, Bluetooth, Disks and System opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`) and `monitorCommand` (`btop`, run in the terminal). An empty one hides the button in that popup, and a right click opens the popup instead.
 
 Power and brightness run the bundled `scripts/power.sh` and `scripts/display.sh`. A keybind can call `scripts/display.sh` too, with `up`, `down` or `toggle`.
 
 Settings > Default Apps > Screenshots accepts a shell command. The bar adds no arguments and expects no output; the tool handles selection, editing, saving and the clipboard. An empty command hides the screenshot button. Settings > Launcher > File Search accepts an optional fd ignore file, which can also be shared with a terminal file picker. Text search reads the same file through ripgrep.
 
-Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Settings > Mail and Settings > Tasks & Calendar let you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper folder. Parallax zoom stays in the wallpaper popup. The music directory is read directly from MPD when it connects.
+Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With in Settings > Mail, Settings > Tasks and Settings > Date & Time > Date lets you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper folder. Parallax zoom stays in the wallpaper popup. The music directory is read directly from MPD when it connects.
 
 ## Testing on a fresh install
 

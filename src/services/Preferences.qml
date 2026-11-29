@@ -14,6 +14,11 @@ Singleton {
     property bool shown: false
     readonly property int dismissMs: 200
 
+    // Where a popup's gear (SettingsGear) asked the window to open: a page by
+    // its title and one of its sections, or "" for all of them. The window
+    // takes it, opens there, flashes it, and clears it.
+    property var target: null
+
     // Up, or still blurring and fading away.
     readonly property bool active: linger.active
 
@@ -26,6 +31,11 @@ Singleton {
 
     function toggle(): void {
         root.shown = !root.shown;
+    }
+
+    function open(page: string, section: string): void {
+        root.target = { page, section };
+        root.shown = true;
     }
 
     function hide(): void {

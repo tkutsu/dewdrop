@@ -189,6 +189,10 @@ Popup {
             visible: Email.configured && !Google.needsConsent
         }
 
+        SettingsGear {
+            page: "Mail"
+        }
+
         PopupButton {
             framed: true
             glyph: Theme.glyph.openApp

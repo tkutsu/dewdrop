@@ -297,6 +297,11 @@ Popup {
             width: root.w + Theme.popupInset * 2
             title: "System"
 
+            SettingsGear {
+                page: "Modules"
+                section: "System"
+            }
+
             PopupButton {
                 readonly property var command: Settings.helper(Settings.monitorCommand, true)
 

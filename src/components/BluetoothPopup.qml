@@ -54,6 +54,11 @@ Popup {
             onToggled: Bluetooth.toggle()
         }
 
+        SettingsGear {
+            page: "Modules"
+            section: "Bluetooth"
+        }
+
         PopupButton {
             readonly property var command: Settings.helper(Settings.bluetoothCommand, false)
 

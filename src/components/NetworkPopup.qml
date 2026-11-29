@@ -22,6 +22,11 @@ Popup {
         width: root.bodyWidth
         title: "Network"
 
+        SettingsGear {
+            page: "Modules"
+            section: "Network"
+        }
+
         PopupButton {
             readonly property var command: Settings.helper(Settings.networkCommand, false)
 

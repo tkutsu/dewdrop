@@ -210,6 +210,11 @@ Popup {
         z: 1
         width: root.bodyWidth
         title: "Wallpaper"
+
+        SettingsGear {
+            page: "Appearance"
+            section: "Wallpaper"
+        }
     }
 
     PopupText {

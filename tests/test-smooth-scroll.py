@@ -170,7 +170,7 @@ def main():
         source = source[:start] + fixture + source[end:]
         source = source.replace("id: root", "id: root\n    property alias auditList: list", 1)
         (target / "src/modules/SettingsMenu.qml").write_text(source)
-        (target / "src/services/Preferences.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool shown: false; property int dismissMs: 260; function hide() { shown = false; } }')
+        (target / "src/services/Preferences.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool shown: false; property int dismissMs: 260; property var target: null; function hide() { shown = false; } }')
         (target / "src/components/OverlayWindow.qml").write_text('import QtQuick\nimport QtQuick.Window\nWindow { required property bool shown; required property string name; required property Item inputItem; signal dismissed; readonly property bool opened: shown; width: 1100; height: 800; visible: true }')
         (target / "src/components/BackdropProbe.qml").write_text('import QtQuick\nItem { property var screen; property rect area; property bool active; property real luma: 0.5 }')
         (target / "src/components/HoverPopup.qml").write_text('import QtQuick\nItem { property var anchorItem; property real anchorHeight; property bool hovered; property string text; property var item }')

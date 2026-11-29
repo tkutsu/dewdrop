@@ -138,6 +138,11 @@ Popup {
             name: "New timer or alarm"
             onTapped: Launcher.openWith(Launcher.taskPrefix)
         }
+
+        SettingsGear {
+            page: "Date & Time"
+            section: "Clock"
+        }
     }
 
     PopupNote {

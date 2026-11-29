@@ -70,6 +70,11 @@ Popup {
         RefreshStamp {
             service: Updates
         }
+
+        SettingsGear {
+            page: "Modules"
+            section: "Updates"
+        }
     }
 
     // A terminal is the one thing Install cannot bring, so the line only

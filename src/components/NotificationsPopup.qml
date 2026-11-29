@@ -149,6 +149,10 @@ Popup {
         addName: "Clear all notifications"
         enabled: !root.choice.running && !dismissal.running
         onAdd: root.clear(Notifications.list.slice())
+
+        SettingsGear {
+            page: "Notifications"
+        }
     }
 
     // Nothing waiting: a line saying so, rather than a header over nothing.

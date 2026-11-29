@@ -163,6 +163,10 @@ Popup {
                 && !Tasks.commitWanted && !root.editing && !reorder.showing
         }
 
+        SettingsGear {
+            page: "Tasks"
+        }
+
         PopupButton {
             framed: true
             glyph: Theme.glyph.openApp

@@ -44,6 +44,7 @@ def main():
         for name in ("PopupButton", "PopupText", "PopupHeader", "PopupNote", "PopupRow", "SwipeRow", "NotificationPicture", "ChoiceBlink", "SmoothScroll"):
             (target / f"{name}.qml").write_text((ROOT / f"src/components/{name}.qml").read_text())
         (target / "PressGlass.qml").write_text('import QtQuick\nQtObject { required property Item icon; required property var area; property bool down: false; property bool textPress: false; property real scale: 1 }\n')
+        (target / "SettingsGear.qml").write_text('import QtQuick\nItem { property string page; property string section }\n')
         (target / "ScrollUnder.qml").write_text('import QtQuick\nItem { required property Flickable view; required property Item box }\n')
         (target / "src/core/Theme.qml").write_text('''pragma Singleton
 import QtQuick

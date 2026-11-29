@@ -76,6 +76,11 @@ Popup {
         width: root.bodyWidth
         title: root.hasBattery ? "Battery" : "Energy"
 
+        SettingsGear {
+            page: "Modules"
+            section: root.hasBattery ? "Battery" : "Energy"
+        }
+
         PopupButton {
             readonly property var command: Settings.helper(Settings.batteryCommand, false)
 

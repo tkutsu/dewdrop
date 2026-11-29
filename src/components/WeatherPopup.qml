@@ -44,6 +44,10 @@ Popup {
             failed: Weather.trouble !== ""
             fetch: () => Weather.refresh(true)
         }
+
+        SettingsGear {
+            page: "Weather"
+        }
     }
 
     // Now: the temperature, and beside it the sky with the next six hours.

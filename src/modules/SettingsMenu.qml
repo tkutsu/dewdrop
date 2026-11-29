@@ -185,6 +185,71 @@ OverlayWindow {
     readonly property int boxPad: Theme.panelPadding
     readonly property int sideWidth: 168
 
+    // --- opening on a popup's section ------------------------------------------
+    // A popup's gear (SettingsGear) leaves its page and section in
+    // Preferences.target: the window opens there, scrolled to the section,
+    // and lights it twice. Asked again while open, it moves and lights again.
+    property var flash: null
+    property real flashLevel: 0
+
+    function flashes(entry: var): bool {
+        return root.flash !== null && !root.query && entry.page === root.flash.page
+            && (!root.flash.section || entry.section === root.flash.section);
+    }
+
+    function takeTarget(): void {
+        const target = Preferences.target;
+        if (!target)
+            return;
+        Preferences.target = null;
+        const page = root.pages.findIndex(p => p.title === target.page);
+        if (page < 0)
+            return;
+        filter.text = "";
+        root.page = page;
+        root.flash = target;
+        // After the page change has drawn its rows and put them at the top.
+        flashTimer.restart();
+    }
+
+    Component.onCompleted: root.takeTarget()
+
+    Connections {
+        target: Preferences
+
+        function onTargetChanged(): void {
+            root.takeTarget();
+        }
+    }
+
+    Timer {
+        id: flashTimer
+
+        interval: 30
+        onTriggered: {
+            const at = root.entries.findIndex(e => e.heading !== undefined && root.flashes(e));
+            if (at > 0)
+                list.positionViewAtIndex(at, ListView.Beginning);
+            else
+                list.resetPosition();
+            flashing.restart();
+        }
+    }
+
+    SequentialAnimation {
+        id: flashing
+
+        // Once the window has come in.
+        PauseAnimation { duration: 180 }
+        NumberAnimation { target: root; property: "flashLevel"; to: 1; duration: 160; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 220 }
+        NumberAnimation { target: root; property: "flashLevel"; to: 0.25; duration: 260; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: root; property: "flashLevel"; to: 1; duration: 160; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 320 }
+        NumberAnimation { target: root; property: "flashLevel"; to: 0; duration: 700; easing.type: Easing.InOutCubic }
+        ScriptAction { script: root.flash = null }
+    }
+
     // --- the pages -----------------------------------------------------------
 
     // Module mode controls, shared by both pills.
@@ -221,9 +286,11 @@ OverlayWindow {
         { value: "drawer", label: "Drawer" }
     ]
 
-    // A right click's app (Settings.networkCommand and the rest).
-    function helperRow(key: string, title: string, glyph: string, text: string): var {
-        return { type: "text", id: key, title, glyph, text, placeholder: "Not configured", get: () => Settings.values[key] ?? "", set: v => Settings.set(key, v.trim()),
+    // A module's fuller app (Settings.networkCommand and the rest), in that
+    // module's section: what its right click and its popup's button open.
+    function helperRow(key: string, text: string): var {
+        return { type: "text", id: key, title: "Open With", text, keywords: "right click app", tooltip: "Opens on a right click on the module, and from its popup's button. Empty hides the button.",
+            placeholder: "Not configured", get: () => Settings.values[key] ?? "", set: v => Settings.set(key, v.trim()),
             needs: { programs: Settings[key] ? [Settings.program(Settings[key])] : [] } };
     }
 
@@ -332,6 +399,44 @@ OverlayWindow {
         root.shownInLauncher("desktop:wifi", "Wi-Fi", { glyph: Theme.glyph.wifiStrength[Theme.glyph.wifiStrength.length - 1] }),
         root.shownInLauncher("desktop:bluetooth-power", "Bluetooth", { glyph: Theme.glyph.bluetooth })
     ]
+
+    // A section for each module whose few settings need no page of their own,
+    // under the name its popup goes by, A to Z: where the popup's gear opens.
+    readonly property var moduleSections: [
+        {
+            title: Energy.battery ? "Battery" : "Energy",
+            text: "The display turns off, then the machine sleeps, after this long without input. Caffeine and playing video hold both off.",
+            rows: [
+                { type: "dropdown", id: "displayOffMinutes", title: "Turn Display Off", options: Energy.waits(Energy.displayOffStops, Settings.displayOffMinutes),
+                    get: () => Settings.displayOffMinutes, set: v => Settings.set("displayOffMinutes", v) },
+                { type: "dropdown", id: "sleepMinutes", title: "Sleep", options: Energy.waits(Energy.sleepStops, Settings.sleepMinutes),
+                    get: () => Settings.sleepMinutes, set: v => Settings.set("sleepMinutes", v) },
+                root.helperRow("batteryCommand", Energy.battery ? "" : "Only on a machine with a battery.")
+            ]
+        },
+        { title: "Bluetooth", rows: [root.helperRow("bluetoothCommand", "")] },
+        { title: "Disks", rows: [root.helperRow("disksCommand", "")] },
+        {
+            title: "Display",
+            rows: [
+                { type: "text", id: "displayBus", title: "Monitor Bus", text: "Empty uses the first monitor.", tooltip: "The DDC/CI bus from ddcutil detect. A laptop's panel does not use this.", keywords: "brightness ddc",
+                    placeholder: "Not configured", get: () => Settings.values.displayBus ?? "", set: v => Settings.set("displayBus", v.trim()) }
+            ]
+        },
+        { title: "Network", rows: [root.helperRow("networkCommand", "")] },
+        { title: "System", rows: [root.helperRow("monitorCommand", "Runs in the terminal.")] },
+        {
+            // The switch is these two buttons' alone, so it sits with them
+            // and names them.
+            title: "Updates",
+            text: "The Upgrade and Clean Up buttons in the updates popup.",
+            rows: [
+                { type: "text", id: "updateCommand", title: "Upgrade Command", text: "Empty uses yay, or else pacman.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
+                { type: "text", id: "cleanupCommand", title: "Clean Up Command", text: "Empty hides the Clean Up button.", placeholder: "Not configured", get: () => Settings.cleanupCommand, set: v => Settings.set("cleanupCommand", v.trim()) },
+                { type: "toggle", id: "commandsInTerminal", title: "Open In Terminal", text: "Runs Upgrade and Clean Up in your terminal. Turn off when they open their own, like a dropdown.", get: () => Settings.commandsInTerminal, set: v => Settings.set("commandsInTerminal", v) }
+            ]
+        }
+    ].sort((a, b) => a.title.localeCompare(b.title))
 
     readonly property var powerRows: Power.actions.map(p => root.shownInLauncher("power:" + p.key, p.name, { glyph: p.glyph }))
 
@@ -445,7 +550,8 @@ OverlayWindow {
                     title: "Tray Icons",
                     text: "Off keeps an icon in the drawer.",
                     rows: root.trayRows
-                }
+                },
+                ...root.moduleSections
             ]
         },
         {
@@ -510,17 +616,6 @@ OverlayWindow {
             title: "Lock Screen",
             sections: [
                 {
-                    // Also in the energy module's popup.
-                    title: "When Idle",
-                    text: "After this long without input. Caffeine and playing video hold both off.",
-                    rows: [
-                        { type: "dropdown", id: "displayOffMinutes", title: "Turn Display Off", options: Energy.waits(Energy.displayOffStops, Settings.displayOffMinutes),
-                            get: () => Settings.displayOffMinutes, set: v => Settings.set("displayOffMinutes", v) },
-                        { type: "dropdown", id: "sleepMinutes", title: "Sleep", options: Energy.waits(Energy.sleepStops, Settings.sleepMinutes),
-                            get: () => Settings.sleepMinutes, set: v => Settings.set("sleepMinutes", v) }
-                    ]
-                },
-                {
                     title: "Show",
                     text: "What the glass shows over the password.",
                     rows: [
@@ -584,14 +679,18 @@ OverlayWindow {
                     ]
                 },
                 {
-                    title: "Date Module Text",
+                    // The date module and its calendar popup.
+                    title: "Date",
+                    text: "The date on the bar, and the app its calendar opens.",
                     rows: [
                         { type: "text", id: "dateFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.dateFormat, get: () => Settings.dateFormat, set: v => Settings.set("dateFormat", v || Settings.defaults.dateFormat) },
-                        { type: "choice", id: "dateCase", title: "Letter Case", options: [{ value: "normal", label: "Default" }, { value: "capitalize", label: "Capitalize" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.dateCase, set: v => Settings.set("dateCase", v) }
+                        { type: "choice", id: "dateCase", title: "Letter Case", options: [{ value: "normal", label: "Default" }, { value: "capitalize", label: "Capitalize" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.dateCase, set: v => Settings.set("dateCase", v) },
+                        root.webApp("calendar")
                     ]
                 },
                 {
-                    title: "Clock Module Text",
+                    title: "Clock",
+                    text: "The time on the bar.",
                     rows: [
                         { type: "text", id: "timeFormat", title: "Custom Format", tooltip: root.dateTokens, placeholder: Settings.defaults.timeFormat, get: () => Settings.timeFormat, set: v => Settings.set("timeFormat", v || Settings.defaults.timeFormat) },
                         { type: "choice", id: "timeCase", title: "Letter Case", tooltip: "Also sets AM/PM's case wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.timeCase, set: v => Settings.set("timeCase", v) }
@@ -706,39 +805,16 @@ OverlayWindow {
                     ]
                 },
                 {
-                    title: "Right Click",
-                    text: "What a right click on a module opens. Empty hides its button in the popup.",
-                    rows: [
-                        root.helperRow("networkCommand", "Network", Theme.glyph.wifiStrength[Theme.glyph.wifiStrength.length - 1], ""),
-                        root.helperRow("bluetoothCommand", "Bluetooth", Theme.glyph.bluetooth, ""),
-                        root.helperRow("disksCommand", "Disks", Theme.glyph.drive, ""),
-                        root.helperRow("batteryCommand", "Battery", Theme.glyph.battery[10], "Only on a machine with a battery."),
-                        root.helperRow("monitorCommand", "System", Theme.glyph.gauge, "Runs in the terminal.")
-                    ]
-                },
-                {
                     title: "Screenshots",
                     rows: [
                         { type: "text", id: "screenshotCommand", title: "Capture Command", text: "Empty hides the screenshot button.", placeholder: "Not configured", get: () => Settings.screenshotCommand, set: v => Settings.set("screenshotCommand", v.trim()) }
                     ]
                 },
                 {
-                    // The switch is these two buttons' alone, so it sits with
-                    // them and names them, apart from the other commands.
-                    title: "Updates",
-                    text: "The Upgrade and Clean Up buttons in the updates popup.",
-                    rows: [
-                        { type: "text", id: "updateCommand", title: "Upgrade Command", text: "Empty uses yay, or else pacman.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
-                        { type: "text", id: "cleanupCommand", title: "Clean Up Command", text: "Empty hides the Clean Up button.", placeholder: "Not configured", get: () => Settings.cleanupCommand, set: v => Settings.set("cleanupCommand", v.trim()) },
-                        { type: "toggle", id: "commandsInTerminal", title: "Open In Terminal", text: "Runs Upgrade and Clean Up in your terminal. Turn off when they open their own, like a dropdown.", get: () => Settings.commandsInTerminal, set: v => Settings.set("commandsInTerminal", v) }
-                    ]
-                },
-                {
                     title: "Other Commands",
                     rows: [
                         { type: "text", id: "sessionSaveCommand", title: "Session Save Command", text: "Runs before logging out.", placeholder: "Not configured", get: () => Settings.sessionSaveCommand, set: v => Settings.set("sessionSaveCommand", v.trim()) },
-                        { type: "text", id: "installCommand", title: "Install Command", text: "Install runs it with Arch package names after it.", placeholder: Tools.installCommand || "Not configured", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) },
-                        { type: "text", id: "displayBus", title: "Monitor Bus", text: "Empty uses the first monitor.", tooltip: "The DDC/CI bus from ddcutil detect. A laptop's panel does not use this.", placeholder: "Not configured", get: () => Settings.values.displayBus ?? "", set: v => Settings.set("displayBus", v.trim()) }
+                        { type: "text", id: "installCommand", title: "Install Command", text: "Install runs it with Arch package names after it.", placeholder: Tools.installCommand || "Not configured", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) }
                     ]
                 }
             ]
@@ -774,7 +850,7 @@ OverlayWindow {
             ]
         },
         {
-            title: "Tasks & Calendar",
+            title: "Tasks",
             sections: [
                 {
                     title: "Tasks",
@@ -782,10 +858,6 @@ OverlayWindow {
                         root.webApp("tasks"),
                         { type: "dropdown", id: "defaultTaskList", title: "Default List", tooltip: "Unavailable lists fall back to the first list.", placeholder: "No task lists available", options: Tasks.lists.map(l => ({ value: l.id, label: l.title })), get: () => Tasks.defaultList.id, set: v => Settings.set("defaultTaskList", v) }
                     ]
-                },
-                {
-                    title: "Calendar",
-                    rows: [root.webApp("calendar")]
                 }
             ]
         },
@@ -860,9 +932,8 @@ OverlayWindow {
                 if (!rows.length)
                     continue;
                 const title = terms.length ? page.title + " · " + section.title : section.title;
-                out.push({ id: "#" + page.title + "/" + section.title, heading: title, text: terms.length ? "" : (section.text ?? "") });
-                for (const r of rows)
-                    out.push({ id: page.title + "/" + r.id, setting: r });
+                out.push({ id: "#" + page.title + "/" + section.title, heading: title, text: terms.length ? "" : (section.text ?? ""), page: page.title, section: section.title });
+                rows.forEach((r, i) => out.push({ id: page.title + "/" + r.id, setting: r, last: i === rows.length - 1, page: page.title, section: section.title }));
             }
         });
         return out;
@@ -1213,6 +1284,25 @@ OverlayWindow {
                         : modelData.setting.type === "location" ? weatherLocation
                         : modelData.setting.type === "notice" ? notice : row
 
+                    // The flashed section's band, drawn a piece per entry: the
+                    // heading's rounds its top, the last row's its foot.
+                    Rectangle {
+                        readonly property bool head: entry.modelData.heading !== undefined
+                        readonly property int air: 6
+
+                        z: -1
+                        visible: opacity > 0
+                        opacity: root.flashes(entry.modelData) ? root.flashLevel : 0
+                        y: head ? (entry.item?.topPadding ?? 0) - air : 0
+                        width: parent.width
+                        height: entry.height - y + (entry.modelData.last ? air : 0)
+                        topLeftRadius: head ? Theme.selectionRadius : 0
+                        topRightRadius: topLeftRadius
+                        bottomLeftRadius: entry.modelData.last ? Theme.selectionRadius : 0
+                        bottomRightRadius: bottomLeftRadius
+                        color: Theme.selection
+                    }
+
                     Component {
                         id: weatherLocation
                         WeatherLocation { width: list.width }
@@ -1233,6 +1323,9 @@ OverlayWindow {
                         // do: four times the air above a heading as under it,
                         // so each heading reads with its own rows.
                         Column {
+                            // Whole pixels, so a flashed section's band meets
+                            // its first row without a seam.
+                            height: Math.ceil(implicitHeight)
                             topPadding: entry.modelData.id === root.entries[0]?.id ? 0 : 24
                             bottomPadding: 6
                             spacing: 3

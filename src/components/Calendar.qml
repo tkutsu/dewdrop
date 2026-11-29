@@ -224,6 +224,11 @@ Popup {
                 onTapped: root.addOn(root.selectedDate)
             }
 
+            SettingsGear {
+                page: "Date & Time"
+                section: "Date"
+            }
+
             PopupButton {
                 framed: true
                 glyph: Theme.glyph.openApp

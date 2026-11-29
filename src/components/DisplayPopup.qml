@@ -12,6 +12,11 @@ Popup {
     PopupHeader {
         width: root.bodyWidth
         title: "Display"
+
+        SettingsGear {
+            page: "Modules"
+            section: "Display"
+        }
     }
 
     // The brightness track and percentage.

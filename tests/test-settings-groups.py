@@ -3,7 +3,9 @@
 
 from pathlib import Path
 from test_support import fixture_root
+import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -37,7 +39,7 @@ ShellRoot {
             menu.contentAlpha = 1; menu.widthRatio = 1;
             saved.reload();
             check(saved.text().trim() === "{}", "opening settings does not write effective defaults");
-            check(menu.pages.map(p => p.title).join("|") === "Bar|Modules|Indicators|Keyboard|Appearance|Lock Screen|Date & Time|Weather|Launcher|Web Search|Launcher Apps|Default Apps|Notifications|Music|Tasks & Calendar|Feeds|Mail|Accessibility", "eighteen focused tabs appear in the agreed order");
+            check(menu.pages.map(p => p.title).join("|") === "Bar|Modules|Indicators|Keyboard|Appearance|Lock Screen|Date & Time|Weather|Launcher|Web Search|Launcher Apps|Default Apps|Notifications|Music|Tasks|Feeds|Mail|Accessibility", "eighteen focused tabs appear in the agreed order");
             const ids = rows().map(r => r.id);
             check(new Set(ids).size === ids.length, "settings and generated rows appear once");
             const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom", "worldClocks"]));
@@ -46,7 +48,9 @@ ShellRoot {
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
             check(sections("Bar") === "Displays|Workspaces", "Bar contains only its short general preferences");
             check(hits("recoil").includes("reduceMotion"), "search for recoil finds Reduce Motion, which stops it");
-            check(sections("Modules") === "Module Visibility|Tray Icons", "module visibility has a dedicated page");
+            const small = ["Bluetooth", "Disks", "Display", Energy.battery ? "Battery" : "Energy", "Network", "System", "Updates"].sort();
+            check(sections("Modules") === ["Module Visibility", "Tray Icons", ...small].join("|"), "modules: where they sit, then the small ones' settings, A to Z: " + sections("Modules"));
+            check(sections("Default Apps") === "Default Apps|Screenshots|Other Commands" && sections("Lock Screen") === "Show|Date and Time|Password", "module settings left the shared pages");
             check(menu.pages.find(p => p.title === "Weather").sections.find(s => s.title === "Display").rows.map(r => r.id).join("|") === "weatherDisplay|weatherFormat|weatherUnit", "weather has a dedicated tab for forecast, format and units");
             check(row("weatherDisplay").options.map(o => o.value).join("|") === "hour|average|worst|day", "weather offers current, six-hour average, worst and today forecasts");
             check(!row("weatherFormat").validate("{temp} {icon}") && row("weatherFormat").validate("nothing"), "weather format requires an icon or temperature token");
@@ -71,9 +75,9 @@ ShellRoot {
             check(hits("24h").includes("twelveHour"), "search includes choice labels");
             check(hits("gmail").includes("webApp:gmail"), "search finds the app name behind Open With");
             menu.page = menu.pages.findIndex(p => p.title === "Date & Time"); menu.query = "";
-            check(menu.entries.filter(e => e.setting).length === 7, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
+            check(menu.entries.filter(e => e.setting).length === 8, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
             check(ids.includes("dateFormat") && ids.includes("timeFormat") && !ids.includes("datetimeFormat"), "the date and the time have a format each");
-            check(sections("Date & Time") === "Display|Date Module Text|Clock Module Text", "date and clock sections: " + sections("Date & Time"));
+            check(sections("Date & Time") === "Display|Date|Clock", "date and clock sections: " + sections("Date & Time"));
             check(!ids.includes("worldClocks") && menu.pages.find(p => p.title === "Date & Time").credit?.url === "https://www.geonames.org/", "pinned cities live in the clock; the page credits GeoNames");
             row("timeCase").set("normal");
             check(Settings.timeCase === "normal" && row("timeCase").get() === "normal", "Default preserves the formatter's letter case");
@@ -166,6 +170,24 @@ ShellRoot {
             }, 2000);
             check(true, "new preference shapes persist alongside one another");
             menu.query = "";
+
+            // Each popup's gear names a page there is, and a section of it.
+            for (const t of GEAR_TARGETS) {
+                const page = menu.pages.find(p => p.title === t.page);
+                check(page && (!t.sections.length || t.sections.some(s => page.sections.some(x => x.title === s))),
+                    "the gear in " + t.file + " opens a section there is: " + t.page + " " + t.sections.join("/"));
+            }
+            menu.page = 0;
+            Preferences.open("Modules", "Network"); wait(30);
+            check(Preferences.target === null && menu.pages[menu.page].title === "Modules", "a gear opens its page and takes its target");
+            const lit = menu.entries.filter(e => menu.flashes(e));
+            check(lit.length === 2 && lit.every(e => e.section === "Network") && lit[1].last, "only the gear's section is lit, heading to last row");
+            tryVerify(() => menu.flashLevel > 0.5, 1500);
+            tryVerify(() => menu.flash === null && menu.flashLevel === 0, 4000);
+            check(true, "the section flashes, then settles");
+            Preferences.open("Weather", ""); wait(30);
+            check(menu.entries.length > 0 && menu.entries.every(e => menu.flashes(e)), "a gear naming only a page lights all of it");
+            Preferences.hide();
             if (Quickshell.env("SETTINGS_PREVIEW_DIR")) capture();
             else { console.log("PASS: settings groups complete"); Qt.quit(); }
         }
@@ -189,6 +211,18 @@ ShellRoot {
 }'''
 
 
+def gear_targets():
+    """Every popup's SettingsGear: its page, and the section names it may take."""
+    targets = []
+    for path in sorted((Path(__file__).resolve().parents[1] / "src/components").glob("*.qml")):
+        for block in re.findall(r"SettingsGear \{(.*?)\n\s*\}", path.read_text(), re.S):
+            page = re.search(r'page: "([^"]+)"', block).group(1)
+            section = re.search(r"section: (.+)", block)
+            targets.append({"file": path.name, "page": page, "sections": re.findall(r'"([^"]+)"', section.group(1)) if section else []})
+    assert len(targets) >= 16, targets
+    return targets
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="qs-settings-groups-") as folder:
         target = fixture_root(folder)
@@ -205,7 +239,7 @@ def main():
         (target / "src/services/Keyboard.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property var layouts: [{name: "Greek"}, {name: "English (US)"}] }')
         (target / "src/services/Power.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property var actions: [{key: "lock", name: "Lock", glyph: ""}] }')
         (target / "src/services/Tasks.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property var lists: [{id: "list", title: "My Tasks"}]; property var defaultList: ({id: "list"}) }')
-        (target / "shell.qml").write_text(QML)
+        (target / "shell.qml").write_text(QML.replace("GEAR_TARGETS", json.dumps(gear_targets())))
         preview = os.environ.get("SETTINGS_PREVIEW_DIR", "")
         if preview:
             Path(preview).mkdir(parents=True, exist_ok=True)

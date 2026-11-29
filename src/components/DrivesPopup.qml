@@ -27,6 +27,11 @@ Popup {
         width: root.bodyWidth
         title: "Disks"
 
+        SettingsGear {
+            page: "Modules"
+            section: "Disks"
+        }
+
         PopupButton {
             readonly property var command: Settings.helper(Settings.disksCommand, false)
 

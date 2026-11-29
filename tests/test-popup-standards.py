@@ -219,19 +219,25 @@ def header_children(source):
     return headers
 
 
+def header_kind(child):
+    child = child.lstrip()
+    return ("app" if "Theme.glyph.openApp" in child else "gear" if child.startswith("SettingsGear")
+            else "stamp" if child.startswith("RefreshStamp") else "other")
+
+
 def header_order():
-    """From the right of every header: the way out to the app, then the
-    refresh stamp, whichever of them it has."""
+    """From the right of every header: the way out to the app, the way in to
+    its settings, then the refresh stamp, whichever of them it has."""
     failures = []
     for path in sorted((Path(__file__).resolve().parents[1] / "src/components").glob("*.qml")):
         for children in header_children(path.read_text()):
-            kinds = ["app" if "Theme.glyph.openApp" in c else "stamp" if c.lstrip().startswith("RefreshStamp") else "other" for c in children]
+            kinds = [header_kind(c) for c in children]
             ends = [k for k in kinds if k != "other"]
             tail = kinds[len(kinds) - len(ends):]
-            if tail != ends or ends not in ([], ["app"], ["stamp"], ["stamp", "app"]):
-                failures.append(f"{path.name}: header ends {kinds}, not ... stamp, app")
+            if tail != ends or ends != [k for k in ("stamp", "gear", "app") if k in ends]:
+                failures.append(f"{path.name}: header ends {kinds}, not ... stamp, gear, app")
     assert not failures, "\n".join(failures)
-    print("PASS: headers end with the refresh stamp, then the way out to the app")
+    print("PASS: headers end with the refresh stamp, the settings gear, then the way out to the app")
 
 
 def main():

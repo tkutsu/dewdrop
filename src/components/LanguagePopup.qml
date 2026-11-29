@@ -12,6 +12,10 @@ Popup {
     PopupHeader {
         width: root.bodyWidth
         title: "Keyboard"
+
+        SettingsGear {
+            page: "Keyboard"
+        }
     }
 
     Column {

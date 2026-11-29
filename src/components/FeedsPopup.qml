@@ -237,6 +237,10 @@ Popup {
             visible: Feeds.connected
         }
 
+        SettingsGear {
+            page: "Feeds"
+        }
+
         PopupButton {
             framed: true
             glyph: Theme.glyph.openApp

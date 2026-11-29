@@ -978,6 +978,8 @@ Singleton {
         // Out to the fuller app: a popup header's way to Network Settings,
         // btop or Gmail, and the open mail's thread in Gmail.
         openApp: "\u{f005c}",          // nf-md-arrow_top_right
+        // In to the popup's own settings, just left of openApp (SettingsGear).
+        gear: "\u{f08bb}",             // nf-md-cog_outline
 
         // A mail row's three verbs: archive, mark read (the envelope
         // opened) and star, outlined until it is starred.
