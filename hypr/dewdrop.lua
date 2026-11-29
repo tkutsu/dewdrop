@@ -81,7 +81,9 @@ hl.bind("mouse:273", hl.dsp.event("click-release"), { release = true, non_consum
 
 -- Hyprland sends no event when Caps Lock turns on or off, so this one tells the
 -- bar to ask (src/services/Keyboard.qml), on release, once the key has taken.
-hl.bind("Caps_Lock", hl.dsp.event("capslock"), { release = true, non_consuming = true, locked = true })
+-- The key holds its own Lock modifier down, and Shift or another may be down
+-- with it, so the bind ignores modifiers; a bare Caps_Lock never matches.
+hl.bind("Caps_Lock", hl.dsp.event("capslock"), { release = true, non_consuming = true, locked = true, ignore_mods = true })
 
 -- A click outside the launcher or the settings window reaches the window under
 -- it but cannot focus it, since they hold the keyboard. They call this once
