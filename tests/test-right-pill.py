@@ -215,16 +215,14 @@ QtObject {
     property int barMargin: 5; property int pillPad: 6; property int pillRadius: 15
     property real pillTrack: 1; property real pillTrackFoot: 1; property real pillTrackRest: 0.2
     property color fg: 'white'; property color backdrop: 'black'; property color tint: 'black'; property color barBg: 'black'
-    property real drawerSpring: 3; property real drawerDamping: 0.4
-    property real calmSpring: 8; property real calmDamping: 0.6
+    property var smooth: ({spring: 8, damping: 0.6}); property var snappy: ({spring: 9, damping: 0.45}); property var bouncy: ({spring: 3, damping: 0.4})
     property int moduleEnterMs: 200; property int moduleExitMs: 220; property int moduleRetireMs: 150
     property int moduleOpenMs: 240; property int moduleCloseMs: 200
     property int startMs: 10000; property int foldMs: 100; property int fadeMs: 120
     property int pressDip: 1; property int pinMarkSize: 6; property int pinGlyphSize: 6
     property color markRimTop: 'white'; property int iconSize: 12
     property bool reduceMotion: false
-    property int markInset: 3; property real markSpring: 9; property real markDamping: 0.45
-    property real keyMarkSpring: 14; property real keyMarkDamping: 0.65; property int keyMarkWidth: 24
+    property int markInset: 3; property int keyMarkWidth: 24
     property color selectionStrong: 'grey'; property color markLifted: 'white'
     property int glyphSize: 16
     property var glyph: ({pin: 'p', nightOn: 'on', nightOff: 'off'})

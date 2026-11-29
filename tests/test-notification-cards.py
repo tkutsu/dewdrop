@@ -56,7 +56,8 @@ QtObject {
     property int selectionRadius: 4; property int fadeMs: 100; property int captionSize: 14
     property int blinkMs: 100
     property int spinMs: 600
-    property int foldMs: 180; property real drawerSpring: 3; property real drawerDamping: 0.3
+    property int foldMs: 180
+    property var smooth: ({spring: 8, damping: 0.6}); property var snappy: ({spring: 9, damping: 0.45}); property var bouncy: ({spring: 3, damping: 0.3})
     property bool reduceMotion: false
     property int popupTextSize: 16; property int glyphSizeLarge: 16; property int pillBorder: 1
     property string bodyFont: "sans-serif"; property var figures: ({})

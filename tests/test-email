@@ -124,7 +124,7 @@ class EmailTests(unittest.TestCase):
             'scrollEdge': 16, 'footnoteSize': 10, 'popupTextSize': 12, 'selectionRadius': 4, 'foldMs': 0, 'fadeMs': 0, 'figures': {},
             'popupWideWidth': 400, 'popupInset': 6, 'popupSpacing': 6,
             'badgeFg': '#ffffff', 'pillBorder': 1, 'stroke': '#333333', 'well': '#222222',
-            'drawerSpring': 2.2, 'drawerDamping': 0.2,
+            'smooth': {'spring': 8, 'damping': 0.6}, 'snappy': {'spring': 9, 'damping': 0.45}, 'bouncy': {'spring': 3.5, 'damping': 0.22},
             'monogramTones': ['#5e7896', '#7a6a96', '#94677c', '#94785e', '#5e8a74', '#5e8a91', '#8a8257', '#6f7680'],
             'glyph': {'openApp': 'o', 'plus': '+', 'mailRead': 'r', 'mailArchive': 'a', 'mailStar': 'S', 'mailStarred': 's',
                       'undo': 'u', 'sectionOpen': 'v', 'sectionShut': '>'},

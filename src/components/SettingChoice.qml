@@ -27,8 +27,8 @@ Rectangle {
 
     Behavior on stretch {
         SpringAnimation {
-            spring: Theme.keyMarkSpring
-            damping: Theme.keyMarkDamping
+            spring: Theme.smooth.spring
+            damping: Theme.smooth.damping
             epsilon: 0.01
         }
     }
@@ -126,16 +126,16 @@ Rectangle {
         Behavior on selectionX {
             enabled: mark.placed
             SpringAnimation {
-                spring: Theme.switchSpring
-                damping: Theme.switchDamping
+                spring: Theme.smooth.spring
+                damping: Theme.smooth.damping
             }
         }
 
         Behavior on selectionWidth {
             enabled: mark.placed
             SpringAnimation {
-                spring: Theme.switchSpring
-                damping: Theme.switchDamping
+                spring: Theme.smooth.spring
+                damping: Theme.smooth.damping
             }
         }
     }

@@ -527,7 +527,7 @@ if '--marks' in sys.argv:
  Settings.reduceMotion=true;Hyprland.focusedWorkspace=w1;test.wait(300);
  check(Math.abs(mark.headLeft-mark.wantLeft)<1 && Math.abs(mark.headRight-mark.wantRight)<1,'reduced motion reaches its destination promptly');
  Settings.reduceMotion=false;
- const power=sharedMark.createObject(scene),keys=sharedMark.createObject(scene,{spring:Theme.keyMarkSpring,damping:Theme.keyMarkDamping});
+ const power=sharedMark.createObject(scene),keys=sharedMark.createObject(scene,{curve:Theme.smooth});
  test.wait(50);power.placed=true;keys.placed=true;
  power.wantLeft=160;power.wantRight=190;keys.wantLeft=160;keys.wantRight=190;
  test.wait(280);

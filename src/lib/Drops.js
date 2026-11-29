@@ -108,7 +108,7 @@ function geometry(theme) {
     }
 
     // 0 to 1 the way a spring gets there: past it by about 13%, back a touch
-    // short, and on it. Near the pill width spring (Theme.foldDamping).
+    // short, and on it. Near the bouncy spring (Theme.bouncy).
     function spring(x) {
         if (x >= 1)
             return 1;

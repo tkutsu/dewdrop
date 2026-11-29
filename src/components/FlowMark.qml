@@ -13,9 +13,9 @@ Liquid {
     property int inset: Theme.markInset
     property int verticalInset: inset
 
-    // How the ends run: the workspace mark's pace unless told otherwise.
-    property real spring: Theme.markSpring
-    property real damping: Theme.markDamping
+    // How the ends run: smooth, because what overshoot a long run carried
+    // would take the head out through the pill's own end.
+    property var curve: Theme.smooth
 
     // How far the glass has come up off the pill, 0..1: a press held
     // on an icon lifts it a pixel towards the pill's edges and
@@ -27,8 +27,8 @@ Liquid {
     Behavior on lift {
         SpringAnimation {
             id: liftSpring
-            spring: Theme.markSpring
-            damping: Theme.markDamping
+            spring: Theme.snappy.spring
+            damping: Theme.snappy.damping
         }
     }
 
@@ -66,16 +66,16 @@ Liquid {
         enabled: root.placed && !root._following
         SpringAnimation {
             id: leftSpring
-            spring: root.spring
-            damping: root.damping
+            spring: root.curve.spring
+            damping: root.curve.damping
         }
     }
     Behavior on headRight {
         enabled: root.placed && !root._following
         SpringAnimation {
             id: rightSpring
-            spring: root.spring
-            damping: root.damping
+            spring: root.curve.spring
+            damping: root.curve.damping
         }
     }
 

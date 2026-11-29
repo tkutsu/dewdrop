@@ -102,8 +102,8 @@ Item {
     property real beadR: area.pressed && beads ? beadSize / 2 : knobSize / 2
     Behavior on beadR {
         SpringAnimation {
-            spring: 6
-            damping: Theme.reduceMotion ? 1 : 0.4
+            spring: Theme.snappy.spring
+            damping: Theme.snappy.damping
             epsilon: 0.02
         }
     }

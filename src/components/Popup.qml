@@ -187,11 +187,11 @@ PopupWindow {
     property bool springs: false
     Behavior on growX {
         enabled: root.springs
-        SpringAnimation { spring: 5; damping: 0.6; epsilon: 0.001 }
+        SpringAnimation { spring: Theme.smooth.spring; damping: Theme.smooth.damping; epsilon: 0.001 }
     }
     Behavior on growY {
         enabled: root.springs
-        SpringAnimation { spring: 5; damping: 0.34; epsilon: 0.001 }
+        SpringAnimation { spring: Theme.snappy.spring; damping: Theme.snappy.damping; epsilon: 0.001 }
     }
     onOpenedChanged: {
         if (root.opened) {

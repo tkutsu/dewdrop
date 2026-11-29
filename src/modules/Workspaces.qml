@@ -62,8 +62,8 @@ BarItem {
         target: root
         property: "pop"
         to: 1
-        spring: Theme.popSpring
-        damping: Theme.popDamping
+        spring: Theme.bouncy.spring
+        damping: Theme.bouncy.damping
         epsilon: 0.005
     }
     NumberAnimation {
@@ -405,7 +405,7 @@ BarItem {
         Layout.fillHeight: true
         implicitWidth: buttons.implicitWidth
 
-        // The pill's end follows apps coming and going on the calm spring,
+        // The pill's end follows apps coming and going on the smooth spring,
         // the way a gap opens and closes round any other icon. A workspace
         // going away (closedAt) waits out its exit and bounces in.
         Behavior on implicitWidth {
@@ -419,8 +419,8 @@ BarItem {
                     duration: stripResize.losing ? Theme.moduleExitMs : 0
                 }
                 SpringAnimation {
-                    spring: stripResize.losing ? Theme.foldSpring : Theme.calmSpring
-                    damping: stripResize.losing ? Theme.foldDamping : Theme.calmDamping
+                    spring: stripResize.losing ? Theme.bouncy.spring : Theme.smooth.spring
+                    damping: stripResize.losing ? Theme.bouncy.damping : Theme.smooth.damping
                     epsilon: 0.1
                 }
             }
@@ -504,19 +504,14 @@ BarItem {
         // the inset, so its ends sit inside the pill's ends by the same air
         // it keeps off the top and bottom.
         //
-        // The head runs on a spring, a snappy one for a switch, which
-        // all but lands without running past. What overshoot a long run does
-        // carry would take it out through the pill's own end, so there the
-        // end is a wall the head stops against.
+        // The head runs on the smooth spring, which never runs past; the
+        // pill's ends are walls it stops against all the same.
         FlowMark {
             id: mark
             // Keep the ends inset, with one extra pixel of glass above and below.
             inset: Theme.markInset + 3
             verticalInset: inset - 1
             held: strip.held
-            // Keep keyboard steps quick; workspace switches take a gentler spring.
-            spring: strip.keyed ? Theme.keyMarkSpring : Theme.switchSpring
-            damping: strip.keyed ? Theme.keyMarkDamping : Theme.switchDamping
             slabY: Theme.pillTop(strip.height)
             slabHeight: Theme.barHeight
             atFirst: strip.selected !== null && strip.selected.index === 0

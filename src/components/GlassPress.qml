@@ -54,8 +54,8 @@ Singleton {
     property real pop: down ? 1 : 0
     Behavior on pop {
         SpringAnimation {
-            spring: 5
-            damping: 0.26
+            spring: Theme.bouncy.spring
+            damping: Theme.bouncy.damping
             epsilon: 0.002
         }
     }

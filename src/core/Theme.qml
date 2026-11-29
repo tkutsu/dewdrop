@@ -109,14 +109,9 @@ Singleton {
     // own width: every glyph on the bar fits inside it with air either side,
     // so the mark is the same size from one icon to the next, and only text
     // wider than an icon stretches it.
+    // It moves on the smooth spring: a step that bounces jitters under a
+    // held key.
     readonly property int keyMarkWidth: 32
-    // And how it moves: quicker than the workspace mark, which moves once
-    // for a switch, where the keys step this one along several items in a
-    // row and each step has to have landed before the next. Damped nearly
-    // flat (0.5% overshoot, settled in 112 ms): a step this quick that also
-    // bounces jitters under a held key.
-    readonly property real keyMarkSpring: reduceMotion ? calmSpring : 14
-    readonly property real keyMarkDamping: reduceMotion ? calmDamping : 0.65
 
     // One gap between things that stand on their own: modules and tray icons.
     // Measured icon to icon — a badge floats in the gap rather than claiming
@@ -643,7 +638,7 @@ Singleton {
     }
     // An icon comes and goes: it grows in where it will
     // stand, and leaves by fading and shrinking where it stands, quicker than
-    // it came, while the gap opens or closes round it on the calm spring,
+    // it came, while the gap opens or closes round it on the smooth spring,
     // which never runs past (BarItem.inPlace, Workspaces' apps).
     readonly property int moduleRetireMs: 150
     function moduleRetireScale(progress: real): real {
@@ -651,21 +646,13 @@ Singleton {
     }
     readonly property int fadeMs: 200         // transition: 0.2s ease-in-out
 
-    // The left pill coming and going as a bubble (Workspaces.pop): at its size
-    // in about 230 ms and some 27% past it on the spring, which the drawing
-    // scales down; then the burst, quicker than it came.
-    readonly property real popSpring: reduceMotion ? calmSpring : 2
-    readonly property real popDamping: reduceMotion ? calmDamping : 0.14
+    // The left pill coming and going as a bubble (Workspaces.pop) on the
+    // bouncy spring, whose overshoot the drawing scales down; then the burst,
+    // quicker than it came.
     readonly property int popOutMs: 140
 
     // Workspace icon fades and group folding keep pace with the selection spring.
     readonly property int markMs: 220
-    readonly property real markSpring: reduceMotion ? calmSpring : 9
-    readonly property real markDamping: reduceMotion ? calmDamping : 0.45
-    // A workspace switch: a snappy spring (0.5 s, bounce 0.15) in Qt's
-    // terms, 90% of the way at 256 ms with 0.6% overshoot.
-    readonly property real switchSpring: reduceMotion ? calmSpring : 2.15
-    readonly property real switchDamping: reduceMotion ? calmDamping : 0.29
 
     // Workspace artwork outside the mark rests at 66% opacity: its
     // letters and icons, not their counts, so a number stays as legible as
@@ -684,20 +671,15 @@ Singleton {
     // then the box snapping shut after them.
     readonly property int foldMs: 360
 
-    // The left pill's spring for a workspace going away: 30% past.
-    readonly property real foldSpring: reduceMotion ? calmSpring : 2.5
-    readonly property real foldDamping: reduceMotion ? calmDamping : 0.14
-    // The drawer folds on a softer one: a 12% overshoot.
-    // Drawer modules land first, then the glass settles (Pill.stretch).
-    // At 2.2 / 0.20, Qt's spring first reaches its target at about 208 ms.
-    readonly property real drawerSpring: reduceMotion ? calmSpring : 2.2
-    readonly property real drawerDamping: reduceMotion ? calmDamping : 0.20
-    readonly property int foldLandMs: 208
+    // The drawer folds on the bouncy spring: its modules land first, then
+    // the glass settles (Pill.stretch). When the spring first reaches its
+    // target, which the chevron's turn waits for.
+    readonly property int foldLandMs: 144
     // Before the drawer folds, the glass winds up the other way by this
     // much, in pixels, and lets go into the spring (Drawer.windup): drawn in
     // past shut before opening, out before shutting. Small beside the
-    // twenty-odd pixels the spring runs past by, and quick, so it reads as
-    // the glass loading up rather than as a false start.
+    // pixels the spring runs past by, and quick, so it reads as the glass
+    // loading up rather than as a false start.
     readonly property real windup: reduceMotion ? 0 : 5
     readonly property int windupMs: 110
     // How long after the bar starts the drawer folds without the spring
@@ -721,16 +703,29 @@ Singleton {
     // each of them needs time enough to read as a move of its own.
     readonly property int dropMs: 650
 
-    // Reduce motion (Settings): every spring above swaps to this one, which
-    // never runs past its target and lands about when the bouncy ones first
-    // reach theirs (257 ms against 241, measured 2026-10-10; Qt's damping
-    // 0.5 at the old stiffness also stops short of overshoot, but crawls in
-    // over 800 ms). The attention hop, the drawer's wind-up and the
-    // wallpaper's parallax stop, and popups and the launcher open where they
-    // stand rather than sliding or wiping in. Fades stay.
+    // Every spring in the shell is one of three, named as SwiftUI names its
+    // presets, in the terms Qt's SpringAnimation takes. Figures are for Qt's
+    // 16 ms step from rest:
+    //
+    //   smooth  never runs past; 90% of the way at 144 ms. Selections that
+    //           slide or step (the workspace and key marks, switch knobs,
+    //           segments), gaps opening in place, a popup's width.
+    //   snappy  5.6% past, 90% at 96 ms: something pressed or held letting
+    //           go, a popup's height running a touch past its width, a
+    //           slider's bead.
+    //   bouncy  the liquid's: 17% past, 90% at 128 ms, on its target first
+    //           at 144 ms (foldLandMs). The drawer, the left pill's bubble,
+    //           a workspace going away, a press on the glass, a swiped row
+    //           springing back.
+    //
+    // Reduce motion (Settings) makes every one of them smooth. The attention
+    // hop, the drawer's wind-up and the wallpaper's parallax stop, and popups
+    // and the launcher open where they stand rather than sliding or wiping
+    // in. Fades stay.
     readonly property bool reduceMotion: Settings.reduceMotion
-    readonly property real calmSpring: 8
-    readonly property real calmDamping: 0.6
+    readonly property var smooth: ({ spring: 8, damping: 0.6 })
+    readonly property var snappy: reduceMotion ? smooth : ({ spring: 9, damping: 0.45 })
+    readonly property var bouncy: reduceMotion ? smooth : ({ spring: 3.5, damping: 0.22 })
 
     // Figures rolling to their next value (RollingText): half a
     // second, which the roll runs 1.45 times over while its spring settles

@@ -49,8 +49,8 @@ PopupRow {
     Behavior on swipe {
         enabled: !row.tracking && !row.leaving
         SpringAnimation {
-            spring: Theme.drawerSpring
-            damping: Theme.drawerDamping
+            spring: Theme.bouncy.spring
+            damping: Theme.bouncy.damping
         }
     }
 
@@ -129,8 +129,8 @@ PopupRow {
 
             Behavior on scale {
                 SpringAnimation {
-                    spring: 4
-                    damping: 0.3
+                    spring: Theme.snappy.spring
+                    damping: Theme.snappy.damping
                 }
             }
         }

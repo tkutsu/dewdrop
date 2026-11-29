@@ -43,8 +43,8 @@ Item {
 
     Behavior on position {
         SpringAnimation {
-            spring: Theme.switchSpring
-            damping: Theme.switchDamping
+            spring: Theme.smooth.spring
+            damping: Theme.smooth.damping
             epsilon: 0.002
         }
     }
@@ -53,8 +53,8 @@ Item {
 
     Behavior on stretch {
         SpringAnimation {
-            spring: Theme.keyMarkSpring
-            damping: Theme.keyMarkDamping
+            spring: Theme.smooth.spring
+            damping: Theme.smooth.damping
             epsilon: 0.01
         }
     }

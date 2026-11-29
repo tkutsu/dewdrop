@@ -387,9 +387,6 @@ Item {
         onWallLeftChanged: Qt.callLater(keyMark.retarget)
         onWallRightChanged: Qt.callLater(keyMark.retarget)
 
-        spring: Theme.keyMarkSpring
-        damping: Theme.keyMarkDamping
-
         width: root.width
         height: root.height
         slabY: slab.y

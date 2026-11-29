@@ -201,7 +201,7 @@ ClickArea {
     on_SprungChanged: {
         if (!_initialized || _landed)
             return;
-        // The calm spring crawls its last pixel, and the width is whole
+        // The smooth spring crawls its last pixel, and the width is whole
         // pixels, so a move in place lands within half of one.
         const rest = stowed ? 0 : 1;
         if (_centred && springFold.running && Math.abs(_sprung - rest) * _fullWidth < 0.5)
@@ -217,8 +217,8 @@ ClickArea {
         enabled: root._springs
         SpringAnimation {
             id: springFold
-            spring: root._centred ? Theme.calmSpring : Theme.drawerSpring
-            damping: root._centred ? Theme.calmDamping : Theme.drawerDamping
+            spring: root._centred ? Theme.smooth.spring : Theme.bouncy.spring
+            damping: root._centred ? Theme.smooth.damping : Theme.bouncy.damping
             epsilon: 0.001
         }
     }
