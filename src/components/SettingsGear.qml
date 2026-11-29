@@ -14,7 +14,8 @@ PopupButton {
 
     framed: true
     glyph: Theme.glyph.gear
-    name: (root.section || root.page) + " Settings"
+    // Not "Network Settings": that is the open-app button beside it.
+    name: "Open in Settings"
     onTapped: {
         OpenPopup.dismiss();
         Preferences.open(root.page, root.section);
