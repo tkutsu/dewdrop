@@ -11,13 +11,15 @@ import qs.src.services
 Popup {
     id: root
 
+    // Four columns fill the wide popups' width exactly and fewer sit in the
+    // narrow one, so browsing here from Mail or Network keeps the box.
     readonly property int columns: Math.min(4, Math.max(1, Wallpaper.files.length))
-    readonly property real cellWidth: 104
-    readonly property real cellHeight: 58
+    readonly property real cellWidth: (Theme.popupWideWidth - 3 * 4) / 4
+    readonly property real cellHeight: 54
     readonly property real gridWidth: columns * cellWidth + (columns - 1) * 4
     // Past this many rows the thumbnails scroll rather than stretch the popup.
     readonly property int visibleRows: 3
-    readonly property real bodyWidth: Math.max(320, gridWidth)
+    readonly property real bodyWidth: Math.max(Theme.popupWidth, gridWidth)
     readonly property real screenAspect: root.screen ? root.screen.height / root.screen.width : 9 / 16
 
     // Everything in a channel row that is not the track, so the three tracks

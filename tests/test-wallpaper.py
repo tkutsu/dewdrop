@@ -335,7 +335,7 @@ ShellRoot {
                 // Exercise layout when there is no image grid to set its width.
                 Wallpaper.files = [];
                 wait(30);
-                check(popup.bodyWidth >= 320 && controls.parallax.width < popup.bodyWidth / 2, 'empty library retains readable section headers');
+                check(popup.bodyWidth >= 300 && controls.parallax.width < popup.bodyWidth / 2, 'empty library retains readable section headers');
                 popup.screen = { width: 3440, height: 1440 };
                 wait(30);
                 check(bounds(zoom).x + bounds(zoom).width <= popup.width - 6 && bounds(area).x >= 6, 'ultrawide preview and zoom fit the narrow popup');
