@@ -1,45 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="#ececec" shape-rendering="crispEdges">
-  <!-- Drawn pixel by pixel, at 1:1 in the tray's 20px box; ink 12x12. -->
-  <rect x="4" y="4" width="4" height="1"/>
-  <rect x="12" y="4" width="4" height="1"/>
-  <rect x="4" y="5" width="1" height="1"/>
-  <rect x="7" y="5" width="1" height="1"/>
-  <rect x="12" y="5" width="1" height="1"/>
-  <rect x="15" y="5" width="1" height="1"/>
-  <rect x="4" y="6" width="1" height="1"/>
-  <rect x="7" y="6" width="1" height="1"/>
-  <rect x="12" y="6" width="1" height="1"/>
-  <rect x="15" y="6" width="1" height="1"/>
-  <rect x="4" y="7" width="4" height="1"/>
-  <rect x="12" y="7" width="4" height="1"/>
-  <rect x="4" y="8" width="1" height="1"/>
-  <rect x="7" y="8" width="1" height="1"/>
-  <rect x="12" y="8" width="1" height="1"/>
-  <rect x="15" y="8" width="1" height="1"/>
-  <rect x="4" y="9" width="1" height="1"/>
-  <rect x="7" y="9" width="1" height="1"/>
-  <rect x="12" y="9" width="1" height="1"/>
-  <rect x="15" y="9" width="1" height="1"/>
-  <rect x="4" y="10" width="1" height="1"/>
-  <rect x="7" y="10" width="1" height="1"/>
-  <rect x="12" y="10" width="1" height="1"/>
-  <rect x="15" y="10" width="1" height="1"/>
-  <rect x="4" y="11" width="1" height="1"/>
-  <rect x="7" y="11" width="1" height="1" opacity="0.4"/>
-  <rect x="8" y="11" width="1" height="1"/>
-  <rect x="11" y="11" width="1" height="1"/>
-  <rect x="12" y="11" width="1" height="1" opacity="0.4"/>
-  <rect x="15" y="11" width="1" height="1"/>
-  <rect x="4" y="12" width="1" height="1" opacity="0.4"/>
-  <rect x="5" y="12" width="1" height="1"/>
-  <rect x="8" y="12" width="4" height="1"/>
-  <rect x="14" y="12" width="1" height="1"/>
-  <rect x="15" y="12" width="1" height="1" opacity="0.4"/>
-  <rect x="5" y="13" width="1" height="1"/>
-  <rect x="14" y="13" width="1" height="1"/>
-  <rect x="6" y="14" width="2" height="1"/>
-  <rect x="12" y="14" width="2" height="1"/>
-  <rect x="7" y="15" width="1" height="1" opacity="0.4"/>
-  <rect x="8" y="15" width="4" height="1"/>
-  <rect x="12" y="15" width="1" height="1" opacity="0.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="-4 -4 20 20">
+  <!-- A horseshoe magnet, for magnet links: a 1px outline on half-pixel
+       lines, so its legs, tips and flat bottom are whole pixels at 20px and
+       only the corners are rounded. -->
+  <path fill="none" stroke="#ececec"
+        d="M.5 .5H3.5V7.5A1 1 0 0 0 4.5 8.5H7.5A1 1 0 0 0 8.5 7.5V.5H11.5V8.5A3 3 0 0 1 8.5 11.5H3.5A3 3 0 0 1 .5 8.5Z
+           M.5 3.5H3.5M8.5 3.5H11.5"/>
 </svg>

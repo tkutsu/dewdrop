@@ -51,7 +51,7 @@ BarItem {
         return "";
     }
 
-    // Tray artwork too busy for the bar, redrawn here pixel by pixel
+    // Tray artwork too busy for the bar, redrawn on the tray's pixel grid
     // (assets/icons) and drawn 1:1, by tray id. qBittorrent hands over a
     // bare pixmap, so there is no name to theme.
     readonly property var drawings: ({

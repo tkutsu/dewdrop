@@ -9,12 +9,12 @@ of the WhiteSur power icons. The launcher uses power-lock.svg separately
 from the font glyph used for secured Wi-Fi networks.
 
 steam-tray.svg is panel/22/steam_tray_mono.svg from Themis Icons
-(https://github.com/tkutsu/themis-icons), licensed GPL-3.0, redrawn pixel by
-pixel at its own scale with octagonal rings so it stays sharp in the tray's
-20px box.
+(https://github.com/tkutsu/themis-icons), licensed GPL-3.0, redrawn in its
+own coordinates with rounded-square rings, whose straight runs land on whole
+pixels in the tray's 20px box where the circles smeared.
 
 qbittorrent-tray.svg is our own drawing: a horseshoe magnet, for magnet
-links, placed pixel by pixel. Both tray drawings are whole-pixel rects in a
+links, as a 1px outline on half-pixel lines. Both tray drawings sit in a
 20x20 box with ink 12px tall, so the tray draws them 1:1. 13px is too many:
 Ink measures a smoothed 4x grab, which adds a sliver above and below, and
 the icon gets shrunk to 19px and blurred.
