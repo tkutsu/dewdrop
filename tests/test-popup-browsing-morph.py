@@ -24,7 +24,12 @@ def main():
         bindings = "\n".join(line for line in block.splitlines() if re.match(
             r"\s*(slidesContent|morphValue|contentOpacity|contentScale|contentSink|interactive|trackReady):", line))
         pills.append(f"""
-        Morph {{ id: {name}Morph; open: {name}.popupOpen }}
+        Morph {{
+            id: {name}Morph; open: {name}.popupOpen
+            // The pills beyond must be back out before the drop rises into them.
+            property real roomAtRise: 1
+            onValueChanged: if (!open && value < 2 && value > 1.5) roomAtRise = Math.min(roomAtRise, room)
+        }}
         SidePill {{
             control: {name}
             id: {name}Pill; drawsSlab: false; side: Pill.Side.Left
@@ -64,8 +69,8 @@ ShellRoot {
                 check(OpenPopup.owner === item, "hover dwell transfers popup ownership");
             }
             function shown(pill, item, morph, label) {
-                check(morph.value === 0 && pill.contentOpacity === 1 && pill.contentScale === 1,
-                      label + " pill remains visible at full size");
+                check(morph.value === 0 && morph.room === 1 && pill.contentOpacity === 1 && pill.contentScale === 1,
+                      label + " pill remains visible at full size, keeping its place");
                 check(pill.enabled, label + " pill remains interactive alongside popup");
                 check(pill.trackReady, label + " pill keeps its progress track");
                 const popup = item.popupItem;
@@ -92,8 +97,11 @@ ShellRoot {
                 music.togglePopup(); wait(900);
                 check(musicMorph.value === 2 && music.popupItem?.morphRun,
                       "direct music opening still morphs pill into popup");
+                check(musicMorph.room === 0, "music gives up its place while it is its popup");
                 OpenPopup.dismiss(); wait(800);
                 check(musicMorph.value === 0, "direct morph restores pill on close");
+                check(musicMorph.room === 1 && musicMorph.roomAtRise > 0.9,
+                      "music takes its place back before its drop rises (" + musicMorph.roomAtRise + ")");
                 countdown.togglePopup(); wait(900);
                 check(countdownMorph.value === 2 && countdown.popupItem?.morphRun,
                       "direct timer opening still morphs pill into popup");
@@ -121,10 +129,10 @@ ShellRoot {
                 OpenPopup.dismiss(); wait(150);
                 check(countdownMorph.value === 0, "reduced motion restores pill immediately");
                 recording.togglePopup(); wait(150);
-                check(recordingMorph.value === 2 && !recording.popupItem?.morphRun,
+                check(recordingMorph.value === 2 && recordingMorph.room === 0 && !recording.popupItem?.morphRun,
                       "recording skips animation with reduced motion");
                 OpenPopup.dismiss(); wait(150);
-                check(recordingMorph.value === 0, "reduced motion restores recording immediately");
+                check(recordingMorph.value === 0 && recordingMorph.room === 1, "reduced motion restores recording immediately");
                 console.log(failures ? "FAILED: popup browsing morph" : "PASS: popup browsing morph complete");
             }
         }

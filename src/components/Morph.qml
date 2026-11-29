@@ -16,26 +16,35 @@ Item {
     // The pill's popover is up.
     required property bool open
     property real value: 0
+    // How much of its place in the row the pill keeps, 1 at rest: the pills
+    // beyond it close the gap while it is gone. They come in as its drop
+    // sinks, and are back out before the drop rises again.
+    property real room: 1
 
     onOpenChanged: {
         gather.stop();
         release.stop();
+        vacate.stop();
+        refill.stop();
         if (root.open && OpenPopup.switched) {
             root.value = 0;
+            root.room = 1;
             return;
         }
-        if (root.open && Theme.reduceMotion) {
-            root.value = 2;
+        if (Theme.reduceMotion) {
+            root.value = root.open ? 2 : 0;
+            root.room = root.open ? 0 : 1;
             return;
         }
-        if (!root.open && Theme.reduceMotion) {
-            root.value = 0;
-            return;
-        }
-        if (root.open)
+        if (root.open) {
             gather.start();
-        else if (root.value !== 0)
+            vacate.start();
+            return;
+        }
+        if (root.value !== 0)
             release.start();
+        if (root.room !== 1)
+            refill.start();
     }
 
     SequentialAnimation {
@@ -48,5 +57,19 @@ Item {
         PauseAnimation { duration: Theme.morphCloseMs - 60 }
         NumberAnimation { target: root; property: "value"; to: 1; duration: 60; easing.type: Easing.OutQuad }
         NumberAnimation { target: root; property: "value"; to: 0; duration: 300; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
+    }
+    SequentialAnimation {
+        id: vacate
+        PauseAnimation { duration: Theme.morphGatherMs - 30 }
+        NumberAnimation { target: root; property: "room"; to: 0; duration: Theme.foldMs; easing.type: Easing.InOutCubic }
+    }
+    // Over the time the popover takes going back into the drop.
+    NumberAnimation {
+        id: refill
+        target: root
+        property: "room"
+        to: 1
+        duration: Theme.morphCloseMs - 60
+        easing.type: Easing.InOutCubic
     }
 }

@@ -582,22 +582,28 @@ PanelWindow {
     function openFromClock(item: Item): void {
         bar.leftOrder = [item, ...bar.leftOrder.filter(other => other !== item)];
     }
-    // A left pill's glass at rest off `edge`: not as it morphs, so music's
-    // popover opening does not pull the pills beyond it in after it.
+    // A left pill's glass at rest off `edge`: not as it morphs, which would
+    // drag the pills beyond it after the gathering drop.
     function restingGlass(item: Item, edge: real): vector4d {
         return item === recording ? bar.drops.drop(edge, -1, recordingPill.width, recording.reveal, recording.stowed)
             : item === music ? bar.drops.drop(edge, -1, musicPill.width, musicPill.dropReveal, music.stowed)
             : bar.drops.drop(edge, -1, nowPlayingPill.width, nowPlaying.reveal, nowPlaying.stowed);
     }
+    // How much of its place a left pill keeps while it is its popover (Morph.room).
+    function leftRoom(item: Item): real {
+        return item === recording ? recordingMorph.room : item === music ? musicMorph.room : 1;
+    }
     // Worked out in one pass, nearest first: edges reading each other's
-    // properties made a binding loop whenever the order changed.
+    // properties made a binding loop whenever the order changed. A pill
+    // that has turned into its popover gives its place up to the ones
+    // beyond it, and takes it back when it comes out again.
     readonly property var leftEdges: {
         const edges = [];
         let edge = bar.clockLeft;
         for (const item of bar.leftOrder) {
             edges.push(edge);
             if (item.reveal > 0)
-                edge = Math.min(edge, bar.restingGlass(item, edge).x);
+                edge -= (edge - Math.min(edge, bar.restingGlass(item, edge).x)) * bar.leftRoom(item);
         }
         return edges;
     }

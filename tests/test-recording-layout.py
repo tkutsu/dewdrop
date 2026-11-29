@@ -39,8 +39,8 @@ ShellRoot {
         id: bar; implicitWidth: 800; implicitHeight: 50
         readonly property var drops: Drops.geometry(Theme)
         Item { id: clockPill; x: 500; width: 180 }
-        Item { id: recordingMorph; property real value: 0 }
-        Item { id: musicMorph; property real value: 0 }
+        Item { id: recordingMorph; property real value: 0; property real room: 1 }
+        Item { id: musicMorph; property real value: 0; property real room: 1 }
         BINDINGS
         PILLS
         function check(ok, message) { if (!ok) throw Error(message); }
@@ -54,7 +54,13 @@ ShellRoot {
                     const musicX = musicPill.x;
                     const nowPlayingX = nowPlayingPill.x;
                     musicMorph.value = 2;
-                    bar.check(nowPlayingPill.x === nowPlayingX, "music morph keeps now playing in place");
+                    bar.check(nowPlayingPill.x === nowPlayingX, "music gathering keeps now playing in place");
+                    musicMorph.room = 0.5;
+                    bar.check(nowPlayingPill.x > nowPlayingX && nowPlayingPill.x < musicX, "now playing moves in as music gives up its place");
+                    musicMorph.room = 0;
+                    bar.check(nowPlayingPill.x + nowPlayingPill.width + Theme.pillSpread === recordingPill.x, "now playing fills music's place while it is its popover");
+                    musicMorph.room = 1;
+                    bar.check(nowPlayingPill.x === nowPlayingX, "now playing goes back out when music comes back");
                     musicMorph.value = 0;
                     music.stowed = true; music.reveal = 0;
                     bar.check(nowPlayingPill.x + nowPlayingPill.width + Theme.pillSpread === recordingPill.x, "now playing sits beside recording without music");
@@ -63,7 +69,11 @@ ShellRoot {
                     recording.stowed = false; recording.reveal = 1;
                     music.stowed = false; music.reveal = 1;
                     recordingMorph.value = 2;
-                    bar.check(musicPill.x === musicX && bar.recordingDrop.z === 0, "recording morph keeps music in place");
+                    bar.check(musicPill.x === musicX && bar.recordingDrop.z === 0, "recording gathering keeps music in place");
+                    recordingMorph.room = 0;
+                    bar.check(musicPill.x + musicPill.width + Theme.pillSpread === bar.clockLeft
+                        && nowPlayingPill.x + nowPlayingPill.width + Theme.pillSpread === musicPill.x, "music and now playing fill recording's place while it is its popover");
+                    recordingMorph.room = 1;
                     recordingMorph.value = 0;
                     recording.stowed = true; recording.reveal = 0;
                     bar.check(musicPill.x + musicPill.width + Theme.pillSpread === bar.clockLeft, "music returns beside the centre pill without recording");
