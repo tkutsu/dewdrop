@@ -422,7 +422,7 @@ if '--snapshots' in sys.argv:
 
 if '--mark-ink' in sys.argv:
     (target / 'assets/icons').mkdir(parents=True, exist_ok=True)
-    (target / 'assets/icons/launcher.svg').symlink_to(root / 'assets/icons/launcher.svg')
+    (target / 'assets/icons/power-lock.svg').symlink_to(root / 'assets/icons/power-lock.svg')
     start = shell_source.index(' const w1=ws(1)')
     end = shell_source.index(' console.log(failures.length', start)
     shell_source = shell_source[:start] + r'''
@@ -434,7 +434,7 @@ if '--mark-ink' in sys.argv:
  const apps=[icon(button(1),'a'),icon(button(2),'b'),icon(button(3),'c'),icon(button(3),'d')];
  const artworkApp=apps[3];
  if (artworkApp.source!==undefined) {
-   artworkApp.source=Qt.resolvedUrl('assets/icons/launcher.svg');test.wait(600);
+   artworkApp.source=Qt.resolvedUrl('assets/icons/power-lock.svg');test.wait(600);
    check(artworkApp.hasIcon,'real artwork loads alongside fallback glyphs');
  }
  function artwork(item) {

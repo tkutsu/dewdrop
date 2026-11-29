@@ -802,13 +802,13 @@ Singleton {
 
     readonly property var glyph: ({
         warning: "\u{f002a}",         // nf-md-alert_outline
-        // Drawn by hand rather than nf-md-magnify:
+        // Drawn in code (SearchMark) rather than nf-md-magnify:
         // that glyph centred on its ink sat the lens a pixel and a half up and
         // left of centre, with the long handle pulling the box the other way.
-        // This one's handle is a stub, its viewBox puts it on the pixel grid,
-        // and its 1.75px ring stands the weight of the outlined glyphs beside
+        // This one's handle is a stub, its ring lands on whole pixels, and
+        // its 1.75px stroke stands the weight of the outlined glyphs beside
         // it.
-        launcher: panel("launcher"),
+        launcher: "search:",
         // Query-mode icons, separate from the glyphs on result rows and the bar.
         launcherCalc: "\u{f15a6}",    // nf-md-calculator_variant_outline
         launcherWindow: "\u{f10ac}",  // nf-md-dock_window

@@ -8,7 +8,8 @@ import qs.src.services
 //
 // Or a drawing, when Theme.glyph holds a file rather than a codepoint (see
 // Theme.panel), or a mark drawn in code, when it holds "wifi:<bars>" (see
-// WifiMark) or "volume:<level>" (see VolumeMark). Every caller passes
+// WifiMark), "volume:<level>" (see VolumeMark) or "search:" (see
+// SearchMark). Every caller passes
 // whatever the table holds, so which a slot shows is decided there once
 // rather than at each of them.
 Item {
@@ -55,7 +56,7 @@ Item {
     readonly property bool drawing: text.startsWith("file:")
     readonly property bool fontCut: shown.endsWith("#em")
     readonly property bool shownDrawing: shown.startsWith("file:")
-    readonly property bool shownMark: /^(wifi|volume):/.test(shown)
+    readonly property bool shownMark: /^(wifi|volume|search):/.test(shown)
 
     // What is on screen, which is `text` except while a drawing the bar has
     // never measured is being measured. Shown straight away, it came in at
@@ -177,7 +178,8 @@ Item {
         readonly property int restY: Math.floor((root.height - height) / 2)
 
         y: restY + root.nudge + root._lift
-        sourceComponent: root.shown.startsWith("volume:") ? volumeMark : wifiMark
+        sourceComponent: root.shown.startsWith("volume:") ? volumeMark
+            : root.shown.startsWith("search:") ? searchMark : wifiMark
     }
 
     // At the height a drawing's ink comes to at this font size, so it stands
@@ -201,6 +203,18 @@ Item {
         VolumeMark {
             level: root.shown === "volume:muted" ? -1 : Number(root.shown.slice(7))
             size: root.inkSize > 0 ? root.inkSize : Math.round(root.fontSize * 1496 / 2048)
+            color: root.inkColor
+        }
+    }
+
+    // At the Wi-Fi mark's height: 13px on the bar, about where the drawing
+    // it replaced came out once fitted to its ink.
+    Component {
+        id: searchMark
+
+        SearchMark {
+            size: root.inkSize > 0 ? root.inkSize
+                : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize * Theme.glyphInk)
             color: root.inkColor
         }
     }
