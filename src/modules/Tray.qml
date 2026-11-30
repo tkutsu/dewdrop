@@ -202,7 +202,7 @@ BarItem {
                 // pole, along beneath the gap, up the right leg. Eighteen steps
                 // over the inside of the U on the drawing's 12-unit grid, a pixel
                 // each at 1:1 (5 rows, 8 columns two deep, 5 rows): a step over
-                // the outline would change nothing. Half strength, whole while
+                // the outline would change nothing. Faint (30%), whole while
                 // downloads come in faster than a trickle; once every torrent
                 // is complete the body is solid, corners and all. The poles
                 // stay out of it. Each run shows the solid magnet, measured as
@@ -219,7 +219,7 @@ BarItem {
                     readonly property bool whole: mine && Torrents.complete
                     readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
-                    opacity: whole || mine && Torrents.fast ? 1 : 0.5
+                    opacity: whole || mine && Torrents.fast ? 1 : 0.3
                     x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
