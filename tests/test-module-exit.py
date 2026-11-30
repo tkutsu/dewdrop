@@ -2,8 +2,9 @@
 """Keep a module's exit visible long enough to read as motion.
 
 A pill folding its drawer folds a module under its closing edge, into the
-drawer; anywhere else a module fades and shrinks in place while the gap
-closes round it, without running past, and comes back the same way. The
+drawer; anywhere else a module sinks, shrinks and fades in place before
+its gap closes, without running past, and comes back the other way: the gap
+opens, then the icon rises into it. The
 centre pill's edge on that side of the clock holds while the module slides
 out into it or in from it.
 """
@@ -82,7 +83,7 @@ ShellRoot {
                 const start = leaving.width;
                 leaving.stowed = true;
                 let overran = false, centred = true;
-                for (let i = 0; i < 60 && leaving.animating; i++) {
+                for (let i = 0; i < 120 && leaving.animating; i++) {
                     wait(5);
                     if (leaving._sprung < -0.001)
                         overran = true;
@@ -90,15 +91,17 @@ ShellRoot {
                     const middle = box.x + box.width / 2;
                     if (leaving.width > 4 && Math.abs(middle - leaving.width / 2) > 1.5)
                         centred = false;
-                    if (i === 15) {
+                    if (i === 25) {
                         if (leaving.clip)
                             throw Error("centre module clipped its icon on the way out");
                         if (leaving.keyBox.opacity >= 1 || leaving.keyBox.opacity <= 0)
-                            throw Error("centre icon is not fading at 75 ms");
+                            throw Error("centre icon is not fading at 125 ms");
                         if (leaving.appearanceScale >= 1)
-                            throw Error("centre icon is not shrinking at 75 ms");
-                        if (leaving.width >= start)
-                            throw Error("centre gap has not started closing at 75 ms");
+                            throw Error("centre icon is not shrinking at 125 ms");
+                        if (leaving._sink <= 0)
+                            throw Error("centre icon is not sinking at 125 ms");
+                        if (leaving.width !== start)
+                            throw Error("centre gap closed before its icon had gone");
                     }
                 }
                 if (leaving._ink > 0)
@@ -110,8 +113,12 @@ ShellRoot {
                 finish(leaving, "centre module");
 
                 leaving.stowed = false;
-                for (let i = 0; i < 60 && leaving.animating; i++) {
+                let rose = false;
+                for (let i = 0; i < 120 && leaving.animating; i++) {
                     wait(5);
+                    if (i === 10 && leaving._ink > 0)
+                        throw Error("arriving icon came in before its gap opened");
+                    rose = rose || leaving._sink > 0 && leaving._ink > 0;
                     const box = leaving.keyBox;
                     if (leaving.width > 4 && Math.abs(box.x + box.width / 2 - leaving.width / 2) > 1.5)
                         throw Error("arriving icon left the middle of its slot");
@@ -120,15 +127,18 @@ ShellRoot {
                     if (leaving._sprung > 1.001)
                         throw Error("arriving gap ran past open");
                 }
-                if (leaving.reveal !== 1 || leaving._ink !== 1)
+                for (let i = 0; i < 100 && leaving.animating; i++) wait(10);
+                if (leaving.reveal !== 1 || leaving._ink !== 1 || leaving._sink !== 0)
                     throw Error("arriving module did not settle open");
+                if (!rose)
+                    throw Error("arriving icon did not rise into place");
 
                 for (const [module, icon, side] of [[before, beforeIcon, -1], [after, afterIcon, 1]]) {
                     const edge = () => side < 0 ? pinned.x : pinned.x + pinned.width;
                     const middle = () => icon.mapToItem(bar, icon.width / 2, 0).x;
                     const [held, from] = [edge(), middle()];
                     module.stowed = true;
-                    wait(75);
+                    wait(Theme.moduleExitMs + 75);
                     if (Math.abs(edge() - held) > 1)
                         throw Error("pill edge beside a leaving module moved (" + held + " -> " + edge() + ")");
                     if ((middle() - from) * side <= 0)

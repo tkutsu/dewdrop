@@ -362,13 +362,15 @@ BarItem {
             onTapped: Mpd.toggle()
         }
 
-        // What pressing it will do, as the popup's own button shows it.
-        Glyph {
+        // What pressing it will do, as the popup's own button shows it,
+        // rolling over as the music starts or stops.
+        RollingGlyph {
             id: play
 
             x: Theme.mediaGap
             height: parent.height
             text: Mpd.state === "play" ? Theme.glyph.paused : Theme.glyph.playing
+            kind: text
             alternates: [Theme.glyph.playing, Theme.glyph.paused]
         }
     }

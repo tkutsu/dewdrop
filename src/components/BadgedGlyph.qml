@@ -16,6 +16,9 @@ Item {
     property bool underdot: false
     // Passed through for the handful of glyphs whose ink box misreports.
     property real nudge: 0
+    // What the icon says, for one that rolls from face to face
+    // (RollingGlyph.kind); empty, it swaps in place.
+    property string kind: ""
 
     readonly property bool badged: badge !== ""
 
@@ -25,12 +28,14 @@ Item {
     implicitWidth: icon.implicitWidth
     implicitHeight: Theme.barHeight
 
-    Glyph {
+    RollingGlyph {
         id: icon
+        height: root.height
         text: root.glyph
+        kind: root.kind
+        animate: root.kind !== ""
         fontSize: root.glyphSize
         nudge: root.nudge
-        implicitHeight: root.height
         layer.enabled: root.underdot && root.badged
         layer.effect: MultiEffect {
             autoPaddingEnabled: false

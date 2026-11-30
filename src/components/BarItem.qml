@@ -171,7 +171,7 @@ ClickArea {
 
     // The slot springs and slides its contents under the edge; ink fades separately.
     property bool contentAnimating: false
-    readonly property bool animating: contentAnimating || foldEase.running || springFold.running || inkMotion.running
+    readonly property bool animating: contentAnimating || foldEase.running || springFold.running || inkMotion.running || arrival.running || rise.running
     // Once a slot lands, send the remaining spring travel to the glass alone.
     property bool _landed: false
     property bool _initialized: false
@@ -241,28 +241,73 @@ ClickArea {
         }
     }
 
+    // In place, a module comes and goes the way SF Symbols' Appear Up and
+    // Disappear Down do: leaving, the contents sink, shrink and fade where
+    // they stand, and only then does the gap close; arriving, the gap opens
+    // first and the contents rise into it on the snappy spring, a touch past
+    // and back. Folding with the drawer, they go under its edge as one group.
     property real _ink: 1
+    property bool _rises: false
+    Behavior on _ink {
+        enabled: root._rises
+        SpringAnimation {
+            id: rise
+            spring: Theme.snappy.spring
+            damping: Theme.snappy.damping
+            epsilon: 0.001
+        }
+    }
+    Timer {
+        id: arrival
+        onTriggered: {
+            root._rises = true;
+            root._ink = 1;
+        }
+    }
+    readonly property real _sink: folds && _centred && !Theme.reduceMotion ? Theme.moduleSink * (1 - _ink) : 0
+
     onStowedChanged: {
         // Turning back partway retraces the move the way it came, rather
         // than jumping the contents to the edge or off it.
+        const settled = _landed;
         _centred = _landed ? inPlace : _centred;
         _landed = false;
         inkMotion.stop();
+        arrival.stop();
+        // A write with the spring off stops it where it is.
+        _rises = false;
+        _ink = _ink;
         const instant = !folds || !_started || handedOver;
         _springs = !instant && !Theme.reduceMotion;
-        _sprung = stowed ? 0 : 1;
+        const rest = stowed ? 0 : 1;
+        // Leaving in place from rest, the gap waits for the contents to go.
+        // Under Reduce Motion the gap changes at once and the contents fade.
+        if (_sprung === rest)
+            _landed = true;
+        else if (!_springs || !_centred || !stowed || !settled)
+            _sprung = rest;
         if (instant) {
-            _ink = stowed ? 0 : 1;
+            _ink = rest;
+        } else if (_centred && !stowed) {
+            // Straight up when the gap is already open (turned back on the
+            // way out); otherwise once it is mostly open.
+            arrival.interval = reveal >= 1 ? 0 : Theme.moduleRiseMs;
+            if (arrival.interval === 0)
+                arrival.triggered();
+            else
+                arrival.start();
         } else {
             inkPause.duration = stowed || Theme.reduceMotion ? 0 : Theme.moduleOpenMs - Theme.moduleEnterMs;
             inkTween.to = stowed ? 0 : 1;
-            inkTween.duration = !stowed ? Theme.moduleEnterMs : _centred ? Theme.moduleRetireMs : Theme.moduleExitMs;
+            inkTween.duration = !stowed ? Theme.moduleEnterMs : Theme.moduleExitMs;
             inkTween.easing.type = !stowed ? Easing.OutCubic : _centred ? Easing.InQuad : Easing.InOutCubic;
             inkMotion.start();
         }
     }
     SequentialAnimation {
         id: inkMotion
+        onFinished: if (root.stowed && root._centred && !root._landed)
+            root._sprung = 0
         PauseAnimation { id: inkPause }
         NumberAnimation {
             id: inkTween
@@ -361,9 +406,12 @@ ClickArea {
         anchors.right: parent.right
         anchors.rightMargin: root.rightPadding - (root._centred && root._fold < 1 ? (root._fullWidth - root.width) / 2 : 0)
         width: implicitWidth
-        opacity: (!root.folds ? 1 : root._centred ? root._ink : Theme.moduleOpacity(root._ink)) * (root.reordering ? 0.35 : 1)
+        opacity: (!root.folds ? 1 : root._centred ? Math.min(1, root._ink) : Theme.moduleOpacity(root._ink)) * (root.reordering ? 0.35 : 1)
         spacing: Theme.gap
         scale: press.scale
+        transform: Translate {
+            y: root._sink
+        }
     }
 
     // The pin mark: the badge's disc on the lower right corner, where the

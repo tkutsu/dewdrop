@@ -178,6 +178,8 @@ BarItem {
             x: Math.round((slot.width - Theme.mediaGap - width) / 2)
             height: parent.height
             glyph: root.shownGlyph
+            // Running, paused and ringing roll from one face to the next.
+            kind: root.shownGlyph
             alternates: root.side.glyphs
             glyphSize: Theme.glyphSizeLarge
             badge: root.runningCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.runningCount) : ""

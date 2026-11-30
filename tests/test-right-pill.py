@@ -216,7 +216,7 @@ QtObject {
     property color fg: 'white'; property color backdrop: 'black'; property color tint: 'black'; property color barBg: 'black'
     property var smooth: ({spring: 8, damping: 0.6}); property var snappy: ({spring: 9, damping: 0.45}); property var bouncy: ({spring: 3, damping: 0.4})
     property int moduleEnterMs: 200; property int moduleExitMs: 220; property int moduleRetireMs: 150
-    property int moduleOpenMs: 240; property int moduleCloseMs: 200
+    property int moduleOpenMs: 240; property int moduleCloseMs: 200; property real moduleSink: 4; property int moduleRiseMs: 100
     property int startMs: 10000; property int foldMs: 100; property int fadeMs: 120
     property int pressDip: 1; property int pinMarkSize: 6; property int pinGlyphSize: 6
     property color markRimTop: 'white'; property int iconSize: 12
@@ -237,7 +237,7 @@ QtObject {
     'src/core/Paths.qml': "pragma Singleton\nimport Quickshell\nSingleton { function state(name) { return Quickshell.shellPath('state/' + name); } }",
     'src/components/Liquid.qml': "import QtQuick\nItem { property var backdrop; property vector4d box0; property real reach; property vector4d fill; property vector4d rimTop; property real rimFrom; property real rimTo }",
     'src/components/Rim.qml': "import QtQuick\nItem { property real radius; property real lineWidth; property color topColor; property color bottomColor }",
-    'src/components/Glyph.qml': "import QtQuick\nItem { property real inkBase; property string text; property var alternates: []; property int fontSize; property int inkSize: 0; property color color; property real nudge: 0 }",
+    'src/components/Glyph.qml': "import QtQuick\nItem { property real inkBase; property string text; property var alternates: []; property int fontSize; property int inkSize: 0; property color color; property real nudge: 0; property real inkWidth: 0 }",
     'src/components/Badge.qml': "import QtQuick\nItem {}",
     'src/components/HoverPopup.qml': "import QtQuick\nItem { property Item anchorItem; property bool hovered; property bool pressed; property bool open; property string text; property Component popup; property var item: null }",
 }

@@ -636,10 +636,17 @@ Singleton {
     function moduleScale(progress: real): real {
         return reduceMotion ? 1 : 0.8 + 0.2 * progress;
     }
-    // An icon comes and goes: it grows in where it will
+    // A module coming and going in place (BarItem.inPlace) moves as SF
+    // Symbols' Appear Up and Disappear Down: it sinks this far as it shrinks
+    // and fades, before its gap closes on the smooth spring, and rises the
+    // same way once the gap is most of the way open, this long after it
+    // starts opening.
+    readonly property real moduleSink: 4
+    readonly property int moduleRiseMs: 100
+    // An app in a workspace comes and goes: it grows in where it will
     // stand, and leaves by fading and shrinking where it stands, quicker than
     // it came, while the gap opens or closes round it on the smooth spring,
-    // which never runs past (BarItem.inPlace, Workspaces' apps).
+    // which never runs past. In-place modules shrink as far.
     readonly property int moduleRetireMs: 150
     function moduleRetireScale(progress: real): real {
         return reduceMotion ? 1 : 0.7 + 0.3 * progress;

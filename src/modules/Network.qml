@@ -45,9 +45,12 @@ BarItem {
     trimLeft: 1
     trimRight: 1
 
-    Glyph {
+    // A change of kind rolls (onto the cable, the radio off); the signal
+    // lighting the fan's arcs a step at a time swaps in place.
+    RollingGlyph {
         Layout.fillHeight: true
         text: Network.icon
+        kind: Network.wiredUp ? "wired" : Network.wifiOn ? "wifi" : "off"
         alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]
         fontSize: Theme.trayGlyphSize
         nudge: root.cone ? -1 : 0

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.src.core
 import qs.src.components
 import qs.src.services
+import "../components/RollingSpring.js" as Spring
 
 // custom/language: left click lists the layouts, right click and the wheel
 // step through them.
@@ -50,7 +51,9 @@ BarItem {
     }
 
     // With layoutCapsLock, Caps Lock on shows the shift mark in the label's
-    // room and at its capitals' height, so the module keeps its size.
+    // room and at its capitals' height, so the module keeps its size. The
+    // two roll over as the key is pressed, with RollingGlyph's spring: a
+    // word and a glyph, which one RollingGlyph cannot hold.
     Item {
         id: face
         readonly property bool capitals: Settings.layoutCapsLock && Keyboard.capsLock
@@ -59,13 +62,35 @@ BarItem {
         implicitWidth: label.implicitWidth
         transform: Translate { y: bounce.offset }
         opacity: bounce.fade
+        clip: rolling
+
+        property real s: 1.45
+        readonly property bool rolling: roll.running
+        readonly property real b: rolling ? Spring.damped(s, 0.54, 1) : 1
+        readonly property real g: rolling ? Spring.damped(s, 1, 0.65) : 1
+        readonly property real travel: -0.34 * Theme.languageTextSize * 1.2
+
+        onCapitalsChanged: if (root.visible && !Theme.reduceMotion)
+            roll.restart()
+
+        NumberAnimation {
+            id: roll
+            target: face
+            property: "s"
+            from: 0
+            to: 1.45
+            duration: Theme.rollMs * 1.45
+        }
 
         BarText {
             id: label
+            readonly property bool arriving: !face.capitals
             height: parent.height
             text: Keyboard.short
             fontSize: Theme.languageTextSize
-            opacity: parent.capitals ? 0 : 1
+            opacity: arriving ? face.g : 1 - face.g
+            scale: arriving ? 0.4 + 0.6 * face.g : 1 - 0.6 * face.g
+            y: arriving ? -face.travel * (1 - face.b) : face.travel * face.b
             // Two capitals in a row of glyphs: centred on their ink like the
             // glyphs, not on a cap height the glyphs do not have.
             opticalCentre: true
@@ -73,8 +98,12 @@ BarItem {
 
         Glyph {
             id: shiftMark
+            readonly property bool arriving: face.capitals
             x: Math.round((parent.width - width) / 2)
-            visible: parent.capitals
+            visible: opacity > 0
+            opacity: arriving ? face.g : 1 - face.g
+            scale: arriving ? 0.4 + 0.6 * face.g : 1 - 0.6 * face.g
+            y: arriving ? -face.travel * (1 - face.b) : face.travel * face.b
             text: Theme.glyph.capsLock
             inkSize: label.inked ? label.inked.bottom - label.inked.top + 1 : Math.round(Theme.languageTextSize * 0.73)
         }

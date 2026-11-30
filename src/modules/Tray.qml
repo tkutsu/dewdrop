@@ -278,12 +278,14 @@ BarItem {
 
             // Full height rather than centred: a Glyph centres its ink against
             // its own height, and the bar's is what every other glyph on it is
-            // centred against.
-            Glyph {
+            // centred against. It rolls from one to the next (the tunnel
+            // coming up or going down).
+            RollingGlyph {
                 id: substitute
                 height: parent.height
                 visible: !!entry.glyph
                 text: entry.glyph
+                kind: entry.glyph
                 // Both locks, so the tunnel coming up does not move the row.
                 alternates: entry.glyph ? [Theme.glyph.vpn, Theme.glyph.vpnOff] : []
                 fontSize: Theme.trayGlyphSize - (entry.glyph === Theme.glyph.vpn || entry.glyph === Theme.glyph.vpnOff ? 1 : 0)

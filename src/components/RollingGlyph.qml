@@ -36,6 +36,7 @@ Item {
     readonly property real travel: -0.34 * metrics.height
 
     implicitWidth: now.implicitWidth
+    readonly property real inkWidth: now.inkWidth
     implicitHeight: Theme.barHeight
     clip: true
 
@@ -55,8 +56,12 @@ Item {
         root.was = "";
     }
 
+    // A Replace needs two icons: one turning up from nothing, or going to
+    // it, comes and goes with whatever holds it instead. So does the first
+    // kind a keyed icon is given, once what it shows is known.
     function change() {
-        if (!root.ready || !root.animate || !root.visible || root.reduceMotion) {
+        if (!root.ready || !root.animate || !root.visible || root.reduceMotion || root.shown === "" || root.text === ""
+                || (root.kind !== "" && root.shownKind === "")) {
             root.settle();
             return;
         }
@@ -79,10 +84,10 @@ Item {
     }
 
     // Keep the current icon through short-lived inferred modes while typing.
-    onKindChanged: Qt.callLater(root.rekey)
+    onKindChanged: rekeying.restart()
     onTextChanged: {
         if (kind !== "")
-            Qt.callLater(root.rekey);
+            rekeying.restart();
         else if (!ready || !animate || !visible)
             settle();
         else if (text === shown)
@@ -96,6 +101,14 @@ Item {
     Component.onCompleted: {
         root.settle();
         root.ready = true;
+    }
+
+    // Rather than Qt.callLater, which still calls an icon its Loader has
+    // just destroyed (the weather's sky when the format changes).
+    Timer {
+        id: rekeying
+        interval: 0
+        onTriggered: root.rekey()
     }
 
     Timer {

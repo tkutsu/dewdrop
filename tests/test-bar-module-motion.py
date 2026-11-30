@@ -104,9 +104,11 @@ ShellRoot {
                                        - (mixed.padLeft + mixed._leftGap - mixed.padRight - mixed._rightGap) / 2) < 0.75,
                               "contents grow in the middle of their slot at natural width");
                     check(Math.abs(text.width - label.width) < 0.01, "text always stays at full size");
-                    check(icon.width <= symbol.width + 0.01, "icon never overshoots");
+                    // The snappy spring's touch past full size, and no more.
+                    check(icon.width <= symbol.width * 1.03, "icon runs no further past than the snappy spring");
                 }
                 check(centrePeak < 0.001 && !clipped, "centre modules arrive in place, unclipped, without running past");
+                tryVerify(() => !mixed.animating, 1500);
                 check(scaled && mixed.keyBox.opacity === 1, "module icon scales while its text fades");
                 mixed.stowed = true; wait(50); mixed.stowed = false; tryVerify(() => !mixed.animating, 2500);
                 check(mixed.reveal === 1 && mixed.keyBox.opacity === 1 && !mixed.animating,
@@ -150,10 +152,10 @@ ShellRoot {
                 check(right.stretch === 0, "reduced motion disables drawer bounce");
                 mixed.stowed = true; wait(50);
                 check(drawerModule.reveal === 0 && right.stretch === 0, "reduced motion closes drawer without spring travel");
-                check(mixed.reveal === 0 && mixed.keyBox.opacity > 0 && mixed.keyBox.opacity < 1,
+                check(mixed.reveal === 0 && mixed.keyBox.opacity > 0 && mixed.keyBox.opacity < 1 && mixed._sink === 0,
                       "reduced motion changes layout immediately and fades ink: reveal=" + mixed.reveal + ", opacity=" + mixed.keyBox.opacity);
                 check(mixed.appearanceScale === 1, "reduced motion disables icon scaling");
-                wait(200); check(!mixed.visible, "reduced motion finishes the fade");
+                wait(250); check(!mixed.visible, "reduced motion finishes the fade");
                 console.log("PASS: full-size text, icon scaling, interruption, reduced motion and MPRIS handoff");
             }
         }

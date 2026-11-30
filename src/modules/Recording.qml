@@ -70,13 +70,15 @@ BarItem {
     }
     readonly property bool iconInCentre: iconHandoff.progress > 0
 
-    Glyph {
+    // Muted, live and sharing the screen roll from one to the next.
+    RollingGlyph {
         id: microphone
         scale: root.sliding ? root.pill.iconScale : 1
         Layout.fillHeight: true
         visible: root.kept.listening || root.kept.sharing
         opacity: 1 - root.iconHandoff.progress
         text: root.kept.listening ? (root.kept.muted ? Theme.glyph.micMuted : Theme.glyph.mic) : Theme.glyph.screenShare
+        kind: text
         alternates: [Theme.glyph.mic, Theme.glyph.micMuted, Theme.glyph.screenShare]
         transform: Translate { x: root.iconHandoff.sourceX }
     }

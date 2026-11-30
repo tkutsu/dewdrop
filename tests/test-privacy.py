@@ -311,7 +311,7 @@ ShellRoot {
         readiness.wait(400);
         check(recordingNote.popupOpen, "muted capture controls can be reopened");
         links([]);
-        readiness.wait(400);
+        readiness.wait(Theme.dropMs + 100);
         check(!recordingNote.visible && !recordingNote.popupOpen, "ending a muted capture hides its icon and closes its popup");
         Settings.user = {reduceMotion: true};
         links([share]); readiness.wait(Theme.dropMs + 100);

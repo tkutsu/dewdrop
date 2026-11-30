@@ -37,17 +37,30 @@ BarItem {
             // A little air either side of the sky, so it does not crowd the figures.
             Layout.leftMargin: modelData.token === "{icon}" ? 1 : 0
             Layout.rightMargin: modelData.token === "{icon}" ? 2 : 0
-            sourceComponent: modelData.token === "{icon}" ? sky : readout
+            sourceComponent: modelData.token === "{icon}" ? sky : modelData.token === "{temp}" && !modelData.shift ? figure : readout
+            // The sky rolls over when the weather turns, once there is a
+            // forecast to turn from; the temperature's figures roll as the
+            // clock's do.
             Component {
                 id: sky
-                Glyph {
+                RollingGlyph {
                     text: root.forecast?.icon ?? "\u{f0590}"
+                    kind: root.forecast ? text : ""
                     // Every sky there is a drawing for, so the weather turning
                     // does not move the temperature.
                     alternates: Object.keys(Services.Weather.tints)
                     fontSize: Theme.trayGlyphSize - 1
                     nudge: -1
                     opacity: root.forecast && !Services.Weather.stale ? 1 : Theme.dimOpacity
+                }
+            }
+            Component {
+                id: figure
+                RollingText {
+                    text: Services.Weather.temperatureFigure(root.temperature) + (modelData.unit ?? "")
+                    tightWidth: true
+                    fontSize: scripts.fontSize
+                    opacity: root.temperature != null && !Services.Weather.stale ? 1 : Theme.dimOpacity
                 }
             }
             Component {

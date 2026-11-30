@@ -143,12 +143,13 @@ ShellRoot {
             const room = module.auditFace.width;
             check(label.opacity === 1 && !mark.visible, "Caps Lock leaves the label alone with the setting off");
             Settings.user = {layoutCapsLock: true};
-            tryVerify(() => mark.visible && label.opacity === 0, 1000);
+            // The mark's own opacity: the module may be folding away round it.
+            tryVerify(() => mark.opacity === 1 && label.opacity === 0, 1000);
             check(module.auditFace.width === room && label.inked && mark.inkSize === label.inked.bottom - label.inked.top + 1,
                 "the shift mark takes the label's room at its capitals' height");
             Keyboard.capsLock = false;
-            wait(50);
-            check(label.opacity === 1 && !mark.visible && module.auditFace.width === room, "Caps Lock off brings the label back");
+            tryVerify(() => label.opacity === 1 && mark.opacity === 0, 1000);
+            check(module.auditFace.width === room, "Caps Lock off brings the label back");
             console.log("PASS: keyboard feedback complete");
         }
     }
