@@ -1,8 +1,8 @@
 import QtQuick
 import qs.src.core
 
-// A count or attention dot on an icon's top right corner. Counts are a white
-// disc with the number in their pill's glass (Theme.badgeBg). It
+// A count or attention dot on an icon's top right corner. Counts sit on a
+// solid disc of their pill's glass (Theme.badgeBg) with a white number. It
 // grows into a pill rather than staying round, because "20" and "99" have to
 // fit the same badge a "2" does.
 //
@@ -39,15 +39,13 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : Theme.badgeFg
+        color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : root.fill
 
         Rim {
             visible: !root.dot
             anchors.fill: parent
             radius: parent.radius
-            // Ringed in the figure's colour, a solid line rather than lit glass.
-            topColor: root.fill
-            bottomColor: root.fill
+            topColor: Theme.markRimTop
         }
     }
 
@@ -60,10 +58,7 @@ Item {
         // two rows over it and three under, which is the high-of-centre a
         // figure wants. At a twelve-row disc it needed a row's lift (y: -1).
         height: parent.height
-        color: root.fill
-        // Set outright: bar text in a clickable module is lifted toward
-        // white (Theme.barInk), which would sink the figure into its disc.
-        inkColor: root.fill
+        color: Theme.badgeFg
         fontSize: Theme.badgeTextSize
         weight: Font.Bold
     }
