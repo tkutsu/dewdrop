@@ -78,7 +78,6 @@
     "bellBadgeStyle": "badge",
     "updaterBadgeStyle": "badge",
     "feedsBadgeStyle": "badge",
-    "downloadsBadgeStyle": "badge",
 
     // Notifications from these apps disappear when their notice ends.
     // Use the app name shown in the notification; letter case is ignored.
@@ -304,8 +303,7 @@
     // The pictures Settings > Appearance offers as the wallpaper (jpg and png).
     "wallpaperDir": "~/Pictures/Wallpapers",
 
-    // What the downloads button opens and watches, and where mail attachments
-    // are saved from the bar.
+    // Where mail attachments are saved from the bar.
     "downloadsDir": "~/Downloads",
 
     // Extra fd ignore file for launcher searches. Empty uses fd's normal rules.
