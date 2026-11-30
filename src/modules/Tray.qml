@@ -204,7 +204,7 @@ BarItem {
                 // columns, 8 rows); the poles stay open. Each run shows the solid
                 // magnet, measured as the outline so the two coincide. Inside the
                 // icon, so it presses, folds and bounces with it. Half strength
-                // while every download is stopped.
+                // while nothing is downloading.
                 Item {
                     id: fill
                     readonly property real progress: entry.modelData.id === "qBittorrent" ? Torrents.progress : -1

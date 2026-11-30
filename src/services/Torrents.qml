@@ -14,9 +14,8 @@ import Quickshell.Services.SystemTray
 Singleton {
     id: root
 
-    // Bytes done over bytes wanted, across every torrent still downloading;
-    // when none is, across the stopped ones not yet complete, and then
-    // `halted`. -1 while there are neither.
+    // Bytes done over bytes wanted, across every torrent, finished ones
+    // included; -1 while there are none. `halted` while none is downloading.
     property real progress: -1
     property bool halted: false
 
@@ -93,15 +92,13 @@ Singleton {
                 root.progress = -1;
                 return;
             }
-            // Downloading or waiting to. A stopped torrent ("paused" before
-            // qBittorrent 5) counts only while nothing else is coming down, or
-            // it would hold the magnet part full for good; a broken one never.
-            const active = torrents.filter(t => /^(downloading|allocating|(forced|meta|forcedMeta|stalled|queued|checking)DL)$/.test(t.state));
-            const stopped = torrents.filter(t => /^(stopped|paused)DL$/.test(t.state));
-            const counted = active.length > 0 ? active : stopped;
+            // Every torrent but a broken one, stopped ("paused" before
+            // qBittorrent 5) and finished ones too. Downloading means coming
+            // down or waiting to.
+            const counted = torrents.filter(t => !/^(error|missingFiles|unknown)$/.test(t.state));
             const wanted = counted.reduce((sum, t) => sum + (t.size || 0), 0);
             const done = counted.reduce((sum, t) => sum + (t.size || 0) * (t.progress || 0), 0);
-            root.halted = active.length === 0 && stopped.length > 0;
+            root.halted = !counted.some(t => /^(downloading|allocating|(forced|meta|forcedMeta|stalled|queued|checking)DL)$/.test(t.state));
             root.progress = counted.length === 0 ? -1 : wanted > 0 ? Math.min(1, done / wanted) : 0;
         }, () => {
             root.busy = false;
