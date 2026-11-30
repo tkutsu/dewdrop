@@ -177,8 +177,13 @@ BarItem {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !entry.glyph
                 source: entry.glyph ? "" : entry.drawing
-                    ? Theme.panel(entry.drawing)
+                    ? Theme.panel(entry.drawing + (icon.lit ? "-lit" : ""))
                     : entry.modelData.icon
+                // qBittorrent's magnet lights its poles while downloads come
+                // in faster than a trickle, measured as the plain drawing so
+                // the two share one layout.
+                readonly property bool lit: entry.modelData.id === "qBittorrent" && Torrents.fast
+                layoutSource: icon.lit ? Theme.panel(entry.drawing) : icon.source
                 opacity: Theme.barInk(entry, Qt.rgba(1, 1, 1, 1)).a
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.fadeMs; easing.type: Easing.InOutQuad }
@@ -202,9 +207,8 @@ BarItem {
                 // pole, along beneath the gap, up the right leg. Twenty steps on
                 // the drawing's 12-unit grid, a pixel each at 1:1 (8 rows, 4
                 // columns, 8 rows), at half strength until every torrent is
-                // complete, then whole. The poles light up on their own while
-                // downloads come in faster than a trickle. Each run shows the
-                // solid magnet, measured as the outline so the two coincide.
+                // complete, then whole; the poles stay out of it. Each run shows
+                // the solid magnet, measured as the outline so the two coincide.
                 // Inside the icon, so it presses, folds and bounces with it.
                 // The grid is the drawing's own, 4 units into its 20-unit
                 // viewBox, set where FittedIcon centres the artwork: the
@@ -214,29 +218,25 @@ BarItem {
                     id: fill
                     readonly property bool mine: entry.modelData.id === "qBittorrent"
                     readonly property int steps: mine ? Math.round(20 * Math.max(0, Torrents.progress)) : 0
-                    readonly property bool lit: mine && Torrents.fast
                     readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
                     x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
                     // A run as {x, y, w, h} on the grid, empty until reached:
-                    // the left leg, the bottom, the right leg, then the poles.
+                    // the left leg, the bottom, then the right leg.
                     function run(index: int): var {
                         const n = fill.steps;
                         if (index === 0)
                             return {x: 0, y: 4, w: 4, h: Math.min(n, 8)};
                         if (index === 1)
                             return {x: 4, y: 8, w: Math.max(0, Math.min(n - 8, 4)), h: 4};
-                        if (index === 2) {
-                            const up = Math.max(0, Math.min(n - 12, 8));
-                            return {x: 8, y: 12 - up, w: 4, h: up};
-                        }
-                        return {x: index === 3 ? 0 : 8, y: 0, w: 4, h: fill.lit ? 4 : 0};
+                        const up = Math.max(0, Math.min(n - 12, 8));
+                        return {x: 8, y: 12 - up, w: 4, h: up};
                     }
 
                     Repeater {
-                        model: 5
+                        model: 3
                         delegate: Item {
                             id: run
                             required property int index
@@ -246,7 +246,7 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
-                            opacity: index > 2 || Torrents.complete ? 1 : 0.5
+                            opacity: Torrents.complete ? 1 : 0.5
                             clip: true
 
                             FittedIcon {
