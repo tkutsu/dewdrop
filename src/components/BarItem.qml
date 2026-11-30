@@ -425,7 +425,9 @@ ClickArea {
         width: size
         height: size
         radius: size / 2
-        color: Theme.badgeBg(root)
+        readonly property color ground: Theme.badgeBg(root)
+
+        color: Theme.badgeFg
         opacity: root.pinKey !== "" && root.marksPin && DrawerPins.pinned(root.pinKey) ? 1 : 0
         visible: opacity > 0
 
@@ -445,7 +447,8 @@ ClickArea {
             anchors.centerIn: parent
             text: Theme.glyph.pin
             fontSize: Theme.pinGlyphSize
-            color: Theme.badgeFg
+            color: parent.ground
+            inkColor: parent.ground
         }
     }
 

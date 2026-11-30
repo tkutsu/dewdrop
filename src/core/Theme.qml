@@ -538,10 +538,9 @@ Singleton {
     readonly property color menuText: label2
     readonly property color menuSelectionText: label
 
-    // A solid disc of the pill's own glass with a little white over it,
-    // worked out here rather than left to the compositor. The badge sits over
-    // an icon's strokes, and glass would let them up under the number or the
-    // pin. It takes the workspace mark's rim.
+    // The pill's own glass with a little white over it, worked out here
+    // rather than left to the compositor: the colour a badge's number and a
+    // pin mark's pin are drawn in, on a white disc (badgeFg).
     // A count badge samples the wallpaper under its icon's area. Pin marks
     // keep the pill's surface; outside a pill, use the wallpaper's average.
     function badgeBg(item, area) {

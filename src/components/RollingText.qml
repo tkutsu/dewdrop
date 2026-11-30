@@ -36,6 +36,9 @@ Row {
     // Counting down, the figures drop: the next one comes in from above.
     property bool countsDown: false
     property color color: Theme.fg
+    // What the figures are drawn in: the colour, lifted inside a module you
+    // can click as all bar text is (Theme.barInk), unless the owner says.
+    property color inkColor: Theme.barInk(root, root.color)
     property int fontSize: Theme.textSize
     property int weight: Theme.bodyWeight
     // Trim only the run's outer edges; keep the internal character advances.
@@ -166,6 +169,7 @@ Row {
                 trimLeft: root.tightWidth && column.index === root.text.length - 1
                 trimRight: root.tightWidth && column.index === 0
                 color: root.color
+                inkColor: root.inkColor
                 y: -column.travel * (1 - column.b)
                 scale: root.smallest + (1 - root.smallest) * column.g
                 opacity: column.g
@@ -198,6 +202,7 @@ Row {
                 trimLeft: root.tightWidth && column.index === root.text.length - 1
                 trimRight: root.tightWidth && column.index === 0
                 color: root.color
+                inkColor: root.inkColor
                 y: column.travel * column.b
                 scale: 1 - (1 - root.smallest) * column.g
                 opacity: 1 - column.g
