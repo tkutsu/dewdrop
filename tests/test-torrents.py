@@ -14,7 +14,6 @@ TORRENTS = [
     {"state": "stalledDL", "size": 100, "progress": 0.0},
     {"state": "stoppedDL", "size": 900, "progress": 0.1},
     {"state": "uploading", "size": 500, "progress": 1.0},
-    {"state": "error", "size": 1000, "progress": 0.5},
 ]
 # The second request finds every download stopped, one of them under
 # qBittorrent 4's name for it.
@@ -44,12 +43,12 @@ ShellRoot {
 
             Torrents.fetch();
             test.tryVerify(() => Torrents.progress >= 0, 4000);
-            check(Math.abs(Torrents.progress - 740 / 1800) < 1e-9 && !Torrents.halted, "progress covers every torrent but a broken one: " + Torrents.progress);
+            check(Math.abs(Torrents.progress - 150 / 400) < 1e-9 && !Torrents.halted, "progress covers active downloads only: " + Torrents.progress);
 
             Torrents.progress = -1;
             Torrents.fetch();
             test.tryVerify(() => Torrents.progress >= 0, 4000);
-            check(Torrents.halted && Math.abs(Torrents.progress - 640 / 1600) < 1e-9, "with every download stopped or paused, the fill stays, halted: " + Torrents.progress);
+            check(Torrents.halted && Math.abs(Torrents.progress - 140 / 1100) < 1e-9, "with every download stopped or paused, theirs shows, halted: " + Torrents.progress);
 
             Torrents.progress = -1;
             Torrents.conf = Torrents.conf.replace("PORT", "1");
