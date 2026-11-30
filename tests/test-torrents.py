@@ -43,8 +43,11 @@ ShellRoot {
             test.tryVerify(() => Torrents.refused, 4000);
             check(Torrents.progress === -1, "an unreachable Web UI leaves the magnet empty");
 
-            Torrents.conf = "[Preferences]\n";
-            check(!Torrents.webUi, "no Web UI keys means it is off");
+            Torrents.conf = "[Preferences]\nWebUI\\Enabled=true\nWebUI\\Port=9\n";
+            check(Torrents.webUi && Torrents.base === "http://127.0.0.1:9", "older versions' WebUI keys under [Preferences] count too");
+
+            Torrents.conf = "[AddNewTorrentDialog]\nEnabled=true\n[Preferences]\n";
+            check(!Torrents.webUi, "another section's Enabled is not the Web UI's");
             Qt.quit();
         }
     }
@@ -75,13 +78,13 @@ def main():
             copy_shell(target)
             conf = target / "config" / "qBittorrent" / "qBittorrent.conf"
             conf.parent.mkdir(parents=True, exist_ok=True)
-            conf.write_text(f"[Preferences]\nWebUI\\Enabled=true\nWebUI\\Address=127.0.0.1\nWebUI\\Port={port}\n")
+            conf.write_text(f"[AddNewTorrentDialog]\nEnabled=false\n\n[WebUI]\nAddress=127.0.0.1\nEnabled=true\nPort={port}\n")
             (target / "shell.qml").write_text(QML.replace("PORT", str(port)))
             result = subprocess.run(["qs", "-p", str(target), "--no-color"], env=shell_env(target),
                                     capture_output=True, text=True, timeout=30)
             output = result.stdout + result.stderr
             print("\n".join(line for line in output.splitlines() if "qml:" in line or "rror" in line))
-            assert output.count("PASS:") == 7 and "FAIL:" not in output, output
+            assert output.count("PASS:") == 8 and "FAIL:" not in output, output
     finally:
         server.shutdown()
 

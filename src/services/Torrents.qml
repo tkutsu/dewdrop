@@ -26,11 +26,24 @@ Singleton {
         return /[1-9]/.test(tooltip.split("\n")[0].match(/\d[\d.,]*/)?.[0] ?? "");
     }
 
-    // [Preferences] in qBittorrent's own config: whether the Web UI is on, and
-    // where. A wildcard address is reached on loopback.
+    // qBittorrent's own config: whether the Web UI is on, and where. Newer
+    // versions keep it in a [WebUI] section, older ones as WebUI\ keys under
+    // [Preferences]. A wildcard address is reached on loopback.
     property string conf: ""
     function key(name: string): string {
-        return root.conf.match(new RegExp("^WebUI\\\\" + name + "=(.*)$", "m"))?.[1]?.trim() ?? "";
+        let section = "";
+        for (const line of root.conf.split("\n")) {
+            const header = line.match(/^\s*\[(.*)\]\s*$/);
+            if (header) {
+                section = header[1];
+                continue;
+            }
+            const at = line.indexOf("=");
+            const field = line.slice(0, at).trim();
+            if (at > 0 && (section === "WebUI" && field === name || section === "Preferences" && field === "WebUI\\" + name))
+                return line.slice(at + 1).trim();
+        }
+        return "";
     }
     readonly property bool webUi: root.key("Enabled") === "true"
     readonly property string host: {
