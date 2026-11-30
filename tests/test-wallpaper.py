@@ -234,12 +234,18 @@ ShellRoot {
     Window {
         id: fixtureWindow
         visible: true; width: 584; height: body.implicitHeight + 24; color: '#171717'
-        Column {
-            id: body
-            x: 12; y: 12; width: 560; spacing: 12
-            WallpaperGrid { id: grid; width: parent.width }
-            WallpaperFraming { id: framing; width: parent.width }
-            Loader { id: colour; width: parent.width; active: false; sourceComponent: WallpaperColour { width: colour.width } }
+        // A page that scrolls, as the settings window's does.
+        Flickable {
+            id: page
+            anchors.fill: parent
+            contentHeight: body.implicitHeight + 600
+            Column {
+                id: body
+                x: 12; y: 12; width: 560; spacing: 12
+                WallpaperGrid { id: grid; width: parent.width }
+                WallpaperFraming { id: framing; width: parent.width }
+                Loader { id: colour; width: parent.width; active: false; sourceComponent: WallpaperColour { width: colour.width } }
+            }
         }
         TestCase { id: test; when: false
             function check(ok, message) { if (!ok) throw new Error(message); }
@@ -307,6 +313,23 @@ ShellRoot {
                 mouseWheel(area, area.width / 2, area.height / 2, 0, -120);
                 wait(50);
                 check(Math.abs(Wallpaper.parallaxY - 0.25) < 0.02, 'the framing leaves the wheel alone');
+                // A grabbed picture or zoom knob keeps its drag: the page
+                // under it never scrolls.
+                page.contentY = 0;
+                mousePress(area, area.width / 2, area.height * 0.2);
+                for (let step = 1; step <= 12; step++)
+                    mouseMove(area, area.width / 2, area.height * (0.2 + step * 0.05));
+                mouseRelease(area, area.width / 2, area.height * 0.8);
+                check(page.contentY === 0 && Math.abs(Wallpaper.parallaxY - 0.8) < 0.02, 'dragging the picture moves the frame, not the page: contentY ' + page.contentY + ', y ' + Wallpaper.parallaxY);
+                const zoomFrom = Settings.wallpaperParallaxZoom;
+                mousePress(zoom, zoom.width / 2, zoom.height / 2);
+                for (let step = 1; step <= 12; step++)
+                    mouseMove(zoom, zoom.width / 2 + step * 4, zoom.height / 2);
+                mouseRelease(zoom, zoom.width / 2 + 48, zoom.height / 2);
+                check(page.contentY === 0 && framing.zoom !== zoomFrom, 'dragging the zoom track zooms, not the page: contentY ' + page.contentY);
+                tryVerify(() => Settings.wallpaperParallaxZoom === framing.zoom, 1000);
+                Settings.set('wallpaperParallaxZoom', zoomFrom);
+                wait(500);
 
                 // The colour: the switch's other half, a code and three tracks.
                 Wallpaper.setMonochrome(true);

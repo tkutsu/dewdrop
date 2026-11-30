@@ -330,6 +330,9 @@ Item {
 
         anchors.fill: parent
         cursorShape: Qt.ArrowCursor
+        // A held knob keeps the drag, even one that runs up and down (the
+        // wallpaper's zoom): a list or page under it never scrolls instead.
+        preventStealing: true
 
         function seek(x) {
             root.moved(Math.max(0, Math.min(1, x / root.width)));

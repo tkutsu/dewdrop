@@ -131,6 +131,8 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            // A grabbed picture keeps the drag; the page it sits on stays put.
+            preventStealing: true
 
             function seek(y) {
                 Wallpaper.setParallaxY(Math.max(0, Math.min(1, y / height)));
