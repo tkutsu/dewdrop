@@ -197,26 +197,54 @@ BarItem {
                     Translate { y: entry.shift }
                 ]
 
-                // qBittorrent's magnet fills from the bottom as its downloads
-                // come in, a whole row of the ink at a time: the solid magnet,
-                // measured as the outline so the two coincide, shown below the
-                // line. Inside the icon, so it presses, folds and bounces with it.
+                // qBittorrent's magnet fills as its downloads come in, the way
+                // water runs through a U-tube: down the left leg from under its
+                // pole, along beneath the gap, up the right leg. Twenty steps on
+                // the drawing's 12-unit grid, a pixel each at 1:1 (8 rows, 4
+                // columns, 8 rows); the poles stay open. Each run shows the solid
+                // magnet, measured as the outline so the two coincide. Inside the
+                // icon, so it presses, folds and bounces with it.
                 Item {
                     id: fill
                     readonly property real progress: entry.modelData.id === "qBittorrent" ? Torrents.progress : -1
-                    readonly property int inkTop: icon.inkBottom - Math.round(icon.drawn * icon.extent)
-                    readonly property int rows: Math.round((icon.inkBottom - inkTop) * Math.max(0, progress))
-                    visible: !entry.glyph && rows > 0
-                    y: icon.inkBottom - rows
-                    width: icon.width
-                    height: rows
-                    clip: true
+                    readonly property int steps: Math.round(20 * Math.max(0, progress))
+                    readonly property real unit: icon.drawn * icon.extent / 12
+                    visible: !entry.glyph && steps > 0
+                    x: icon.inkX
+                    y: icon.inkBottom - Math.round(12 * unit)
 
-                    FittedIcon {
-                        y: -fill.y
-                        source: fill.visible ? Theme.panel("qbittorrent-tray-full") : ""
-                        layoutSource: icon.layoutSource
-                        ink: Theme.iconInk
+                    // A run as {x, y, w, h} on the grid, empty until reached.
+                    function run(index: int): var {
+                        const n = fill.steps;
+                        if (index === 0)
+                            return {x: 0, y: 4, w: 4, h: Math.min(n, 8)};
+                        if (index === 1)
+                            return {x: 4, y: 8, w: Math.max(0, Math.min(n - 8, 4)), h: 4};
+                        const up = Math.max(0, Math.min(n - 12, 8));
+                        return {x: 8, y: 12 - up, w: 4, h: up};
+                    }
+
+                    Repeater {
+                        model: 3
+                        delegate: Item {
+                            id: run
+                            required property int index
+                            readonly property var r: fill.run(index)
+                            x: Math.round(r.x * fill.unit)
+                            y: Math.round(r.y * fill.unit)
+                            width: Math.round((r.x + r.w) * fill.unit) - x
+                            height: Math.round((r.y + r.h) * fill.unit) - y
+                            visible: width > 0 && height > 0
+                            clip: true
+
+                            FittedIcon {
+                                x: -fill.x - run.x
+                                y: -fill.y - run.y
+                                source: run.visible ? Theme.panel("qbittorrent-tray-full") : ""
+                                layoutSource: icon.layoutSource
+                                ink: Theme.iconInk
+                            }
+                        }
                     }
                 }
             }
