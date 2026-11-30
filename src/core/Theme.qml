@@ -653,6 +653,11 @@ Singleton {
     }
     readonly property int fadeMs: 200         // transition: 0.2s ease-in-out
 
+    // The bar materializing as the shell starts (Bar.materialized). Longer
+    // than a fade: the glass's refraction comes up behind the fade, and at
+    // a fifth of a second the two read as one blink.
+    readonly property int materializeMs: 340
+
     // The left pill coming and going as a bubble (Workspaces.pop) on the
     // bouncy spring, whose overshoot the drawing scales down; then the burst,
     // quicker than it came.

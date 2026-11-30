@@ -14,15 +14,23 @@ import qs.src.services as Services
 PanelWindow {
     id: bar
 
-    // Fade the complete bar in place while its initial layout settles.
-    contentItem.opacity: 0
+    // The bar materializes where it rests, the way Liquid Glass comes on
+    // screen: the pills fade in, their contents grow the last few percent
+    // to size and the glass's refraction comes up, so the glass condenses
+    // in place rather than arriving from anywhere. Nothing came or went, so
+    // nothing travels or bounces; the bubble and the drops are for that.
+    // Reduce Motion shows the bar at once.
+    property real materialized: 0
+    readonly property real materialZoom: 0.96 + 0.04 * bar.materialized
+    readonly property real materialBend: Theme.glassBend * bar.materialized * bar.materialized
+    contentItem.opacity: bar.materialized
     NumberAnimation {
-        target: bar.contentItem
-        property: "opacity"
+        target: bar
+        property: "materialized"
         from: 0
         to: 1
-        duration: Theme.reduceMotion ? 0 : Theme.fadeMs
-        easing.type: Easing.InOutQuad
+        duration: Theme.reduceMotion ? 0 : Theme.materializeMs
+        easing.type: Easing.OutCubic
         running: true
     }
 
@@ -197,6 +205,8 @@ PanelWindow {
 
             side: Pill.Side.Left
             backdrop: wallpaperImage
+            glassBend: bar.materialBend
+            contentZoom: bar.materialZoom
 
             Workspaces {
                 id: workspaces
@@ -288,6 +298,7 @@ PanelWindow {
             width: bar.width
             height: bar.height
             backdrop: wallpaperImage
+            bend: bar.materialBend
             box0: bar.clockGlass
             box1: bar.recordingDrop
             box2: bar.musicDrop
@@ -315,6 +326,7 @@ PanelWindow {
             width: bar.width
             height: bar.height
             backdrop: wallpaperImage
+            bend: bar.materialBend
             box0: bar.clockGlass
             box1: bar.countdownDrop
             box2: bar.alarmDrop
@@ -337,6 +349,7 @@ PanelWindow {
 
         drawsSlab: false
         backdrop: wallpaperImage
+        contentZoom: bar.materialZoom
         side: Pill.Side.Centre
         moduleGap: rightPill.moduleGap
         place: "centre"
@@ -824,6 +837,8 @@ PanelWindow {
 
         side: Pill.Side.Right
         backdrop: wallpaperImage
+        glassBend: bar.materialBend
+        contentZoom: bar.materialZoom
         place: "right"
         reorderPeer: clockPill
         transferableKeys: ModulePlaces.movable

@@ -129,6 +129,9 @@ Item {
     // that they can flow into each other; those keep only their contents, and
     // fade them by `contentOpacity` as the glass under them runs away.
     property bool drawsSlab: true
+    // How strongly that slab bends the wallpaper (Liquid.bend), for the bar
+    // to bring up as it materializes.
+    property real glassBend: Theme.glassBend
     property real contentOpacity: 1
     property real contentScale: 1
     property real contentZoom: 1
@@ -305,6 +308,7 @@ Item {
             anchors.fill: parent
             anchors.margins: -Theme.barInset
             backdrop: root.backdrop
+            bend: root.glassBend
             box0: Qt.vector4d(Theme.barInset, Theme.barInset, slab.width, slab.height)
             rimFrom: Theme.barInset
             rimTo: Theme.barInset + slab.height

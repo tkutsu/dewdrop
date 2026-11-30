@@ -38,11 +38,15 @@ ShellRoot {
                     why + ': x=' + pill.x + ', target=' + Math.round(host.width / 2 - pill.centreAt));
             }
             function run() {
-                if (Theme.reduceMotion)
-                    check(bar.contentItem.opacity === 1, 'Reduce Motion skips the startup fade');
-                else
+                if (Theme.reduceMotion) {
+                    check(bar.contentItem.opacity === 1 && bar.materialZoom === 1 && bar.materialBend === Theme.glassBend,
+                        'Reduce Motion shows the bar at once');
+                } else {
                     check(bar.contentItem.opacity > 0 && bar.contentItem.opacity < 1,
                         'the complete bar fades in at startup');
+                    check(bar.materialZoom > 0.96 && bar.materialZoom < 1, 'contents grow the last few percent to size');
+                    check(bar.materialBend >= 0 && bar.materialBend < Theme.glassBend, 'the glass bends less while it materializes');
+                }
                 host.width = 1800;
                 wait(20);
                 centred('initial window sizing must not slide the centre pill from the left');
@@ -52,6 +56,7 @@ ShellRoot {
                 check(pill.scale === 1 && bar.contentItem.scale === 1, 'startup does not scale the bar');
                 wait(Theme.startMs + 50);
                 check(bar.contentItem.opacity === 1, 'startup fade finishes fully visible');
+                check(bar.materialZoom === 1 && bar.materialBend === Theme.glassBend, 'the bar materializes onto its resting zoom and glass');
                 Settings.user = {reduceMotion: false};
                 pill.centreAt = 150;
                 wait(30);
@@ -79,7 +84,7 @@ ShellRoot {
 
 def main():
     source = (ROOT / "src/bar/Bar.qml").read_text()
-    fade = source[source.index('    // Fade the complete bar'):source.index('    readonly property var drops:')]
+    fade = source[source.index('    // The bar materializes where it rests'):source.index('    readonly property var drops:')]
     for reduced in (False, True):
         run(fade, reduced)
 

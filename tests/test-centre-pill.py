@@ -47,6 +47,8 @@ import qs.src.modules
 import qs.src.services as Services
 ShellRoot {
     id: bar
+    property real materialZoom: 1
+    property real materialBend: Theme.glassBend
     QtObject { id: countdown; property real reveal: 0; property string shownGlyph: ""; property bool stowed: true; property bool settled: false; property bool iconInCentre: false; property bool dismissed: false; property Item mergedIcon: null; property var iconHandoff: ({progress: 1, targetX: 0}); function expand() {} }
     QtObject { id: alarm; property real reveal: 0; property string shownGlyph: ""; property bool stowed: true; property bool settled: false; property bool iconInCentre: false; property bool dismissed: false; property Item mergedIcon: null; property var iconHandoff: ({progress: 1, targetX: 0}); function expand() {} }
     function check(ok, why) { if (!ok) throw Error(why); }
