@@ -55,6 +55,27 @@ OverlayWindow {
     // to turn off.
     readonly property bool pictures: Wallpaper.files.length > 0
 
+    // The list's rows. The pages are rebuilt whole on any change, and
+    // ScriptModel matches rebuilt objects by position, so a row unfolding
+    // mid-page read as every row under it changing. The model holds one
+    // object per entry id instead, kept for as long as the window is, so a
+    // page with a row more is an insert where that row is: the rows round
+    // it keep their delegates and slide (the list's transitions). Each
+    // delegate shows its entry from `live`, which follows the pages.
+    readonly property var live: {
+        const out = {};
+        for (const e of root.entries)
+            out[e.id] = e;
+        return out;
+    }
+    // Filled in place, never reassigned, so reading it is no dependency.
+    readonly property var kept: ({})
+    readonly property var rows: root.entries.map(e => {
+        if (!root.kept[e.id])
+            root.kept[e.id] = { id: e.id };
+        return root.kept[e.id];
+    })
+
     // --- the keys ------------------------------------------------------------
     // The search keeps the keys while you type. With it empty, Up and Down
     // walk the tabs and Right goes over to the page; with words in it, Left
@@ -597,25 +618,26 @@ OverlayWindow {
                     ]
                 },
                 {
-                    title: "Wallpaper",
-                    rows: [
-                        { type: "text", id: "wallpaperDir", title: "Image Folder", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
-                        { type: "wallpapers", id: "wallpaperPicture", title: "Picture", keywords: "image background thumbnails" },
-                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.", tooltip: "Reduce Motion keeps it still.",
-                            get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
-                        // What only Parallax or Monochrome uses unfolds under its switch.
-                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "Framing", text: "Press or drag on the picture to move it up or down. The track beside it zooms.",
-                            keywords: "parallax zoom crop height" }] : []),
-                        { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "A flat colour instead of a picture.",
-                            enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
-                        ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", keywords: "hex hue saturation value" }] : [])
-                    ]
-                },
-                {
                     title: "Bar",
                     rows: [
                         { type: "slider", id: "pillDarkness", title: "Darken Pills", keywords: "dark darkness tint opacity glass", tooltip: "0% is the standard glass, 100% a solid dark pill. Popups keep their own glass.",
                             from: 0, to: 100, step: 5, format: v => v + "%", get: () => Math.round(Settings.pillDarkness * 100), set: v => Settings.set("pillDarkness", v) }
+                    ]
+                },
+                {
+                    title: "Wallpaper",
+                    rows: [
+                        // What only Monochrome or Parallax uses unfolds under its switch.
+                        { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "A flat colour instead of a picture.",
+                            enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
+                        ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", keywords: "hex hue saturation value" }] : []),
+                        { type: "text", id: "wallpaperDir", title: "Image Folder", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
+                        // The thumbnails speak for themselves, so no title over them.
+                        { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
+                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.", tooltip: "Reduce Motion keeps it still.",
+                            get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
+                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "Framing", text: "Press or drag on the picture to move it up or down. The track beside it zooms.",
+                            keywords: "parallax zoom crop height" }] : [])
                     ]
                 },
                 // Only while it is missing: the bar asks for Themis by name
@@ -1236,16 +1258,72 @@ OverlayWindow {
                     Accessible.name: "Settings page"
                 }
 
-                // A page, and a new search, start at their top.
+                // A page, and a new search, start at their top, and swap
+                // their rows without the motion below.
                 Connections {
                     target: root
 
                     function onPageChanged(): void {
-                        Qt.callLater(list.resetPosition);
+                        list.swap();
                     }
 
                     function onQueryChanged(): void {
-                        Qt.callLater(list.resetPosition);
+                        list.swap();
+                    }
+                }
+
+                function swap(): void {
+                    list.swapping = true;
+                    swapped.restart();
+                    Qt.callLater(list.resetPosition);
+                }
+
+                // Rows that come and go while the page stays (what a switch
+                // unfolds, PIN Mode's warning) fade in and out, and the rows
+                // under them slide to make room; under Reduce Motion they
+                // only fade. The view sets its transitions up at its next
+                // layout, which comes after `swapping` is set.
+                property bool swapping: false
+
+                Timer {
+                    id: swapped
+                    interval: 250
+                    onTriggered: list.swapping = false
+                }
+
+                add: Transition {
+                    enabled: !list.swapping
+                    NumberAnimation {
+                        property: "opacity"
+                        from: 0
+                        to: 1
+                        duration: Theme.fadeMs
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                remove: Transition {
+                    enabled: !list.swapping
+                    NumberAnimation {
+                        property: "opacity"
+                        to: 0
+                        duration: Theme.fadeMs / 2
+                        easing.type: Easing.InOutQuad
+                    }
+                }
+
+                displaced: Transition {
+                    enabled: !list.swapping && !Theme.reduceMotion
+                    NumberAnimation {
+                        property: "y"
+                        duration: Theme.fadeMs
+                        easing.type: Easing.InOutQuad
+                    }
+                    // An entry caught mid-fade by another change ends whole.
+                    NumberAnimation {
+                        property: "opacity"
+                        to: 1
+                        duration: Theme.fadeMs
                     }
                 }
 
@@ -1258,8 +1336,7 @@ OverlayWindow {
                 }
 
                 model: ScriptModel {
-                    values: root.entries
-                    objectProp: "id"
+                    values: root.rows
                 }
 
                 // Whom a page's data comes from, after its last row at the
@@ -1289,26 +1366,33 @@ OverlayWindow {
 
                     required property var modelData
 
+                    // The entry as the pages have it now, and the last one
+                    // while it fades out after leaving them.
+                    readonly property var current: root.live[entry.modelData.id] ?? null
+                    property var shown: current
+                    onCurrentChanged: if (current)
+                        shown = current
+
                     width: list.width
-                    sourceComponent: modelData.heading !== undefined ? heading
-                        : modelData.setting.type === "location" ? weatherLocation
-                        : modelData.setting.type === "notice" ? notice : row
+                    sourceComponent: shown.heading !== undefined ? heading
+                        : shown.setting.type === "location" ? weatherLocation
+                        : shown.setting.type === "notice" ? notice : row
 
                     // The flashed section's band, drawn a piece per entry: the
                     // heading's rounds its top, the last row's its foot.
                     Rectangle {
-                        readonly property bool head: entry.modelData.heading !== undefined
+                        readonly property bool head: entry.shown.heading !== undefined
                         readonly property int air: 6
 
                         z: -1
                         visible: opacity > 0
-                        opacity: root.flashes(entry.modelData) ? root.flashLevel : 0
+                        opacity: root.flashes(entry.shown) ? root.flashLevel : 0
                         y: head ? (entry.item?.topPadding ?? 0) - air : 0
                         width: parent.width
-                        height: entry.height - y + (entry.modelData.last ? air : 0)
+                        height: entry.height - y + (entry.shown.last ? air : 0)
                         topLeftRadius: head ? Theme.selectionRadius : 0
                         topRightRadius: topLeftRadius
-                        bottomLeftRadius: entry.modelData.last ? Theme.selectionRadius : 0
+                        bottomLeftRadius: entry.shown.last ? Theme.selectionRadius : 0
                         bottomRightRadius: bottomLeftRadius
                         color: Theme.selection
                     }
@@ -1322,7 +1406,7 @@ OverlayWindow {
                         id: notice
                         SettingNotice {
                             width: list.width
-                            setting: entry.modelData.setting
+                            setting: entry.shown.setting
                         }
                     }
 
@@ -1336,21 +1420,21 @@ OverlayWindow {
                             // Whole pixels, so a flashed section's band meets
                             // its first row without a seam.
                             height: Math.ceil(implicitHeight)
-                            topPadding: entry.modelData.id === root.entries[0]?.id ? 0 : 24
+                            topPadding: entry.shown.id === root.entries[0]?.id ? 0 : 24
                             bottomPadding: 6
                             spacing: 3
 
                             PopupText {
                                 x: Theme.popupInset
-                                text: entry.modelData.heading
+                                text: entry.shown.heading
                                 font.weight: Font.DemiBold
                             }
 
                             PopupText {
                                 x: Theme.popupInset
                                 width: list.width - Theme.popupInset * 2
-                                visible: !!entry.modelData.text
-                                text: entry.modelData.text
+                                visible: !!entry.shown.text
+                                text: entry.shown.text
                                 wrapMode: Text.Wrap
                                 color: Theme.label2
                                 font.pixelSize: Theme.captionSize
@@ -1364,7 +1448,7 @@ OverlayWindow {
 
                         SettingRow {
                             width: list.width
-                            setting: entry.modelData.setting
+                            setting: entry.shown.setting
                         }
                     }
                 }

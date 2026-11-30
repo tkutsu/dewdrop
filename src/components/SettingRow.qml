@@ -9,7 +9,7 @@ import qs.src.core
 //   type      "toggle", "choice", "dropdown", "slider", "text", "list" or
 //             "shortcuts"; "info" for words alone. ("notice", a caution
 //             card above a setting, is SettingNotice's.)
-//   title     its name
+//   title     its name; empty for a full-width control that needs none
 //   text      what it does, optional
 //   tooltip   extra help shown on info-icon hover, optional
 //   needs     { feature, programs }: what it is missing, with an Install
@@ -83,8 +83,11 @@ Item {
     readonly property bool listControl: ["list", "shortcuts", "wallpapers", "framing", "colour"].includes(root.kind)
     readonly property bool stacked: root.listControl || control.implicitWidth > (root.width - root.lead - 24) / 2
 
+    // Words above a stacked control, when it has any.
+    readonly property int wordsRoom: words.implicitHeight > 0 ? words.implicitHeight + 8 : 0
+
     implicitHeight: Math.max(28, words.implicitHeight + (root.note || needs.visible ? 12 : 8),
-        root.stacked ? words.implicitHeight + control.height + 20 : control.height + 12)
+        root.stacked ? root.wordsRoom + control.height + 12 : control.height + 12)
 
     Rectangle {
         anchors.fill: parent
@@ -153,6 +156,7 @@ Item {
         Item {
             width: parent.width
             height: Math.max(title.implicitHeight, info.visible ? info.height : 0)
+            visible: !!root.setting.title
 
             PopupText {
                 id: title
@@ -221,7 +225,7 @@ Item {
         id: control
 
         x: root.stacked ? root.lead : root.width - width - Theme.popupInset
-        y: root.stacked ? words.y + words.height + 8 : Math.round((root.height - height) / 2)
+        y: root.stacked ? words.y + root.wordsRoom : Math.round((root.height - height) / 2)
         width: root.listControl ? root.width - root.lead - Theme.popupInset : Math.min(implicitWidth, root.width - root.lead - Theme.popupInset)
         // Created with its setting already in hand, so it starts in its
         // state instead of springing there from empty as a page opens.

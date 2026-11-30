@@ -165,6 +165,29 @@ ShellRoot {
             Wallpaper.current = ""; Wallpaper.color = "#123456"; wait(30);
             check(!hits("parallax zoom").includes("wallpaperFraming") && hits("wallpaper hue").includes("wallpaperColour"), "a colour folds the framing and unfolds its own tracks");
             Wallpaper.parallax = false; Wallpaper.color = ""; wait(30);
+
+            // Appearance: Bar over Wallpaper, Monochrome first, the thumbnails untitled.
+            check(sections("Appearance").startsWith("Fonts|Bar|Wallpaper"), "Bar sits over Wallpaper: " + sections("Appearance"));
+            const wallRows = () => menu.pages.find(p => p.title === "Appearance").sections.find(s => s.title === "Wallpaper").rows.map(r => r.id).join("|");
+            check(wallRows() === "wallpaperMonochrome|wallpaperDir|wallpaperPicture|wallpaperParallax", "Monochrome heads the wallpaper rows: " + wallRows());
+            menu.query = ""; menu.page = menu.pages.findIndex(p => p.title === "Appearance"); wait(40);
+            const entry = id => find(menu.contentItem, i => i.modelData?.id === "Appearance/" + id && i.item);
+            check(entry("wallpaperDir")?.opacity === 1, "a new page shows its rows at once");
+            wait(300);
+            check(find(entry("wallpaperPicture"), i => i.text === "Picture") === null && hits("picture").includes("wallpaperPicture"), "the thumbnails have no title, and search still finds them");
+            menu.query = ""; wait(400);
+            // A row unfolding fades in while the rows under it slide down.
+            const folder = entry("wallpaperDir"), folderY = folder.y;
+            Wallpaper.color = "#123456"; wait(60);
+            const colourEntry = entry("wallpaperColour");
+            check(colourEntry && colourEntry.opacity > 0 && colourEntry.opacity < 1, "the unfolding colour fades in: " + colourEntry?.opacity);
+            check(folder.y > folderY && folder.y < colourEntry.y + colourEntry.height, "the folder row slides down rather than jumping: " + folderY + " -> " + folder.y);
+            wait(400);
+            check(colourEntry.opacity === 1 && Math.abs(folder.y - (colourEntry.y + colourEntry.height)) < 1, "and both settle");
+            Wallpaper.color = ""; wait(60);
+            check(folder.y > folderY && folder.y < colourEntry.y + colourEntry.height, "a folding row's place closes smoothly: " + folder.y);
+            wait(400);
+            check(folder.y === folderY, "and the folder row is back where it was");
             Settings.set("wallpaperParallaxZoom", 1.22);
             menu.connectedScreens = [];
             check(!row("screens").enabled, "display selection is disabled when no connected display is known");
