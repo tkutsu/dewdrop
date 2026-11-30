@@ -46,7 +46,7 @@ PanelWindow {
     readonly property var activeWorkspace: root.monitor?.activeWorkspace ?? null
     // Parallax zooms in to leave room to pan. Each layer keeps the zoom it was
     // adopted with, so switching parallax crossfades like a new wallpaper.
-    // Reduce motion turns parallax off whatever the wallpaper popup says.
+    // Reduce motion turns parallax off whatever Settings says.
     readonly property bool parallax: Wallpaper.parallax && !Theme.reduceMotion
     readonly property real wantedZoom: root.parallax ? Settings.wallpaperParallaxZoom : 1
 

@@ -86,7 +86,6 @@ Singleton {
     readonly property string terminal: Tools.terminal
     readonly property string editor: root.values.editor || Quickshell.env("EDITOR") || "nvim"
     readonly property string fileManager: root.values.fileManager ?? ""
-    readonly property string screenshotCommand: (root.values.screenshotCommand ?? "").trim()
     readonly property string updateCommand: (root.values.updateCommand ?? "").trim() || root.upgradeFallback
     // The first package manager installed upgrades, yay and paru with the AUR.
     readonly property string upgradeFallback: [

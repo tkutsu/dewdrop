@@ -242,7 +242,7 @@ PanelWindow {
     // end instead, where they trade places the way the media notes do on its
     // left (fusedModules).
     readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds, downloads,
-        satty, idle, wallpaper, night, sys, settings, drives, energy, bluetooth, network, tray, language]
+        idle, night, sys, settings, drives, energy, bluetooth, network, tray, language]
     // The bell, timers and alarms have no mode: like the media notes they come
     // out while they have something going, and are absent otherwise, open
     // drawer or not.
@@ -892,21 +892,9 @@ PanelWindow {
             stowed: !showsClosed && !drawer.out
             marksPin: drawer.out
         }
-        Satty {
-            id: satty
-            pinKey: "satty"
-            stowed: !showsClosed && !drawer.out
-            marksPin: drawer.out
-        }
         IdleInhibit {
             id: idle
             pinKey: "idle"
-            stowed: !showsClosed && !drawer.out
-            marksPin: drawer.out
-        }
-        Wallpaper {
-            id: wallpaper
-            pinKey: "wallpaper"
             stowed: !showsClosed && !drawer.out
             marksPin: drawer.out
         }

@@ -503,8 +503,8 @@ Singleton {
         return Qt.rgba(lift(c.r), lift(c.g), lift(c.b), c.a);
     }
 
-    // Outlines round a thing you can pick — the wallpaper popup's thumbnails
-    // and swatch: none, or `outline`, at rest, `outlineHover` under the
+    // Outlines round a thing you can pick — the wallpaper thumbnails and the
+    // colour swatch: none, or `outline`, at rest, `outlineHover` under the
     // pointer, and `fg` once it is the one on screen.
     readonly property color outline: Qt.rgba(1, 1, 1, 0.3)
     readonly property color outlineHover: Qt.rgba(1, 1, 1, 0.5)
@@ -851,8 +851,6 @@ Singleton {
         file: "\u{f0224}",
         folder: "\u{f0256}",
 
-        satty: "\u{f0d5d}",           // nf-md-camera_outline
-        wallpaper: "\u{f0e09}",
         window: "\u{f4c3}",           // workspace taskbar fallback
 
         // Caffeine: the outlined cup, struck through while the screen may

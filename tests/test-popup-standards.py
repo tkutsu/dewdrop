@@ -17,7 +17,7 @@ STANDARD = ["LanguagePopup", "NetworkPopup", "BluetoothPopup", "AudioPopup", "Di
             "DrivesPopup", "EnergyPopup", "PrivacyPopup", "CaffeinePopup", "Calendar"]
 AT_LEAST = []
 WIDE = ["NotificationsPopup", "TasksPopup", "EmailPopup", "FeedsPopup", "ClockPopup"]
-OWN = ["WeatherPopup", "WallpaperPopup", "MusicPopup", "SysPopup", "UpdatesPopup",
+OWN = ["WeatherPopup", "MusicPopup", "SysPopup", "UpdatesPopup",
        "AudioLevelPopup", "BrightnessLevelPopup"]
 ALL = STANDARD + AT_LEAST + WIDE + OWN
 

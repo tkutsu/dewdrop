@@ -233,114 +233,109 @@ import qs.src.services
 ShellRoot {
     Window {
         id: fixtureWindow
-        visible: true; width: popup.width + 24; height: popup.height + 24; color: '#171717'
-        WallpaperPopup { id: popup; x: 12; y: 12 }
+        visible: true; width: 584; height: body.implicitHeight + 24; color: '#171717'
+        Column {
+            id: body
+            x: 12; y: 12; width: 560; spacing: 12
+            WallpaperGrid { id: grid; width: parent.width }
+            WallpaperFraming { id: framing; width: parent.width }
+            Loader { id: colour; width: parent.width; active: false; sourceComponent: WallpaperColour { width: colour.width } }
+        }
         TestCase { id: test; when: false
             function check(ok, message) { if (!ok) throw new Error(message); }
-            function bounds(item) {
-                const a = item.mapToItem(popup, 0, 0), b = item.mapToItem(popup, item.width, item.height);
+            function bounds(item, within) {
+                const a = item.mapToItem(within, 0, 0), b = item.mapToItem(within, item.width, item.height);
                 return Qt.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
             }
-            function buttons(item, found) {
-                if (item.label !== undefined && item.tapped !== undefined) found[item.label.toLowerCase()] = item;
-                if (item.checked !== undefined && item.toggled !== undefined) found[item.name.toLowerCase()] = item;
-                if (item.fullHeight !== undefined) found.framing = item;
+            function find(item, found) {
+                if (item.snapMode !== undefined && item.cellWidth !== undefined) found.view = item;
                 if (item.cursorShape === Qt.OpenHandCursor) found.frameArea = item;
-                if (item.snapMode !== undefined && item.cellWidth !== undefined) found.grid = item;
                 if (item.name === 'Parallax zoom' && item.moved !== undefined) found.zoom = item;
+                if (item.name === 'Wallpaper H' && item.moved !== undefined) found.hue = item;
                 if (item.text?.endsWith('%')) found.readout = item;
-                if (item.text === 'Parallax zoom') found.zoomLabel = item;
-                for (const child of item.children) buttons(child, found);
+                if (item.keyFocus !== undefined && item.setting?.title === 'Wallpaper colour code') found.code = item;
+                for (const child of item.children) find(child, found);
             }
             function run() {
                 tryVerify(() => Wallpaper.restored, 5000);
-                // The framing shows a picture, so put one up.
                 Wallpaper.show(0);
                 wait(100);
                 const controls = {};
-                buttons(popup, controls);
-                check(popup.width === popup.bodyWidth + Theme.popupPadding * 2, 'trailing thumbnail gap does not widen the popup');
-                const gridBounds = bounds(controls.grid);
-                check(Math.abs(gridBounds.x + popup.gridWidth / 2 - popup.width / 2) < 0.5, 'visible thumbnails have equal frame insets');
-                check(controls.parallax && controls.monochrome && !controls.drift, 'parallax and monochrome sections have switches, and drift is gone');
-                mouseClick(controls.parallax, controls.parallax.width / 2, controls.parallax.height / 2);
-                check(!Wallpaper.parallax && !controls.parallax.on, 'parallax switch turns off');
-                mouseClick(controls.parallax, controls.parallax.width / 2, controls.parallax.height / 2);
-                check(Wallpaper.parallax && controls.parallax.on, 'parallax switch turns on');
-                const framing = controls.framing, area = controls.frameArea;
-                tryVerify(() => framing.height === framing.fullHeight && framing.opacity === 1, 1000);
-                check(waitForPolish(fixtureWindow), 'framing layout settles before measuring the reserved height');
-                const zoom = controls.zoom, readout = controls.readout;
-                check(zoom && readout && !controls.zoomLabel, 'zoom shows only its percentage');
-                const track = bounds(zoom), picture = bounds(area);
-                check(Math.abs(picture.x + picture.width / 2 - popup.width / 2) < 0.5, 'wallpaper preview itself is centered');
-                check(track.height > track.width && track.x + track.width < picture.x, 'zoom track is vertical to the left of the preview');
-                check(track.x >= 6, 'zoom track fits the wallpaper popup');
-                const hint = bounds(readout);
-                const knob = zoom.mapToItem(popup, zoom.knobX, zoom.height / 2);
+                find(body, controls);
+                const view = controls.view;
+
+                // The thumbnails fill the row in whole cells and put a picture up.
+                const filled = grid.columns * grid.cellWidth + (grid.columns - 1) * grid.gap;
+                check(grid.columns === 5 && filled <= 560 && filled > 560 - grid.columns, 'thumbnails fill the row in whole pixels: ' + grid.columns + ' x ' + grid.cellWidth);
+                check(!view.interactive, 'a short library does not scroll');
+                const second = view.itemAtIndex(1);
+                mouseClick(second, second.width / 2, second.height / 2);
+                check(Wallpaper.current === Wallpaper.files[1] && second.current, 'a click on a thumbnail puts it on screen');
+                Wallpaper.show(0);
+                const files = Wallpaper.files.slice();
+                Wallpaper.files = Array.from({length: 10}, () => files[0]);
+                wait(50);
+                view.positionViewAtIndex(9, GridView.Contain);
+                check(!view.interactive && view.contentY === 0, 'two full rows keep the top row whole');
+                Wallpaper.files = Array.from({length: 30}, () => files[0]);
+                wait(50);
+                check(view.interactive && view.height === 3 * view.cellHeight - 4 && grid.height === view.height, 'a long library scrolls inside three rows');
+                view.positionViewAtIndex(29, GridView.Contain);
+                check(view.contentY === 3 * view.cellHeight, 'the last row of a long library ends flush with the view: ' + view.contentY);
+                Wallpaper.files = files;
+                wait(50);
+
+                // The framing: a vertical zoom track, then the picture.
+                const zoom = controls.zoom, readout = controls.readout, area = controls.frameArea;
+                check(zoom && readout && area, 'framing has its zoom track, readout and picture');
+                const track = bounds(zoom, framing), picture = bounds(area, framing);
+                check(track.height > track.width && track.x + track.width < picture.x && picture.x + picture.width <= framing.width, 'zoom track is vertical to the left of the picture');
+                const hint = bounds(readout, framing);
+                const knob = zoom.mapToItem(framing, zoom.knobX, zoom.height / 2);
                 check(hint.x + hint.width < track.x && Math.abs(hint.y + hint.height / 2 - knob.y) < 0.5 && readout.text === '108%', 'zoom percentage sits beside the knob');
                 check(readout.font.pixelSize === Theme.footnoteSize && ['r', 'g', 'b', 'a'].every(k => Math.abs(readout.color[k] - Theme.label2[k]) < 1 / 255), 'zoom percentage uses the gray hint style');
-                check(hint.x >= 6, 'zoom hint fits the wallpaper popup');
                 const originalZoom = Settings.wallpaperParallaxZoom;
                 mouseClick(zoom, zoom.width - 1, zoom.height / 2);
                 check(readout.text === '130%' && framing.zoom === 1.3, 'top of vertical track previews maximum zoom');
-                check(bounds(readout).y < hint.y && bounds(readout).y >= picture.y, 'zoom percentage follows the knob upward and stays inside the preview');
                 tryCompare(Settings, 'wallpaperParallaxZoom', 1.3, 1000);
                 mouseClick(zoom, 1, zoom.height / 2);
                 tryCompare(Settings, 'wallpaperParallaxZoom', 1, 1000);
-                check(readout.text === '100%', 'bottom of vertical track selects minimum zoom');
-                check(bounds(readout).y > hint.y && bounds(readout).y + readout.height <= picture.y + picture.height, 'zoom percentage follows the knob downward and stays inside the preview');
+                check(readout.text === '100%' && bounds(readout, framing).y + readout.height <= picture.y + picture.height, 'bottom of vertical track selects minimum zoom');
                 Settings.set('wallpaperParallaxZoom', originalZoom);
-                const reserved = popup.reserveHeight;
-                check(bounds(area).y > bounds(controls.parallax).y + controls.parallax.height, 'framing picture sits under the parallax switch');
                 mouseClick(area, area.width / 2, area.height * 0.25);
                 check(Math.abs(Wallpaper.parallaxY - 0.25) < 0.02, 'pressing a quarter down the picture frames a quarter down');
                 mouseWheel(area, area.width / 2, area.height / 2, 0, -120);
                 wait(50);
                 check(Math.abs(Wallpaper.parallaxY - 0.25) < 0.02, 'the framing leaves the wheel alone');
-                mouseClick(controls.parallax, controls.parallax.width / 2, controls.parallax.height / 2);
-                tryVerify(() => framing.height === 0, 1000);
-                check(!zoom.visible, 'zoom control hides with the parallax preview');
-                check(waitForPolish(fixtureWindow), 'closed framing layout settles');
-                check(popup.reserveHeight === reserved, 'closing the framing keeps the window its size');
-                mouseClick(controls.parallax, controls.parallax.width / 2, controls.parallax.height / 2);
-                tryVerify(() => framing.height === framing.fullHeight, 1000);
-                const grid = controls.grid, files = Wallpaper.files.slice();
-                check(!grid.interactive, 'a short library does not scroll');
-                Wallpaper.files = Array.from({length: 12}, () => files[0]);
+
+                // The colour: the switch's other half, a code and three tracks.
+                Wallpaper.setMonochrome(true);
+                check(Wallpaper.color !== '', 'monochrome puts a colour up');
+                colour.active = true;
                 wait(50);
-                grid.positionViewAtIndex(11, GridView.Contain);
-                check(!grid.interactive && grid.contentY === 0, 'opening on the last row of a full grid keeps the top row whole');
-                Wallpaper.files = Array.from({length: 20}, () => files[0]);
-                wait(50);
-                check(grid.interactive && grid.height === 3 * grid.cellHeight - 4, 'a long library scrolls inside three rows');
-                grid.positionViewAtIndex(19, GridView.Contain);
-                check(grid.contentY === 2 * grid.cellHeight, 'the last row of a long library ends flush with the view');
-                grid.contentY = 0;
-                mouseWheel(grid, grid.width / 2, grid.height / 2, 0, -120);
-                tryVerify(() => grid.contentY > 0, 1000);
-                Wallpaper.files = files;
-                wait(50);
-                const mono = controls.monochrome, wasColour = Wallpaper.color !== '';
-                mouseClick(mono, mono.width / 2, mono.height / 2);
-                check((Wallpaper.color !== '') !== wasColour && mono.on !== wasColour, 'the monochrome switch swaps the colour and a picture');
-                mouseClick(mono, mono.width / 2, mono.height / 2);
-                check((Wallpaper.color !== '') === wasColour && mono.on === wasColour, 'and swaps back');
+                find(colour, controls);
+                check(colour.item.hex === Wallpaper.color, 'the colour opens on the colour on screen');
+                controls.code.keyFocus();
+                keyClick(Qt.Key_A, Qt.ControlModifier);
+                for (const c of '#3a7') keyClick(c);
+                keyClick(Qt.Key_Return);
+                tryVerify(() => Wallpaper.color === '#33aa77', 1000, 'a typed code becomes the wallpaper: ' + Wallpaper.color);
+                const hue = controls.hue;
+                mouseClick(hue, 1, hue.height / 2);
+                check(Wallpaper.color !== '#33aa77' && colour.item.hsv[0] < 5 && colour.item.hex === Wallpaper.color, 'the hue track moves the colour: ' + colour.item.hsv);
+                Wallpaper.setMonochrome(false);
+                check(Wallpaper.color === '' && Wallpaper.current !== '', 'and monochrome off puts the picture back');
+
                 const preview = Quickshell.env('QUICKSHELL_WALLPAPER_PREVIEW');
                 if (preview) {
                     let saved = false;
-                    popup.grabToImage(result => { saved = result.saveToFile(preview); });
+                    body.grabToImage(result => { saved = result.saveToFile(preview); });
                     tryVerify(() => saved, 1000);
                 }
-                // Exercise layout when there is no image grid to set its width.
                 Wallpaper.files = [];
                 wait(30);
-                check(popup.bodyWidth >= 300 && controls.parallax.width < popup.bodyWidth / 2, 'empty library retains readable section headers');
-                popup.screen = { width: 3440, height: 1440 };
-                wait(30);
-                check(bounds(zoom).x + bounds(zoom).width <= popup.width - 6 && bounds(area).x >= 6, 'ultrawide preview and zoom fit the narrow popup');
-                check(Math.abs(bounds(area).x + area.width / 2 - popup.width / 2) < 0.5, 'ultrawide preview stays centered');
-                console.log('PASS: wallpaper popup layout, pointer toggles and checkmarks');
+                check(grid.height > 0 && grid.height < 40, 'an empty folder says so in a line');
+                console.log('PASS: wallpaper settings: thumbnails, framing and colour');
             }
         }
         Timer { interval: 100; running: true; onTriggered: { try { test.run(); } catch (e) { console.log('FAIL: ' + e + '\n' + e.stack); } Qt.quit(); } }
@@ -386,7 +381,7 @@ def main():
         copy_shell(target)
         for name in ('src/services', 'src/components', 'src/modules', 'testing', 'wallpapers', 'cache', 'runtime'):
             (target / name).mkdir(mode=0o700, exist_ok=True)
-        for name in ('src/core/Theme.qml', 'src/services/Wallpaper.qml', 'src/services/WallClock.qml', 'src/components/QueuedProcess.qml', 'src/components/WallpaperStrip.qml', 'src/modules/Backdrop.qml', 'src/components/WallpaperPopup.qml', 'src/components/PopupHeader.qml', 'src/components/PopupButton.qml', 'src/components/PopupText.qml', 'src/components/Glyph.qml', 'src/components/BarText.qml', 'src/components/FittedIcon.qml', 'src/components/Slider.qml'):
+        for name in ('src/core/Theme.qml', 'src/services/Wallpaper.qml', 'src/services/WallClock.qml', 'src/components/QueuedProcess.qml', 'src/components/WallpaperStrip.qml', 'src/modules/Backdrop.qml', 'src/components/WallpaperGrid.qml', 'src/components/WallpaperFraming.qml', 'src/components/WallpaperColour.qml', 'src/components/PopupText.qml', 'src/components/Glyph.qml', 'src/components/BarText.qml', 'src/components/FittedIcon.qml', 'src/components/Slider.qml'):
             source = (ROOT / name).read_text().replace('import Quickshell.Hyprland', 'import qs.testing')
             if name == 'src/services/Wallpaper.qml':
                 # Keep border IPC off the host; exercise all wallpaper state and timers.
@@ -399,25 +394,6 @@ def main():
                 end = source.index('    visible: root.ready', start)
                 source = source[:start] + source[end:]
             (target / name).write_text(source)
-        (target / 'src/components/Popup.qml').write_text("""import QtQuick
-import qs.src.core
-Item {
-    id: root
-    default property alias content: body.data
-    property alias spacing: body.spacing
-    property real reserveHeight: 0
-    readonly property bool animateContents: !Theme.reduceMotion
-    readonly property real chromeHeight: implicitHeight
-    readonly property real radius: Theme.popupRadius
-    readonly property Item chromeItem: root
-    readonly property real devicePixelRatio: 1
-    property var screen: null
-    implicitWidth: body.implicitWidth + 12
-    implicitHeight: body.implicitHeight + 12
-    Rectangle { anchors.fill: parent; color: '#242424'; radius: Theme.popupRadius; border.width: 1; border.color: Theme.stroke }
-    Column { id: body; x: 6; y: 6 }
-}
-""")
         (target / 'testing/Hyprland.qml').write_text("""pragma Singleton
 import QtQuick
 QtObject {

@@ -72,7 +72,10 @@ ShellRoot {
                     }
                     const choices = options.children.filter(c => c.modelData !== undefined);
                     const next = choices[(win.phase + 1) % choices.length];
+                    // As for a toggle: keep the click inside the window.
+                    page.y = Math.min(12, win.height - row.y - row.height - 12);
                     pointer.mouseClick(next, next.width / 2, next.height / 2);
+                    page.y = 12;
                     expect(row.setting.get() === next.modelData.value, "choice can be selected");
                 }
             }
@@ -105,6 +108,9 @@ ShellRoot {
 with tempfile.TemporaryDirectory(prefix='qs-settings-layout-') as folder:
     target = fixture_root(folder)
     copy_shell(target)
+    # A picture for Monochrome to turn off to.
+    (target / 'wallpapers').mkdir()
+    subprocess.run(['magick', '-size', '64x36', 'xc:#336699', str(target / 'wallpapers/one.png')], check=True)
     (target / 'src/components/OverlayWindow.qml').write_text('import QtQuick\nimport QtQuick.Window\nWindow { required property bool shown; required property string name; required property Item inputItem; signal dismissed; readonly property bool opened: shown; width: 1100; height: 800; visible: false }')
     (target / 'src/components/BackdropProbe.qml').write_text('import QtQuick\nItem { property var screen; property rect area; property bool active; property bool ringOnly: false; property real luma: 0.5 }')
     (target / 'src/services/Keyboard.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var layouts: [] }')

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Thumbnails for the wallpaper popup (components/WallpaperPopup.qml).
+# Thumbnails for the wallpaper settings (components/WallpaperGrid.qml).
 #
 #   wallpaper-thumbs <cache dir> <wallpaper>...
 #
 # Answers one line per wallpaper it has a picture for, "<wallpaper>\t<thumb>".
 # A wallpaper missing from the answer is one magick could not read, and the
-# popup draws the original for it instead.
+# grid draws the original for it instead.
 #
-# The popup's cells are 104x58 and the wallpapers are 4K photographs, 70MB of
-# them, all decoded again every time it opened. Each is drawn down here once,
+# The grid's cells are about 104 wide and the wallpapers are 4K photographs,
+# 70MB of them, all decoded again every time it was shown. Each is drawn down here once,
 # to 512 on the long edge like scripts/thumb.sh's renders, and kept.
 #
 # Keyed by path, mtime and size, again the way thumb.sh keys, so a wallpaper
@@ -28,7 +28,7 @@ for src; do
     stamp=$(stat -Lc '%Y %s' -- "$src" 2>/dev/null) || continue
     key=$(printf '%s\n%s' "$src" "$stamp" | sha1sum | cut -d' ' -f1)
     out="$cache/$key.jpg"
-    # Written beside the real name and moved into place, so the popup can
+    # Written beside the real name and moved into place, so the grid can
     # never be handed a half-written file (see thumb.sh).
     if [[ ! -s $out ]]; then
         tmp=$(mktemp "$cache/.$key.XXXXXX") || continue

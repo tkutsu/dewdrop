@@ -89,7 +89,7 @@ If the bar ever stops on its own, Hyprland says so, and Super+Ctrl+Alt+V starts 
 
 ### 4. Make It Yours
 
-Open the gear in the bar to choose modules, your wallpaper folder and default apps. Your changes go to `settings.json`, which reloads on save; [the default settings](settings.default.json) explain each option.
+Open the gear in the bar to choose modules, your wallpaper and default apps. Your changes go to `settings.json`, which reloads on save; [the default settings](settings.default.json) explain each option.
 
 For the monochrome app icons in the GIFs, install [Themis Icons](https://github.com/tkutsu/themis-icons), or set another theme in the icon-theme pragma in `shell.qml`.
 

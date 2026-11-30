@@ -29,6 +29,9 @@ import qs.src.core
 //   list      placeholder, validate(value): an error message or an empty string
 //             optional getTitle(value), setTitle(value, title) for named entries
 //   shortcuts [{ key, name, url }], with one character per key or a blank default
+//   wallpapers, framing, colour
+//             the wallpaper's thumbnails, its parallax framing and its flat
+//             colour, which read and write services/Wallpaper themselves
 //
 // A new kind of control is one file beside this one, taking `setting`, and
 // one line in `controls` below. A toggle row answers to a click anywhere on
@@ -56,7 +59,10 @@ Item {
             slider: "SettingSlider.qml",
             text: "SettingField.qml",
             list: "SettingList.qml",
-            shortcuts: "SettingShortcuts.qml"
+            shortcuts: "SettingShortcuts.qml",
+            wallpapers: "WallpaperGrid.qml",
+            framing: "WallpaperFraming.qml",
+            colour: "WallpaperColour.qml"
         })
 
     // Up to three short options sit side by side in a capsule; more, or
@@ -73,7 +79,8 @@ Item {
 
     readonly property bool hasMark: !!(root.setting.icon || root.setting.glyph)
     readonly property int lead: root.hasMark ? 32 : Theme.popupInset
-    readonly property bool listControl: root.kind === "list" || root.kind === "shortcuts"
+    // Under their words and as wide as the row, rather than beside them.
+    readonly property bool listControl: ["list", "shortcuts", "wallpapers", "framing", "colour"].includes(root.kind)
     readonly property bool stacked: root.listControl || control.implicitWidth > (root.width - root.lead - 24) / 2
 
     implicitHeight: Math.max(28, words.implicitHeight + (root.note || needs.visible ? 12 : 8),

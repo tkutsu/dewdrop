@@ -36,6 +36,14 @@ def copy_shell(target):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
     (target / "settings.json").write_text("{}\n")
+    # The default wallpaper folder is under $HOME, and the Wallpaper service
+    # saves its state there once Settings' switches are pressed.
+    defaults = target / "settings.default.json"
+    if defaults.is_file():
+        text = defaults.read_text()
+        line = '"wallpaperDir": "~/Pictures/Wallpapers",'
+        assert line in text, "settings.default.json's wallpaperDir moved"
+        defaults.write_text(text.replace(line, '"wallpaperDir": ' + json.dumps(str(target / "wallpapers")) + ","))
     offscreen_meters(target)
 
 

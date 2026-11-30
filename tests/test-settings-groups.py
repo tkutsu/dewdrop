@@ -50,7 +50,7 @@ ShellRoot {
             check(hits("recoil").includes("reduceMotion"), "search for recoil finds Reduce Motion, which stops it");
             const small = ["Bluetooth", "Disks", "Display", Energy.battery ? "Battery" : "Energy", "Network", "System", "Updates"].sort();
             check(sections("Modules") === ["Module Visibility", "Tray Icons", ...small].join("|"), "modules: where they sit, then the small ones' settings, A to Z: " + sections("Modules"));
-            check(sections("Default Apps") === "Default Apps|Screenshots|Other Commands" && sections("Lock Screen") === "Show|Date and Time|Password", "module settings left the shared pages");
+            check(sections("Default Apps") === "Default Apps|Other Commands" && sections("Lock Screen") === "Show|Date and Time|Password", "module settings left the shared pages");
             check(menu.pages.find(p => p.title === "Weather").sections.find(s => s.title === "Display").rows.map(r => r.id).join("|") === "weatherDisplay|weatherFormat|weatherUnit", "weather has a dedicated tab for forecast, format and units");
             check(row("weatherDisplay").options.map(o => o.value).join("|") === "hour|average|worst|day", "weather offers current, six-hour average, worst and today forecasts");
             check(!row("weatherFormat").validate("{temp} {icon}") && row("weatherFormat").validate("nothing"), "weather format requires an icon or temperature token");
@@ -147,7 +147,7 @@ ShellRoot {
 
             // Exercise the actual text controls and field commits across relocated sections.
             for (const [id, value] of [["terminal", "test-terminal"], ["editor", "test-editor"], ["fileManager", "test-files --new-window"],
-                    ["mpdSocket", "$XDG_RUNTIME_DIR/test mpd.sock"], ["downloadsDir", "~/test attachments"], ["screenshotCommand", "printf should-not-run"],
+                    ["mpdSocket", "$XDG_RUNTIME_DIR/test mpd.sock"], ["downloadsDir", "~/test attachments"],
                     ["updateCommand", "printf should-not-run"], ["cleanupCommand", "printf should-not-run"],
                     ["sessionSaveCommand", "printf should-not-run"], ["displayBus", "7"]]) {
                 menu.query = row(id).title;
@@ -158,7 +158,13 @@ ShellRoot {
                 check(Settings.values[id] === value, "text control saves raw value: " + id);
             }
             check(Settings.mpdSocket.endsWith("/test mpd.sock") && !Settings.mpdSocket.includes("$XDG_RUNTIME_DIR"), "socket path expansion is preserved");
-            check(!rows().some(r => r.id === "wallpaperParallaxZoom") && hits("parallax zoom").length === 0, "parallax zoom remains exclusively in the wallpaper popup");
+            Wallpaper.parallax = false; Wallpaper.color = ""; wait(30);
+            check(!rows().some(r => r.id === "wallpaperFraming" || r.id === "wallpaperColour"), "framing and colour stay folded while their switches are off");
+            Wallpaper.parallax = true; Wallpaper.current = "fixture.png"; wait(30);
+            check(hits("parallax zoom").includes("wallpaperFraming"), "the framing unfolds under Parallax while a picture is up");
+            Wallpaper.current = ""; Wallpaper.color = "#123456"; wait(30);
+            check(!hits("parallax zoom").includes("wallpaperFraming") && hits("wallpaper hue").includes("wallpaperColour"), "a colour folds the framing and unfolds its own tracks");
+            Wallpaper.parallax = false; Wallpaper.color = ""; wait(30);
             Settings.set("wallpaperParallaxZoom", 1.22);
             menu.connectedScreens = [];
             check(!row("screens").enabled, "display selection is disabled when no connected display is known");

@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 import qs.src.core
 import qs.src.components
 
-// Wallpaper cycling.
+// The wallpaper: a picture from the folder or a flat colour, and its parallax.
 //
 // taskbar-wallpaper.sh retires with this: the bar was its only caller besides
 // the boot-time `restore`, which is now just what this does on startup. Keeping
@@ -22,10 +22,10 @@ Singleton {
     property var files: []
 
     // --- thumbnails -------------------------------------------------------------
-    // What the popup draws for each file: a small copy kept on disk by
-    // scripts/wallpaper-thumbs, looked up by path. A file with no entry yet —
-    // the first time the folder is seen, or one just dropped into it — is
-    // drawn from the original until its thumbnail lands.
+    // What the thumbnails in Settings draw for each file: a small copy kept on
+    // disk by scripts/wallpaper-thumbs, looked up by path. A file with no
+    // entry yet — the first time the folder is seen, or one just dropped into
+    // it — is drawn from the original until its thumbnail lands.
     readonly property string thumbDir: Paths.cache("wallpaper-thumbs")
     property var thumbs: ({})
 
@@ -34,10 +34,10 @@ Singleton {
     }
 
     // Every scan hands over a new array whether anything moved or not, and
-    // every scroll notch scans, so the script is only asked when the listing
-    // changed. The listing carries each file's mtime and size, so a wallpaper
-    // replaced under the same name is a change too. One that changes while
-    // the script runs asks for another scan once it is done.
+    // every visit to the thumbnails scans, so the script is only asked when
+    // the listing changed. The listing carries each file's mtime and size, so
+    // a wallpaper replaced under the same name is a change too. One that
+    // changes while the script runs asks for another scan once it is done.
     property string thumbed: ""
     property bool rethumb: false
 
@@ -86,7 +86,7 @@ Singleton {
     // that going back to a colour is one click rather than mixing it again. It
     // outlives `color`, which is cleared the moment an image goes up.
     property string lastColor: ""
-    // And the last picture, for turning the colour off again from the popup.
+    // And the last picture, for turning the colour off again.
     // For the session only: one that starts on a colour goes back to a
     // picture picked at random.
     property string lastImage: ""
@@ -248,29 +248,6 @@ Singleton {
     }
 
     readonly property int index: files.indexOf(root.current)
-    readonly property string tooltip: "No wallpapers found"
-
-    // Every entry point rescans first, so newly added files join the rotation.
-    function next() {
-        rescan(() => step(1));
-    }
-
-    function prev() {
-        rescan(() => step(-1));
-    }
-
-    function random() {
-        rescan(_random);
-    }
-
-    function step(delta) {
-        if (!files.length)
-            return;
-        // An unknown current (first run, or the file was deleted) starts the
-        // walk so that "next" lands on the first wallpaper and "prev" the last.
-        const from = index < 0 ? (delta > 0 ? -1 : 0) : index;
-        show((from + delta + files.length) % files.length);
-    }
 
     function _random() {
         if (files.length < 2)
@@ -295,8 +272,8 @@ Singleton {
         root.save();
     }
 
-    // The popup's Monochrome switch: the colour there was, or back to the
-    // picture there was.
+    // The Monochrome switch: the colour there was, or back to the picture
+    // there was.
     function setMonochrome(on) {
         if (on)
             return root.setColor(root.lastColor || "#2c2c2e");
@@ -312,10 +289,6 @@ Singleton {
     // follow the old ones so earlier state files still read.
     function save() {
         state.setText(`${root.color || root.current}\n${root.lastColor}\n\n${root.parallax ? "parallax" : ""}\n${Math.round(root.parallaxY * 1000) / 1000}\n`);
-    }
-
-    function openFolder() {
-        Quickshell.execDetached(Settings.inFileManager(root.dir));
     }
 
     FileView {
@@ -363,22 +336,12 @@ Singleton {
                 const listing = text.split("\n").filter(l => l !== "").sort();
                 root.files = listing.map(l => l.split("\t").slice(0, -2).join("\t"));
                 root.thumbnailAll(listing.join("\n"));
-                const queued = root._pending;
-                root._pending = [];
                 root.restore();
-                for (const action of queued)
-                    action();
             }
         }
     }
 
-    // Callbacks waiting on the in-flight scan. A queue rather than a single
-    // slot so that three fast scroll notches still move three wallpapers.
-    property var _pending: []
-
-    function rescan(then) {
-        if (then)
-            root._pending = root._pending.concat([then]);
+    function rescan() {
         if (!scan.running) {
             scan.folder = root.dir;
             scan.running = true;

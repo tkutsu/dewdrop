@@ -46,6 +46,14 @@ OverlayWindow {
 
     property int page: 0
     property string query: ""
+    // Whether a flat colour is the wallpaper, for its Colour row, and whether
+    // a picture is, for its Framing: the colour itself changes on every step
+    // of a drag, and the pages are rebuilt from whatever they read.
+    readonly property bool monochrome: Wallpaper.color !== ""
+    readonly property bool framed: Wallpaper.parallax && Wallpaper.current !== ""
+    // And whether there is a picture to go back to, which Monochrome needs
+    // to turn off.
+    readonly property bool pictures: Wallpaper.files.length > 0
 
     // --- the keys ------------------------------------------------------------
     // The search keeps the keys while you type. With it empty, Up and Down
@@ -261,9 +269,7 @@ OverlayWindow {
             feeds: { title: "Feeds", glyph: Theme.glyph.feeds },
             downloads: { title: "Downloads", glyph: Theme.glyph.downloads },
             bell: { title: "Notifications", glyph: Theme.glyph.notif },
-            satty: { title: "Screenshot", glyph: Theme.glyph.satty },
             idle: { title: "Caffeine", glyph: Theme.glyph.idleOff },
-            wallpaper: { title: "Wallpaper", glyph: Theme.glyph.wallpaper },
             night: { title: "Night Mode", glyph: Theme.glyph.nightOff },
             sys: { title: "System", glyph: Theme.glyph.gauge },
             settings: { title: "Settings", glyph: Theme.glyph.settings },
@@ -593,7 +599,16 @@ OverlayWindow {
                 {
                     title: "Wallpaper",
                     rows: [
-                        { type: "text", id: "wallpaperDir", title: "Image Folder", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) }
+                        { type: "text", id: "wallpaperDir", title: "Image Folder", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
+                        { type: "wallpapers", id: "wallpaperPicture", title: "Picture", keywords: "image background thumbnails" },
+                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.", tooltip: "Reduce Motion keeps it still.",
+                            get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
+                        // What only Parallax or Monochrome uses unfolds under its switch.
+                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "Framing", text: "Press or drag on the picture to move it up or down. The track beside it zooms.",
+                            keywords: "parallax zoom crop height" }] : []),
+                        { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "A flat colour instead of a picture.",
+                            enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
+                        ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", keywords: "hex hue saturation value" }] : [])
                     ]
                 },
                 {
@@ -803,12 +818,6 @@ OverlayWindow {
                             needs: { programs: [Tools.terminal] } },
                         { type: "text", id: "editor", title: "Editor", placeholder: Quickshell.env("EDITOR") || "nvim", get: () => Settings.values.editor ?? "", set: v => Settings.set("editor", v.trim()) },
                         { type: "text", id: "fileManager", title: "File Manager", tooltip: "Flags may follow the program name.", placeholder: Settings.defaults.fileManager, get: () => Settings.values.fileManager, set: v => Settings.set("fileManager", v.trim() || Settings.defaults.fileManager) }
-                    ]
-                },
-                {
-                    title: "Screenshots",
-                    rows: [
-                        { type: "text", id: "screenshotCommand", title: "Capture Command", text: "Empty hides the screenshot button.", placeholder: "Not configured", get: () => Settings.screenshotCommand, set: v => Settings.set("screenshotCommand", v.trim()) }
                     ]
                 },
                 {

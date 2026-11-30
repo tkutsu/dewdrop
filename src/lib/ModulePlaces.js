@@ -6,8 +6,8 @@
 const fixedCentre = ["privacy", "date", "time", "weather"];
 const defaults = {
     centre: ["privacy", "date", "time", "weather"],
-    right: ["audio", "email", "tasks", "updater", "feeds", "downloads", "satty", "idle",
-        "wallpaper", "night", "sys", "settings", "drives", "energy", "bluetooth", "network", "tray", "language"],
+    right: ["audio", "email", "tasks", "updater", "feeds", "downloads", "idle",
+        "night", "sys", "settings", "drives", "energy", "bluetooth", "network", "tray", "language"],
 };
 const keys = [...defaults.centre, ...defaults.right];
 

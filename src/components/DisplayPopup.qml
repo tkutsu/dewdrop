@@ -91,7 +91,7 @@ Popup {
                 : NightMode.solarInfo
         }
 
-        // The hours, unfolding the way Wallpaper's framing does. They carry
+        // The hours, unfolding under their choice. They carry
         // their own air, so a folded schedule leaves none behind.
         Item {
             readonly property bool shown: NightMode.mode === "custom"

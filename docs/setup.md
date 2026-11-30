@@ -128,9 +128,9 @@ Open With, in each module's section of Settings > Modules, sets what a right cli
 
 Power and brightness run the bundled `scripts/power.sh` and `scripts/display.sh`. A keybind can call `scripts/display.sh` too, with `up`, `down` or `toggle`.
 
-Settings > Default Apps > Screenshots accepts a shell command. The bar adds no arguments and expects no output; the tool handles selection, editing, saving and the clipboard. An empty command hides the screenshot button. Settings > Launcher > File Search accepts an optional fd ignore file, which can also be shared with a terminal file picker. Text search reads the same file through ripgrep.
+Settings > Launcher > File Search accepts an optional fd ignore file, which can also be shared with a terminal file picker. Text search reads the same file through ripgrep.
 
-Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With in Settings > Mail, Settings > Tasks and Settings > Date & Time > Date lets you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper folder. Parallax zoom stays in the wallpaper popup. The music directory is read directly from MPD when it connects.
+Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With in Settings > Mail, Settings > Tasks and Settings > Date & Time > Date lets you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper: its folder, a thumbnail of each picture in it, parallax with its framing and zoom, and a flat colour. The music directory is read directly from MPD when it connects.
 
 ## Other distributions
 
