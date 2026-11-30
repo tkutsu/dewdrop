@@ -100,6 +100,9 @@ BarItem {
             id: shiftMark
             readonly property bool arriving: face.capitals
             x: Math.round((parent.width - width) / 2)
+            // The row's height, as the label has: a Glyph's own default is
+            // the pill's, which centred the mark above the label's middle.
+            height: parent.height
             visible: opacity > 0
             opacity: arriving ? face.g : 1 - face.g
             scale: arriving ? 0.4 + 0.6 * face.g : 1 - 0.6 * face.g

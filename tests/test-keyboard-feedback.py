@@ -22,6 +22,8 @@ ShellRoot {
         implicitWidth: 600; implicitHeight: 600
         Language {
             id: module
+            // Taller than the pill, as the bar's row is round it.
+            height: Theme.barHeight + 12
             pinKey: "language"
             quiet: true
             stowed: !showsClosed
@@ -145,6 +147,7 @@ ShellRoot {
             Settings.user = {layoutCapsLock: true};
             // The mark's own opacity: the module may be folding away round it.
             tryVerify(() => mark.opacity === 1 && label.opacity === 0, 1000);
+            check(mark.height === label.height, "the shift mark centres on the label's line, not above it");
             check(module.auditFace.width === room && label.inked && mark.inkSize === label.inked.bottom - label.inked.top + 1,
                 "the shift mark takes the label's room at its capitals' height");
             Keyboard.capsLock = false;
