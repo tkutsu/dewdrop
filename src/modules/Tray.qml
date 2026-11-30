@@ -207,11 +207,11 @@ BarItem {
                 // pole, along beneath the gap, up the right leg. Eighteen steps
                 // over the inside of the U on the drawing's 12-unit grid, a pixel
                 // each at 1:1 (5 rows, 8 columns two deep, 5 rows): a step over
-                // the outline would change nothing. Half strength, the latest
-                // step whole as a leading edge, until every torrent is complete;
-                // then the body is solid. The poles stay out of it. Each run shows
-                // the solid magnet, measured as the outline so the two coincide.
-                // Inside the icon, so it presses, folds and bounces with it.
+                // the outline would change nothing. Two-thirds strength until
+                // every torrent is complete, then the body is solid. The poles
+                // stay out of it. Each run shows the solid magnet, measured as
+                // the outline so the two coincide. Inside the icon, so it
+                // presses, folds and bounces with it.
                 // The grid is the drawing's own, 4 units into its 20-unit
                 // viewBox, set where FittedIcon centres the artwork: the
                 // measured ink takes in the corners' antialiasing, half a
@@ -227,8 +227,7 @@ BarItem {
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
                     // A run as {x, y, w, h} on the grid, empty until reached:
-                    // the left leg, the bottom, the right leg, then the latest
-                    // step on its own, drawn whole as the fill's leading edge.
+                    // the left leg, the bottom, then the right leg.
                     function run(index: int): var {
                         const n = fill.steps;
                         const none = {x: 0, y: 0, w: 0, h: 0};
@@ -238,21 +237,12 @@ BarItem {
                             return {x: 0, y: 4, w: 4, h: Math.min(n, 5)};
                         if (index === 1)
                             return {x: 2, y: 9, w: Math.max(0, Math.min(n - 5, 8)), h: 2};
-                        if (index === 2) {
-                            const up = Math.max(0, Math.min(n - 13, 5));
-                            return {x: 8, y: 9 - up, w: 4, h: up};
-                        }
-                        if (n === 0)
-                            return none;
-                        if (n <= 5)
-                            return {x: 0, y: 3 + n, w: 4, h: 1};
-                        if (n <= 13)
-                            return {x: n - 4, y: 9, w: 1, h: 2};
-                        return {x: 8, y: 22 - n, w: 4, h: 1};
+                        const up = Math.max(0, Math.min(n - 13, 5));
+                        return {x: 8, y: 9 - up, w: 4, h: up};
                     }
 
                     Repeater {
-                        model: 4
+                        model: 3
                         delegate: Item {
                             id: run
                             required property int index
@@ -262,7 +252,7 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
-                            opacity: index === 3 || fill.whole ? 1 : 0.5
+                            opacity: fill.whole ? 1 : 0.66
                             clip: true
 
                             FittedIcon {
