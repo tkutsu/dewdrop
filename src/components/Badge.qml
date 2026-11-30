@@ -45,7 +45,9 @@ Item {
             visible: !root.dot
             anchors.fill: parent
             radius: parent.radius
-            topColor: Theme.markRimTop
+            // Ringed in the figure's colour, a solid line rather than lit glass.
+            topColor: root.fill
+            bottomColor: root.fill
         }
     }
 

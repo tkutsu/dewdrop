@@ -440,7 +440,8 @@ ClickArea {
         Rim {
             anchors.fill: parent
             radius: parent.radius
-            topColor: Theme.markRimTop
+            topColor: parent.ground
+            bottomColor: parent.ground
         }
 
         Glyph {
