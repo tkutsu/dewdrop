@@ -19,11 +19,9 @@ Item {
     property bool dot: false
     property int dotSize: Theme.badgeDotSize
     property color fill: Theme.badgeBg(root)
-    // A single digit fills the disc. Past that the badge becomes a capsule,
-    // and a capsule wants more air at its ends than a disc does round its
-    // middle: at the disc's 3px a "20" sat with its digits touching the
-    // rounded ends and read as cramped.
-    readonly property int pad: label.text.length > 1 ? 4 : 3
+    // A single digit fills the disc. Past that the badge becomes a capsule
+    // with the same air at its ends.
+    readonly property int pad: 3
 
     // What the count last was, for which way the next one rolls.
     property real was: 0
@@ -47,12 +45,13 @@ Item {
         visible: !root.dot
         columns: 3
         anchors.horizontalCenter: parent.horizontalCenter
-        // An eight-row figure in a thirteen-row disc, left where it falls:
-        // two rows over it and three under, which is the high-of-centre a
-        // figure wants. At a twelve-row disc it needed a row's lift (y: -1).
+        // An eight-row figure centred on its capitals in the twelve-row disc:
+        // two rows over it and two under.
         height: parent.height
         color: Theme.badgeFg
         fontSize: Theme.badgeTextSize
         weight: Font.Bold
+        // Measured on the ink, so the padding is the same 3px each side.
+        tightWidth: true
     }
 }

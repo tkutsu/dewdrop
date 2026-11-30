@@ -230,7 +230,7 @@ Singleton {
     readonly property real glyphInk: 13 / 20
 
     // Corner indicators on module glyphs: a count badge or a small dot.
-    readonly property int badgeSize: 13
+    readonly property int badgeSize: 12
     readonly property int badgeDotSize: 5
     // 10 rather than 9: at 9 a figure's ink came out half a pixel right of
     // the disc's middle (a 3 by 0.4px), at 10 it lands within a fifth of one.
