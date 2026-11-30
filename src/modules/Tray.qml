@@ -207,9 +207,10 @@ BarItem {
                 // pole, along beneath the gap, up the right leg. Eighteen steps
                 // over the inside of the U on the drawing's 12-unit grid, a pixel
                 // each at 1:1 (5 rows, 8 columns two deep, 5 rows): a step over
-                // the outline would change nothing. Two-thirds strength until
-                // every torrent is complete, then the body is solid. The poles
-                // stay out of it. Each run shows the solid magnet, measured as
+                // the outline would change nothing (only the lit drawing's top
+                // line covers the first and last). Once every torrent is
+                // complete the body is solid, corners and all. The poles stay
+                // out of it. Each run shows the solid magnet, measured as
                 // the outline so the two coincide. Inside the icon, so it
                 // presses, folds and bounces with it.
                 // The grid is the drawing's own, 4 units into its 20-unit
@@ -252,7 +253,6 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
-                            opacity: fill.whole ? 1 : 0.66
                             clip: true
 
                             FittedIcon {
