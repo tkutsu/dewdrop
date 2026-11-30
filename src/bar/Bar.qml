@@ -20,18 +20,36 @@ PanelWindow {
     // in place rather than arriving from anywhere. Nothing came or went, so
     // nothing travels or bounces; the bubble and the drops are for that.
     // Reduce Motion shows the bar at once.
+    //
+    // It waits for the wallpaper behind it, which this shell draws too:
+    // glass that came up first showed whatever was there before, then went
+    // dark until the strip under it had been read. A flat colour has no
+    // strip to read; a wallpaper that never comes is waited for only so long.
     property real materialized: 0
     readonly property real materialZoom: 0.96 + 0.04 * bar.materialized
     readonly property real materialBend: Theme.glassBend * bar.materialized * bar.materialized
     contentItem.opacity: bar.materialized
+    readonly property bool backdropReady: wallpaperImage.renderer?.ready === true
+        && (wallpaperImage.sampled || !wallpaperImage.renderer.front.glass)
+    function materialize(): void {
+        if (bar.materialized === 0 && !materializing.running)
+            materializing.start();
+    }
+    onBackdropReadyChanged: if (bar.backdropReady)
+        bar.materialize()
+    Timer {
+        interval: Theme.materializeWaitMs
+        running: true
+        onTriggered: bar.materialize()
+    }
     NumberAnimation {
+        id: materializing
         target: bar
         property: "materialized"
         from: 0
         to: 1
         duration: Theme.reduceMotion ? 0 : Theme.materializeMs
         easing.type: Easing.OutCubic
-        running: true
     }
 
     readonly property var drops: Drops.geometry(Theme)
@@ -274,7 +292,11 @@ PanelWindow {
             item.listedAbsent = true;
         }
     }
-    Component.onCompleted: bar.placeModules()
+    Component.onCompleted: {
+        bar.placeModules();
+        if (bar.backdropReady)
+            bar.materialize();
+    }
 
     // Split inside the clock's straight middle: each glass supports four boxes,
     // while this group can contain the clock and four independent side pills.

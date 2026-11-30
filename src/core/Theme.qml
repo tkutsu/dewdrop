@@ -657,6 +657,8 @@ Singleton {
     // than a fade: the glass's refraction comes up behind the fade, and at
     // a fifth of a second the two read as one blink.
     readonly property int materializeMs: 340
+    // How long it waits for the wallpaper behind it before coming up anyway.
+    readonly property int materializeWaitMs: 1500
 
     // The left pill coming and going as a bubble (Workspaces.pop) on the
     // bouncy spring, whose overshoot the drawing scales down; then the burst,

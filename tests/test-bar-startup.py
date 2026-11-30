@@ -15,6 +15,7 @@ import Quickshell
 import qs.src.core
 import qs.src.components
 ShellRoot {
+    QtObject { id: wallpaperImage; property var renderer: null; property bool sampled: false }
     FloatingWindow {
         id: bar
         implicitWidth: 1800; implicitHeight: 100
@@ -38,15 +39,7 @@ ShellRoot {
                     why + ': x=' + pill.x + ', target=' + Math.round(host.width / 2 - pill.centreAt));
             }
             function run() {
-                if (Theme.reduceMotion) {
-                    check(bar.contentItem.opacity === 1 && bar.materialZoom === 1 && bar.materialBend === Theme.glassBend,
-                        'Reduce Motion shows the bar at once');
-                } else {
-                    check(bar.contentItem.opacity > 0 && bar.contentItem.opacity < 1,
-                        'the complete bar fades in at startup');
-                    check(bar.materialZoom > 0.96 && bar.materialZoom < 1, 'contents grow the last few percent to size');
-                    check(bar.materialBend >= 0 && bar.materialBend < Theme.glassBend, 'the glass bends less while it materializes');
-                }
+                check(bar.contentItem.opacity === 0, 'the bar waits for the wallpaper behind it');
                 host.width = 1800;
                 wait(20);
                 centred('initial window sizing must not slide the centre pill from the left');
@@ -54,6 +47,21 @@ ShellRoot {
                 wait(20);
                 centred('startup layout changes must settle immediately');
                 check(pill.scale === 1 && bar.contentItem.scale === 1, 'startup does not scale the bar');
+                if (Theme.reduceMotion) {
+                    // No wallpaper comes in this run.
+                    wait(Theme.materializeWaitMs);
+                    check(bar.contentItem.opacity === 1 && bar.materialZoom === 1 && bar.materialBend === Theme.glassBend,
+                        'a wallpaper that never comes is waited for only so long, and Reduce Motion shows the bar at once');
+                } else {
+                    wallpaperImage.renderer = ({ready: true, front: {glass: true}});
+                    check(bar.contentItem.opacity === 0, 'the bar waits for the strip under its glass to be read');
+                    wallpaperImage.sampled = true;
+                    wait(100);
+                    check(bar.contentItem.opacity > 0 && bar.contentItem.opacity < 1,
+                        'the complete bar fades in once its wallpaper is there');
+                    check(bar.materialZoom > 0.96 && bar.materialZoom < 1, 'contents grow the last few percent to size');
+                    check(bar.materialBend >= 0 && bar.materialBend < Theme.glassBend, 'the glass bends less while it materializes');
+                }
                 wait(Theme.startMs + 50);
                 check(bar.contentItem.opacity === 1, 'startup fade finishes fully visible');
                 check(bar.materialZoom === 1 && bar.materialBend === Theme.glassBend, 'the bar materializes onto its resting zoom and glass');
