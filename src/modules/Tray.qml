@@ -201,33 +201,38 @@ BarItem {
                 // water runs through a U-tube: down the left leg from under its
                 // pole, along beneath the gap, up the right leg. Twenty steps on
                 // the drawing's 12-unit grid, a pixel each at 1:1 (8 rows, 4
-                // columns, 8 rows); the poles stay open. Each run shows the solid
-                // magnet, measured as the outline so the two coincide. Inside the
-                // icon, so it presses, folds and bounces with it. A third of its
-                // strength while every download is stopped.
+                // columns, 8 rows), at half strength until every torrent is
+                // complete, then whole. The poles light up on their own while
+                // downloads come in faster than a trickle. Each run shows the
+                // solid magnet, measured as the outline so the two coincide.
+                // Inside the icon, so it presses, folds and bounces with it.
                 Item {
                     id: fill
-                    readonly property real progress: entry.modelData.id === "qBittorrent" ? Torrents.progress : -1
-                    readonly property int steps: Math.round(20 * Math.max(0, progress))
+                    readonly property bool mine: entry.modelData.id === "qBittorrent"
+                    readonly property int steps: mine ? Math.round(20 * Math.max(0, Torrents.progress)) : 0
+                    readonly property bool lit: mine && Torrents.fast
                     readonly property real unit: icon.drawn * icon.extent / 12
-                    visible: !entry.glyph && steps > 0
-                    opacity: Torrents.halted ? 0.33 : 1
+                    visible: !entry.glyph
                     x: icon.inkX
                     y: icon.inkBottom - Math.round(12 * unit)
 
-                    // A run as {x, y, w, h} on the grid, empty until reached.
+                    // A run as {x, y, w, h} on the grid, empty until reached:
+                    // the left leg, the bottom, the right leg, then the poles.
                     function run(index: int): var {
                         const n = fill.steps;
                         if (index === 0)
                             return {x: 0, y: 4, w: 4, h: Math.min(n, 8)};
                         if (index === 1)
                             return {x: 4, y: 8, w: Math.max(0, Math.min(n - 8, 4)), h: 4};
-                        const up = Math.max(0, Math.min(n - 12, 8));
-                        return {x: 8, y: 12 - up, w: 4, h: up};
+                        if (index === 2) {
+                            const up = Math.max(0, Math.min(n - 12, 8));
+                            return {x: 8, y: 12 - up, w: 4, h: up};
+                        }
+                        return {x: index === 3 ? 0 : 8, y: 0, w: 4, h: fill.lit ? 4 : 0};
                     }
 
                     Repeater {
-                        model: 3
+                        model: 5
                         delegate: Item {
                             id: run
                             required property int index
@@ -237,6 +242,7 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
+                            opacity: index > 2 || Torrents.complete ? 1 : 0.5
                             clip: true
 
                             FittedIcon {

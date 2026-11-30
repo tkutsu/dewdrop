@@ -10,19 +10,26 @@ import threading
 from test_support import fixture_root, copy_shell, shell_env
 
 TORRENTS = [
-    {"state": "downloading", "size": 300, "progress": 0.5},
-    {"state": "stalledDL", "size": 100, "progress": 0.0},
+    {"state": "downloading", "size": 300, "progress": 0.5, "dlspeed": 200000},
+    {"state": "stalledDL", "size": 100, "progress": 0.0, "dlspeed": 0},
     {"state": "stoppedDL", "size": 900, "progress": 0.1},
     {"state": "uploading", "size": 500, "progress": 1.0},
+    {"state": "error", "size": 1000, "progress": 0.5},
 ]
-# The second request finds every download stopped, one of them under
-# qBittorrent 4's name for it.
+# Then a trickle, every download stopped (one under qBittorrent 4's name
+# for it), all complete, and none at all, a reply each.
+SLOW = [{"state": "downloading", "size": 100, "progress": 0.2, "dlspeed": 50000}]
 HALTED = [
     {"state": "stoppedDL", "size": 900, "progress": 0.1},
     {"state": "pausedDL", "size": 200, "progress": 0.25},
     {"state": "uploading", "size": 500, "progress": 1.0},
 ]
-REPLIES = [TORRENTS, HALTED]
+DONE = [
+    {"state": "uploading", "size": 500, "progress": 1.0, "dlspeed": 0},
+    {"state": "stoppedUP", "size": 200, "progress": 1.0},
+    {"state": "missingFiles", "size": 100, "progress": 0.3},
+]
+REPLIES = [TORRENTS, SLOW, HALTED, DONE, []]
 
 QML = r'''import QtQuick
 import QtTest
@@ -41,14 +48,27 @@ ShellRoot {
             test.tryVerify(() => Torrents.webUi, 2000);
             check(Torrents.base === "http://127.0.0.1:PORT", "the address comes from qBittorrent's config");
 
-            Torrents.fetch();
-            test.tryVerify(() => Torrents.progress >= 0, 4000);
-            check(Math.abs(Torrents.progress - 150 / 400) < 1e-9 && !Torrents.halted, "progress covers active downloads only: " + Torrents.progress);
+            // -2 is never a reply, so the next one shows when it lands.
+            function next() {
+                Torrents.progress = -2;
+                Torrents.fetch();
+                test.tryVerify(() => Torrents.progress > -2, 4000);
+            }
+            next();
+            check(Math.abs(Torrents.progress - 150 / 400) < 1e-9 && !Torrents.complete, "progress covers active downloads only: " + Torrents.progress);
+            check(Torrents.fast, "200 kB/s coming down lights the poles");
 
-            Torrents.progress = -1;
-            Torrents.fetch();
-            test.tryVerify(() => Torrents.progress >= 0, 4000);
-            check(Torrents.halted && Math.abs(Torrents.progress - 140 / 1100) < 1e-9, "with every download stopped or paused, theirs shows, halted: " + Torrents.progress);
+            next();
+            check(Math.abs(Torrents.progress - 0.2) < 1e-9 && !Torrents.fast, "50 kB/s is a trickle, poles dark");
+
+            next();
+            check(!Torrents.complete && !Torrents.fast && Math.abs(Torrents.progress - 140 / 1100) < 1e-9, "with every download stopped or paused, theirs shows: " + Torrents.progress);
+
+            next();
+            check(Torrents.complete && Torrents.progress === 1, "every torrent complete fills the magnet whole, a broken one aside");
+
+            next();
+            check(!Torrents.complete && Torrents.progress === -1, "no torrents leave the magnet empty");
 
             Torrents.progress = -1;
             Torrents.conf = Torrents.conf.replace("PORT", "1");
@@ -98,7 +118,7 @@ def main():
                                     capture_output=True, text=True, timeout=30)
             output = result.stdout + result.stderr
             print("\n".join(line for line in output.splitlines() if "qml:" in line or "rror" in line))
-            assert output.count("PASS:") == 9 and "FAIL:" not in output, output
+            assert output.count("PASS:") == 13 and "FAIL:" not in output, output
     finally:
         server.shutdown()
 

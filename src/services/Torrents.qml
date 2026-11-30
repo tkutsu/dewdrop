@@ -15,10 +15,20 @@ Singleton {
     id: root
 
     // Bytes done over bytes wanted, across every torrent still downloading;
-    // when none is, across the stopped ones not yet complete, and then
-    // `halted`. -1 while there are neither.
+    // when none is, across the stopped ones not yet complete. 1 and
+    // `complete` once every torrent is; -1 while qBittorrent has none.
     property real progress: -1
-    property bool halted: false
+    property bool complete: false
+
+    // Coming down faster than a trickle (1 Mbit/s), summed over every torrent.
+    property bool fast: false
+    readonly property real fastRate: 125000
+
+    function clear(): void {
+        root.progress = -1;
+        root.complete = false;
+        root.fast = false;
+    }
 
     readonly property var item: SystemTray.items.values.find(item => item.id === "qBittorrent") ?? null
     readonly property bool downloading: root.movingIn(root.item?.tooltipTitle ?? "")
@@ -69,7 +79,7 @@ Singleton {
         if (root.item)
             root.ask();
         else
-            root.progress = -1;
+            root.clear();
     }
 
     function ask(): void {
@@ -90,29 +100,31 @@ Singleton {
             } catch (e) {}
             if (!Array.isArray(torrents)) {
                 root.refused = true;
-                root.progress = -1;
+                root.clear();
                 return;
             }
             // Downloading or waiting to. A stopped torrent ("paused" before
             // qBittorrent 5) counts only while nothing else is coming down, or
             // it would hold the magnet part full for good; a broken one never.
-            const active = torrents.filter(t => /^(downloading|allocating|(forced|meta|forcedMeta|stalled|queued|checking)DL)$/.test(t.state));
-            const stopped = torrents.filter(t => /^(stopped|paused)DL$/.test(t.state));
+            const present = torrents.filter(t => !/^(error|missingFiles|unknown)$/.test(t.state));
+            const active = present.filter(t => /^(downloading|allocating|(forced|meta|forcedMeta|stalled|queued|checking)DL)$/.test(t.state));
+            const stopped = present.filter(t => /^(stopped|paused)DL$/.test(t.state));
             const counted = active.length > 0 ? active : stopped;
             const wanted = counted.reduce((sum, t) => sum + (t.size || 0), 0);
             const done = counted.reduce((sum, t) => sum + (t.size || 0) * (t.progress || 0), 0);
-            root.halted = active.length === 0 && stopped.length > 0;
-            root.progress = counted.length === 0 ? -1 : wanted > 0 ? Math.min(1, done / wanted) : 0;
+            root.fast = active.reduce((sum, t) => sum + (t.dlspeed || 0), 0) > root.fastRate;
+            root.complete = present.length > 0 && counted.length === 0;
+            root.progress = present.length === 0 ? -1 : root.complete ? 1 : wanted > 0 ? Math.min(1, done / wanted) : 0;
         }, () => {
             root.busy = false;
             root.refused = true;
-            root.progress = -1;
+            root.clear();
         });
     }
 
     // About as often as qBittorrent's own window redraws while downloading.
-    // Without a rate, a stopped or stalled torrent can still be resumed,
-    // removed or finished checking, which the tooltip never tells.
+    // Without a rate, a torrent can still be added, resumed, removed or
+    // finished checking, which the tooltip never tells.
     Timer {
         interval: root.downloading ? 2000 : 30000
         repeat: true
