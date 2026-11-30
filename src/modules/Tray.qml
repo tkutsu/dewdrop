@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import qs.src.core
 import qs.src.components
+import qs.src.services
 
 // tray: icon-size 12, spacing 13. Tooltips and menus are per icon rather than
 // per module, so this one does its own hover handling instead of BarItem's.
@@ -195,6 +196,29 @@ BarItem {
                     ModuleIconScale { icon: icon },
                     Translate { y: entry.shift }
                 ]
+
+                // qBittorrent's magnet fills from the bottom as its downloads
+                // come in, a whole row of the ink at a time: the solid magnet,
+                // measured as the outline so the two coincide, shown below the
+                // line. Inside the icon, so it presses, folds and bounces with it.
+                Item {
+                    id: fill
+                    readonly property real progress: entry.modelData.id === "qBittorrent" ? Torrents.progress : -1
+                    readonly property int inkTop: icon.inkBottom - Math.round(icon.drawn * icon.extent)
+                    readonly property int rows: Math.round((icon.inkBottom - inkTop) * Math.max(0, progress))
+                    visible: !entry.glyph && rows > 0
+                    y: icon.inkBottom - rows
+                    width: icon.width
+                    height: rows
+                    clip: true
+
+                    FittedIcon {
+                        y: -fill.y
+                        source: fill.visible ? Theme.panel("qbittorrent-tray-full") : ""
+                        layoutSource: icon.layoutSource
+                        ink: Theme.iconInk
+                    }
+                }
             }
 
             // Full height rather than centred: a Glyph centres its ink against
