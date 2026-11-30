@@ -224,19 +224,29 @@ BarItem {
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
                     // A run as {x, y, w, h} on the grid, empty until reached:
-                    // the left leg, the bottom, then the right leg.
+                    // the left leg, the bottom, the right leg, then the latest
+                    // step on its own, drawn whole as the fill's leading edge.
                     function run(index: int): var {
                         const n = fill.steps;
                         if (index === 0)
                             return {x: 0, y: 4, w: 4, h: Math.min(n, 8)};
                         if (index === 1)
                             return {x: 4, y: 8, w: Math.max(0, Math.min(n - 8, 4)), h: 4};
-                        const up = Math.max(0, Math.min(n - 12, 8));
-                        return {x: 8, y: 12 - up, w: 4, h: up};
+                        if (index === 2) {
+                            const up = Math.max(0, Math.min(n - 12, 8));
+                            return {x: 8, y: 12 - up, w: 4, h: up};
+                        }
+                        if (n === 0)
+                            return {x: 0, y: 0, w: 0, h: 0};
+                        if (n <= 8)
+                            return {x: 0, y: 3 + n, w: 4, h: 1};
+                        if (n <= 12)
+                            return {x: n - 5, y: 8, w: 1, h: 4};
+                        return {x: 8, y: 24 - n, w: 4, h: 1};
                     }
 
                     Repeater {
-                        model: 3
+                        model: 4
                         delegate: Item {
                             id: run
                             required property int index
@@ -246,7 +256,7 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
-                            opacity: Torrents.complete ? 1 : 0.5
+                            opacity: index === 3 || Torrents.complete ? 1 : 0.5
                             clip: true
 
                             FittedIcon {
