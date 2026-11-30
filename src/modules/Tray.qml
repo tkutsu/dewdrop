@@ -204,10 +204,12 @@ BarItem {
 
                 // qBittorrent's magnet fills as its downloads come in, the way
                 // water runs through a U-tube: down the left leg from under its
-                // pole, along beneath the gap, up the right leg. Twenty steps on
-                // the drawing's 12-unit grid, a pixel each at 1:1 (8 rows, 4
-                // columns, 8 rows), at half strength until every torrent is
-                // complete, then whole; the poles stay out of it. Each run shows
+                // pole, along beneath the gap, up the right leg. Eighteen steps
+                // over the inside of the U on the drawing's 12-unit grid, a pixel
+                // each at 1:1 (5 rows, 8 columns two deep, 5 rows): a step over
+                // the outline would change nothing. Half strength, the latest
+                // step whole as a leading edge, until every torrent is complete;
+                // then the body is solid. The poles stay out of it. Each run shows
                 // the solid magnet, measured as the outline so the two coincide.
                 // Inside the icon, so it presses, folds and bounces with it.
                 // The grid is the drawing's own, 4 units into its 20-unit
@@ -217,7 +219,8 @@ BarItem {
                 Item {
                     id: fill
                     readonly property bool mine: entry.modelData.id === "qBittorrent"
-                    readonly property int steps: mine ? Math.round(20 * Math.max(0, Torrents.progress)) : 0
+                    readonly property int steps: mine ? Math.round(18 * Math.max(0, Torrents.progress)) : 0
+                    readonly property bool whole: mine && Torrents.complete
                     readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
                     x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
@@ -228,21 +231,24 @@ BarItem {
                     // step on its own, drawn whole as the fill's leading edge.
                     function run(index: int): var {
                         const n = fill.steps;
+                        const none = {x: 0, y: 0, w: 0, h: 0};
+                        if (fill.whole)
+                            return index === 0 ? {x: 0, y: 4, w: 12, h: 8} : none;
                         if (index === 0)
-                            return {x: 0, y: 4, w: 4, h: Math.min(n, 8)};
+                            return {x: 0, y: 4, w: 4, h: Math.min(n, 5)};
                         if (index === 1)
-                            return {x: 4, y: 8, w: Math.max(0, Math.min(n - 8, 4)), h: 4};
+                            return {x: 2, y: 9, w: Math.max(0, Math.min(n - 5, 8)), h: 2};
                         if (index === 2) {
-                            const up = Math.max(0, Math.min(n - 12, 8));
-                            return {x: 8, y: 12 - up, w: 4, h: up};
+                            const up = Math.max(0, Math.min(n - 13, 5));
+                            return {x: 8, y: 9 - up, w: 4, h: up};
                         }
                         if (n === 0)
-                            return {x: 0, y: 0, w: 0, h: 0};
-                        if (n <= 8)
+                            return none;
+                        if (n <= 5)
                             return {x: 0, y: 3 + n, w: 4, h: 1};
-                        if (n <= 12)
-                            return {x: n - 5, y: 8, w: 1, h: 4};
-                        return {x: 8, y: 24 - n, w: 4, h: 1};
+                        if (n <= 13)
+                            return {x: n - 4, y: 9, w: 1, h: 2};
+                        return {x: 8, y: 22 - n, w: 4, h: 1};
                     }
 
                     Repeater {
@@ -256,7 +262,7 @@ BarItem {
                             width: Math.round((r.x + r.w) * fill.unit) - x
                             height: Math.round((r.y + r.h) * fill.unit) - y
                             visible: width > 0 && height > 0
-                            opacity: index === 3 || Torrents.complete ? 1 : 0.5
+                            opacity: index === 3 || fill.whole ? 1 : 0.5
                             clip: true
 
                             FittedIcon {
