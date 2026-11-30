@@ -293,7 +293,6 @@ OverlayWindow {
             idle: { title: "Caffeine", glyph: Theme.glyph.idleOff },
             night: { title: "Night Mode", glyph: Theme.glyph.nightOff },
             sys: { title: "System", glyph: Theme.glyph.gauge },
-            settings: { title: "Settings", glyph: Theme.glyph.settings },
             drives: { title: "Disks", glyph: Theme.glyph.drive },
             energy: { title: Energy.battery ? "Battery" : "Energy", glyph: Energy.battery ? Theme.glyph.battery[10] : Theme.glyph.plug },
             bluetooth: { title: "Bluetooth", glyph: Theme.glyph.bluetooth },

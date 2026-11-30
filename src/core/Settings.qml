@@ -185,7 +185,7 @@ Singleton {
         }
         const user = Object.assign({}, root.user, { [key]: value });
         root.user = user;
-        userFile.setText("// This machine's settings over settings.default.json, which documents\n// each one. The settings window (the gear) rewrites this file.\n" + JSON.stringify(user, null, 4) + "\n");
+        userFile.setText("// This machine's settings over settings.default.json, which documents\n// each one. The settings window rewrites this file.\n" + JSON.stringify(user, null, 4) + "\n");
     }
 
     // An empty override restores the title supplied by the feed.

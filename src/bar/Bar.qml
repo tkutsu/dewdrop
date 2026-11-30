@@ -242,7 +242,7 @@ PanelWindow {
     // end instead, where they trade places the way the media notes do on its
     // left (fusedModules).
     readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds, downloads,
-        idle, night, sys, settings, drives, energy, bluetooth, network, tray, language]
+        idle, night, sys, drives, energy, bluetooth, network, tray, language]
     // The bell, timers and alarms have no mode: like the media notes they come
     // out while they have something going, and are absent otherwise, open
     // drawer or not.
@@ -907,12 +907,6 @@ PanelWindow {
         Sys {
             id: sys
             pinKey: "sys"
-            stowed: !showsClosed && !drawer.out
-            marksPin: drawer.out
-        }
-        SettingsButton {
-            id: settings
-            pinKey: "settings"
             stowed: !showsClosed && !drawer.out
             marksPin: drawer.out
         }

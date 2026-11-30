@@ -17,7 +17,7 @@
 
     // --- what the bar shows ----------------------------------------------
 
-    // The settings window (the gear) places modules as Auto, Pinned, or
+    // The settings window places modules as Auto, Pinned, or
     // Drawer. Quiet modules stay behind the chevron in Auto. A middle click
     // pins one outside the drawer or returns it to Auto. The open drawer
     // lists every module, even one with nothing behind it, so it can be moved.

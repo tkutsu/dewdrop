@@ -34,10 +34,11 @@ BarItem {
     }
 
     // Left opens the launcher, right opens it on its power rows (the "!"
-    // mode). Both toggle, so a second click closes what the first opened.
+    // mode), middle opens the settings window. Each toggles, so a second
+    // click closes what the first opened.
     actions: ({
             [Qt.LeftButton]: () => Launcher.toggle(),
             [Qt.RightButton]: () => Launcher.openWith(Launcher.powerPrefix),
-            [Qt.MiddleButton]: () => Launcher.toggle()
+            [Qt.MiddleButton]: () => Preferences.toggle()
         })
 }
