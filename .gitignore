@@ -1,5 +1,5 @@
-# Each machine's own choices, read by Settings.qml.
-settings.json
+# Each machine's own choices, read by Settings.qml, and any copy of them.
+settings.json*
 
 __pycache__/
 
