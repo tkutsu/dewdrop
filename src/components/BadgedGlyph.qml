@@ -85,13 +85,12 @@ Item {
         // Overlapping the icon's right edge by half the badge keeps the icon
         // recognisable underneath and stops a wide pill from swallowing it.
         // A two-digit capsule grows rightwards into the gap, so it steps back
-        // 2px further than a single digit's 1px to keep from crowding the
-        // next icon.
+        // 2px to keep from crowding the next icon.
         // Off the ink's right edge, which in a slot kept for a wider icon
         // stands in from the box's.
         x: root.underdot ? (icon.implicitWidth - width) / 2
             : Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
-                + (root.badge.length > 1 ? -3 : -1)
+                + (root.badge.length > 1 ? -2 : 0)
         // A fixed line rather than the icon's own top, so every badge on the
         // bar sits at the same height whatever size its icon is — measured
         // from the top of the pill, since this box reaches up into the margin
