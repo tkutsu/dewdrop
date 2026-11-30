@@ -262,7 +262,7 @@ Singleton {
     // so widening the air around the bar leaves the badges where they sit;
     // barInset is still the ceiling, since any higher and the badge is drawn
     // outside the layer surface and loses its top.
-    readonly property int badgeRise: 3
+    readonly property int badgeRise: 2
 
     // One size for everything hung under the bar: tooltips, the popups and the
     // tray menus. style.css asked for 1rem, which came out at 14, and at that
