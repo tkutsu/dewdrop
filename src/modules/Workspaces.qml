@@ -937,7 +937,7 @@ BarItem {
                                     text: String(app.icon.addresses.length)
                                     fill: Theme.badgeBg(app, Qt.rect(0, Math.floor((app.height - Theme.iconSize) / 2), app.width, Theme.iconSize))
                                     readonly property point localAt: Qt.point(
-                                        Math.round(app.width - Theme.badgeSize / 2)
+                                        Math.round(app.width - Theme.badgeSize / 2) - 1
                                             + (dot ? (Theme.badgeSize - width) / 2 : text.length > 1 ? -2 : 0),
                                         Math.round(Theme.pillTop(app.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
                                             + (dot ? Theme.badgeSize - height - 1 : 0))

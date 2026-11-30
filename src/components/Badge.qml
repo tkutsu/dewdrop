@@ -40,13 +40,6 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : root.fill
-
-        Rim {
-            visible: !root.dot
-            anchors.fill: parent
-            radius: parent.radius
-            topColor: Theme.markRimTop
-        }
     }
 
     RollingText {

@@ -262,7 +262,7 @@ Singleton {
     // so widening the air around the bar leaves the badges where they sit;
     // barInset is still the ceiling, since any higher and the badge is drawn
     // outside the layer surface and loses its top.
-    readonly property int badgeRise: 4
+    readonly property int badgeRise: 3
 
     // One size for everything hung under the bar: tooltips, the popups and the
     // tray menus. style.css asked for 1rem, which came out at 14, and at that
@@ -541,7 +541,7 @@ Singleton {
     // A solid disc of the pill's own glass with a little white over it,
     // worked out here rather than left to the compositor. The badge sits over
     // an icon's strokes, and glass would let them up under the number or the
-    // pin. It takes the workspace mark's rim.
+    // pin. A pin mark takes the workspace mark's rim; a count has none.
     // A count badge samples the wallpaper under its icon's area. Pin marks
     // keep the pill's surface; outside a pill, use the wallpaper's average.
     function badgeBg(item, area) {
