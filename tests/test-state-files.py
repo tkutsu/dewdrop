@@ -8,17 +8,15 @@ import subprocess
 import tempfile
 from test_support import copy_shell, shell_env
 
-FILES = ['timers.json', 'modules.json', 'drawer.json', 'weather.json', 'downloads.json', 'feeds.json', 'tasks.json']
+FILES = ['timers.json', 'weather.json', 'downloads.json', 'feeds.json', 'tasks.json']
 
 SHELL = '''import QtQuick
 import Quickshell
 import qs.src.core
-import qs.src.bar
 import qs.src.services
 ShellRoot {
     // Touching each store loads it, and its file with it.
-    readonly property var stores: [Timers.entries, ModulePlaces.centre, DrawerPins.pins, Weather.location,
-        Downloads.files, Feeds.videos, Tasks.lists]
+    readonly property var stores: [Timers.entries, Weather.location, Downloads.files, Feeds.videos, Tasks.lists]
     Timer { interval: 2500; running: true; onTriggered: {
         console.log("TIMERS " + Timers.entries.length);
         Qt.quit();

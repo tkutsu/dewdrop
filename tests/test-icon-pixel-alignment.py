@@ -62,7 +62,7 @@ ShellRoot {
                     "notification has no residual scaling or blur");
             }
             function run() {
-                DrawerPins.pins = {time: true}; wait(700);
+                Settings.user = Object.assign({}, Settings.user, {drawerPins: {time: true}}); wait(700);
                 settled("bell hidden");
                 Notifications.waiting = 1; wait(700);
                 settled("bell visible with a pinned time anchor");
@@ -72,7 +72,7 @@ ShellRoot {
                 // width moves it off the time. Positions animate once the
                 // startup grace is over.
                 tryVerify(() => clockPill._positionReady, Theme.startMs + 500);
-                DrawerPins.pins = {};
+                Settings.user = Object.assign({}, Settings.user, {drawerPins: {}});
                 let moving = false, fractional = false;
                 for (let i = 0; i < 35; i++) {
                     wait(16);

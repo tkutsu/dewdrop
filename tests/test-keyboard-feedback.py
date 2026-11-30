@@ -49,7 +49,7 @@ ShellRoot {
             FakeHyprland.rawEvent({name: "activelayout", parse: n => [keyboard, name]});
         }
         function options(bounce) {
-            Settings.user = {layoutChangeBounce: bounce};
+            Settings.user = Object.assign({}, Settings.user, {layoutChangeBounce: bounce});
         }
         function reset() {
             module.auditShow.stop(); module.auditDelay.stop(); module.auditBounce.stop();
@@ -83,7 +83,7 @@ ShellRoot {
             check(switches === 0 && Keyboard.layout === "English (US)",
                 "duplicates and secondary keyboard events do not announce a switch");
 
-            DrawerPins.pins = {language: false};
+            Settings.user = Object.assign({}, Settings.user, {drawerPins: {language: false}});
             for (const bounce of [false, true]) {
                 reset();
                 options(bounce);
@@ -124,11 +124,11 @@ ShellRoot {
             tryVerify(() => !module.forceShown, 2000);
             check(module.stowed && DrawerPins.kept("language"), "reveal expires without changing saved visibility");
 
-            DrawerPins.pins = {language: true};
+            Settings.user = Object.assign({}, Settings.user, {drawerPins: {language: true}});
             layout(Keyboard.layout === "Greek" ? "English (US)" : "Greek");
             reset();
             check(module.showsClosed && !module.stowed, "pinned module stays visible after feedback ends");
-            DrawerPins.pins = {};
+            Settings.user = Object.assign({}, Settings.user, {drawerPins: {}});
             OpenPopup.owner = module;
             layout(Keyboard.layout === "Greek" ? "English (US)" : "Greek");
             reset();

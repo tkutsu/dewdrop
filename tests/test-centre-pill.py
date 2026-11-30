@@ -9,7 +9,7 @@ import runpy
 import subprocess
 import tempfile
 
-from test_support import ROOT, copy_shell, shell_env
+from test_support import ROOT, copy_shell, read_settings, shell_env
 
 RIGHT_TESTS = runpy.run_path(str(Path(__file__).with_name("test-right-pill.py")))
 
@@ -363,7 +363,7 @@ def main():
         theme = re.sub(r'property var glyph: [^\n]+', 'property var glyph: (' + json.dumps(glyphs) + ')', theme)
         (target / 'src/core/Theme.qml').write_text(theme)
         run_shell(target, qml)
-        saved = json.loads((target / 'state/modules.json').read_text())
+        saved = read_settings(target)['modulePlaces']
         centre_order, right_order = saved['centre'], saved['right']
         restart = '''import QtQuick
 import Quickshell

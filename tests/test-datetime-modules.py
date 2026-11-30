@@ -54,7 +54,7 @@ ShellRoot {
             function check(ok, why) { if (!ok) throw Error(why); }
             function settle() { wait(Theme.dropMs + Theme.foldMs + 200); }
             function run() {
-                Settings.user = {dateFormat: 'ddd d MMM', dateCase: 'uppercase', timeFormat: 'h:mm AP', timeCase: 'lowercase', reduceMotion: REDUCED};
+                Settings.user = {modulePlaces: Settings.user.modulePlaces, dateFormat: 'ddd d MMM', dateCase: 'uppercase', timeFormat: 'h:mm AP', timeCase: 'lowercase', reduceMotion: REDUCED};
                 check(Settings.dateFormat === 'ddd d MMM' && Settings.dateCase === 'uppercase', 'date format and casing are read');
                 check(Settings.timeFormat === 'h:mm AP' && Settings.timeCase === 'lowercase', 'time format and casing are read');
                 const sample = new Date(2026, 10, 3, 14, 5);
@@ -204,9 +204,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix='qs-datetime-modules-') as folder:
             target = fixture_root(folder)
             copy_shell(target)
-            state = target / 'state/quickshell'
-            state.mkdir(parents=True, exist_ok=True)
-            (state / 'modules.json').write_text(json.dumps({'centre': ['weather', 'time', 'email'], 'right': ['date', 'time', 'network', 'email']}))
+            (target / 'settings.json').write_text(json.dumps({'modulePlaces': {'centre': ['weather', 'time', 'email'], 'right': ['date', 'time', 'network', 'email']}}))
             service = target / 'src/services/Timers.qml'
             service.write_text(service.read_text().replace('["pw-play", root.alarmSound]', '["/usr/bin/true"]'))
             (target / 'src/core/Notify.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function send(summary, body, options) {} }\n')

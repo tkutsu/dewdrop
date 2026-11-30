@@ -1,11 +1,18 @@
 """Copy current shell sources before each test applies its own substitutions."""
 
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_settings(target):
+    """A fixture's settings.json, past the comment lines Settings.set writes."""
+    lines = (Path(target) / "settings.json").read_text().splitlines()
+    return json.loads("\n".join(line for line in lines if not line.lstrip().startswith("//")))
 
 
 def fixture_root(path):

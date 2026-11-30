@@ -21,6 +21,14 @@
     // Drawer. Quiet modules stay behind the chevron in Auto. A middle click
     // pins one outside the drawer or returns it to Auto. The open drawer
     // lists every module, even one with nothing behind it, so it can be moved.
+    // Those places go in "drawerPins", by module key ("tray:<id>" for a tray
+    // icon): true for Pinned, false for Drawer, no entry for Auto.
+    "drawerPins": {},
+    // Which pill each module sits in, left to right: {"centre": [...],
+    // "right": [...]}. Dragging a module writes it. A module missing from both
+    // goes at the end of its usual pill, and the date, time, weather and
+    // privacy stay in the centre. Empty: the usual order.
+    "modulePlaces": {},
 
     // One icon per app on each workspace in the left pill, opened into one
     // per window by a click. false gives every window its own icon.

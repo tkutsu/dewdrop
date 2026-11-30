@@ -129,6 +129,10 @@ Singleton {
     readonly property var feedUrls: root.values.feedUrls ?? []
     readonly property var feedTitles: root.values.feedTitles ?? ({})
     readonly property var webApps: root.values.webApps ?? ({})
+    // Written by dragging and by the placement choices (ModulePlaces,
+    // DrawerPins), read like any other setting.
+    readonly property var modulePlaces: root.values.modulePlaces ?? ({})
+    readonly property var drawerPins: root.values.drawerPins ?? ({})
     readonly property string downloadsDir: root.expand(root.values.downloadsDir || "~/Downloads")
     readonly property string wallpaperDir: root.expand(root.values.wallpaperDir ?? "")
     readonly property real wallpaperParallaxZoom: Math.max(1, Number(root.values.wallpaperParallaxZoom ?? 1) || 1)

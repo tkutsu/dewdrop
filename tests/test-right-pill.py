@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
-from test_support import copy_shell, shell_env
+from test_support import copy_shell, read_settings, shell_env
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -205,7 +205,6 @@ ShellRoot {
 """
 
 STUBS = {
-    'src/core/Settings.qml': "pragma Singleton\nimport QtQuick\nQtObject {}",
     'src/core/DrawerPins.qml': "pragma Singleton\nimport QtQuick\nQtObject { property var pins: ({}); function pinned(k) { return pins[k] === true; } function kept(k) { return pins[k] === false; } function toggle(k) { const next = Object.assign({}, pins); next[k] = !pinned(k); pins = next; } }",
     'src/core/OpenPopup.qml': "pragma Singleton\nimport QtQuick\nQtObject { property Item selected: null; property Item owner: null; function dismiss() { owner = null; } function close(item) { if (owner === item) owner = null; } function toggle(item) { owner = owner === item ? null : item; } function browse(item, hovered) {} }",
     'src/core/Theme.qml': """pragma Singleton
@@ -459,8 +458,9 @@ def main():
         (target / 'runtime').mkdir(mode=0o700, exist_ok=True)
         for name, text in STUBS.items():
             (target / name).write_text(text)
-        # Loading absent or malformed state must not repair it until a changed drop.
-        state = target / 'state/modules.json'
+        # Loading absent or malformed places must not repair them until a changed drop.
+        state = target / 'settings.json'
+        blank = state.read_text()
         load = """import QtQuick
 import Quickshell
 import qs.src.core
@@ -472,15 +472,15 @@ ShellRoot { Timer { interval: 150; running: true; onTriggered: {
     Qt.quit();
 } } }"""
         run_shell(target, load)
-        assert not state.exists(), 'missing state was rewritten on load or no-op'
-        for malformed in ('{ broken json', '{"right": "audio"}'):
+        assert state.read_text() == blank, 'missing places were written on load or no-op'
+        for malformed in ('{"modulePlaces": "audio"}', '{"modulePlaces": {"right": "audio"}}'):
             state.write_text(malformed)
             run_shell(target, load)
-            assert state.read_text() == malformed, 'malformed state was rewritten'
-        state.unlink()  # This is the fixture's exact file inside its temporary directory.
+            assert state.read_text() == malformed, 'malformed places were rewritten'
+        state.write_text(blank)
         run_shell(target, MOVING_LAYOUT)
         run_shell(target, POINTER)
-        saved = json.loads(state.read_text())['right']
+        saved = read_settings(target)['modulePlaces']['right']
         restart = """import QtQuick
 import Quickshell
 import qs.src.core
@@ -504,10 +504,10 @@ ShellRoot { Timer { interval: 150; running: true; onTriggered: {
     Qt.quit();
 } } }"""
         run_shell(target, save_volume)
-        saved = json.loads(state.read_text())['right']
+        saved = read_settings(target)['modulePlaces']['right']
         assert [key for key in saved if key in ('audio', 'network', 'language')][-1] == 'audio', 'fixture must save volume in the last visible slot'
         run_shell(target, RESTORED_LAYOUT.replace('EXPECTED_ORDER', json.dumps(saved)))
-        assert json.loads(state.read_text())['right'] == saved, 'restoring the layout rewrote the order'
+        assert read_settings(target)['modulePlaces']['right'] == saved, 'restoring the layout rewrote the order'
         check_placement(target)
 
 

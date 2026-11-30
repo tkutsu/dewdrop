@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 // Where each module stands while the drawer is closed, in either pill,
 // keyed by BarItem.pinKey (a tray icon by "tray:<its id>"). Three ways:
@@ -14,11 +13,12 @@ import Quickshell.Io
 //   drawer  kept in, even with something to say (night mode on, but out of
 //           sight). `false`. Opening the drawer still shows it.
 //
-// Kept across restarts, and at the root for use by BarItem and the drawer.
+// Saved as settings.json's drawerPins, and at the root for use by BarItem and
+// the drawer.
 Singleton {
     id: root
 
-    property alias pins: stored.pins
+    readonly property var pins: Settings.drawerPins
 
     function pinned(key: string): bool {
         return root.savedMode(key) === true;
@@ -44,27 +44,11 @@ Singleton {
             pins[key] = false;
         else
             delete pins[key];
-        root.pins = pins;
-        // Let the new mode propagate before persisting the adapter.
-        Qt.callLater(file.writeAdapter);
+        Settings.set("drawerPins", pins);
     }
 
     // The middle click: pinned goes back to auto, anything else is pinned.
     function toggle(key: string): void {
         root.setMode(key, root.pinned(key) ? "auto" : "pinned");
-    }
-
-    StateFile {
-        id: file
-
-        path: Paths.state("drawer.json")
-        printErrors: false
-        onLoadFailed: file.writeAdapter()
-
-        JsonAdapter {
-            id: stored
-
-            property var pins: ({})
-        }
     }
 }

@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 
-from test_support import copy_shell
+from test_support import copy_shell, read_settings
 
 QML = '''import QtQuick
 import Quickshell
@@ -146,8 +146,8 @@ def main():
                     assert not after["dragging"] and not after["open"], "release must finish drag and dismiss popup"
                     visible = [key for key in after["order"] if key in ("audio", "email", "network")]
                     assert visible[-1 if direction == 1 else 0] == "audio", "module did not move to the dropped slot"
-                    saved = json.loads((target / "state/quickshell/modules.json").read_text())
-                    assert saved["right"] == after["order"], "drop was not persisted"
+                    saved = read_settings(target)
+                    assert saved["modulePlaces"]["right"] == after["order"], "drop was not persisted"
                     print("PASS: real Wayland popup and module drag", "right" if direction == 1 else "left", flush=True)
                 before = state()
                 source = next(item for item in before["items"] if item["key"] == "audio")

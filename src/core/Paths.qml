@@ -7,9 +7,9 @@ import Quickshell
 //
 // Four kinds of file, each in a quickshell/ of its own under the matching
 // XDG base directory: state is what the shell remembers across restarts (the
-// drawer's pins, the timers, the notifications), data is what it was handed
-// and cannot make again (the Google sign-in), cache is anything it can
-// (wallpaper thumbnails), and runtime is what is only true for this session
+// timers, the notifications), data is what it was handed and cannot make
+// again (the Google sign-in), cache is anything it can (wallpaper
+// thumbnails), and runtime is what is only true for this session
 // (the panel's brightness). Not Quickshell.stateDir and friends: those are one
 // level further down, per shell, and the files were here first.
 //
