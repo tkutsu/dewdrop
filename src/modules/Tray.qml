@@ -206,15 +206,19 @@ BarItem {
                 // downloads come in faster than a trickle. Each run shows the
                 // solid magnet, measured as the outline so the two coincide.
                 // Inside the icon, so it presses, folds and bounces with it.
+                // The grid is the drawing's own, 4 units into its 20-unit
+                // viewBox, set where FittedIcon centres the artwork: the
+                // measured ink takes in the corners' antialiasing, half a
+                // pixel more, and put each run a row too high.
                 Item {
                     id: fill
                     readonly property bool mine: entry.modelData.id === "qBittorrent"
                     readonly property int steps: mine ? Math.round(20 * Math.max(0, Torrents.progress)) : 0
                     readonly property bool lit: mine && Torrents.fast
-                    readonly property real unit: icon.drawn * icon.extent / 12
+                    readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
-                    x: icon.inkX
-                    y: icon.inkBottom - Math.round(12 * unit)
+                    x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
+                    y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
                     // A run as {x, y, w, h} on the grid, empty until reached:
                     // the left leg, the bottom, the right leg, then the poles.
