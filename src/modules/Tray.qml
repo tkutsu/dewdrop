@@ -177,13 +177,8 @@ BarItem {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !entry.glyph
                 source: entry.glyph ? "" : entry.drawing
-                    ? Theme.panel(entry.drawing + (icon.lit ? "-lit" : ""))
+                    ? Theme.panel(entry.drawing)
                     : entry.modelData.icon
-                // qBittorrent's magnet lights its poles while downloads come
-                // in faster than a trickle, measured as the plain drawing so
-                // the two share one layout.
-                readonly property bool lit: entry.modelData.id === "qBittorrent" && Torrents.fast
-                layoutSource: icon.lit ? Theme.panel(entry.drawing) : icon.source
                 opacity: Theme.barInk(entry, Qt.rgba(1, 1, 1, 1)).a
                 Behavior on opacity {
                     NumberAnimation { duration: Theme.fadeMs; easing.type: Easing.InOutQuad }
@@ -207,10 +202,10 @@ BarItem {
                 // pole, along beneath the gap, up the right leg. Eighteen steps
                 // over the inside of the U on the drawing's 12-unit grid, a pixel
                 // each at 1:1 (5 rows, 8 columns two deep, 5 rows): a step over
-                // the outline would change nothing (only the lit drawing's top
-                // line covers the first and last). Once every torrent is
-                // complete the body is solid, corners and all. The poles stay
-                // out of it. Each run shows the solid magnet, measured as
+                // the outline would change nothing. Half strength, whole while
+                // downloads come in faster than a trickle; once every torrent
+                // is complete the body is solid, corners and all. The poles
+                // stay out of it. Each run shows the solid magnet, measured as
                 // the outline so the two coincide. Inside the icon, so it
                 // presses, folds and bounces with it.
                 // The grid is the drawing's own, 4 units into its 20-unit
@@ -224,6 +219,7 @@ BarItem {
                     readonly property bool whole: mine && Torrents.complete
                     readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
+                    opacity: whole || mine && Torrents.fast ? 1 : 0.5
                     x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
 
