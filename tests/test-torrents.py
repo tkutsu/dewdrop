@@ -15,6 +15,14 @@ TORRENTS = [
     {"state": "stoppedDL", "size": 900, "progress": 0.1},
     {"state": "uploading", "size": 500, "progress": 1.0},
 ]
+# The second request finds every download stopped, one of them under
+# qBittorrent 4's name for it.
+HALTED = [
+    {"state": "stoppedDL", "size": 900, "progress": 0.1},
+    {"state": "pausedDL", "size": 200, "progress": 0.25},
+    {"state": "uploading", "size": 500, "progress": 1.0},
+]
+REPLIES = [TORRENTS, HALTED]
 
 QML = r'''import QtQuick
 import QtTest
@@ -35,7 +43,12 @@ ShellRoot {
 
             Torrents.fetch();
             test.tryVerify(() => Torrents.progress >= 0, 4000);
-            check(Math.abs(Torrents.progress - 150 / 400) < 1e-9, "progress covers active downloads only: " + Torrents.progress);
+            check(Math.abs(Torrents.progress - 150 / 400) < 1e-9 && !Torrents.halted, "progress covers active downloads only: " + Torrents.progress);
+
+            Torrents.progress = -1;
+            Torrents.fetch();
+            test.tryVerify(() => Torrents.progress >= 0, 4000);
+            check(Torrents.halted && Math.abs(Torrents.progress - 140 / 1100) < 1e-9, "with every download stopped or paused, theirs shows, halted: " + Torrents.progress);
 
             Torrents.progress = -1;
             Torrents.conf = Torrents.conf.replace("PORT", "1");
@@ -57,7 +70,8 @@ ShellRoot {
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = json.dumps(TORRENTS).encode() if self.path == "/api/v2/torrents/info" else b"Forbidden"
+        reply = REPLIES.pop(0) if len(REPLIES) > 1 else REPLIES[0]
+        body = json.dumps(reply).encode() if self.path == "/api/v2/torrents/info" else b"Forbidden"
         self.send_response(200 if body != b"Forbidden" else 403)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -84,7 +98,7 @@ def main():
                                     capture_output=True, text=True, timeout=30)
             output = result.stdout + result.stderr
             print("\n".join(line for line in output.splitlines() if "qml:" in line or "rror" in line))
-            assert output.count("PASS:") == 8 and "FAIL:" not in output, output
+            assert output.count("PASS:") == 9 and "FAIL:" not in output, output
     finally:
         server.shutdown()
 

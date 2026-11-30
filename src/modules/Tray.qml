@@ -203,13 +203,15 @@ BarItem {
                 // the drawing's 12-unit grid, a pixel each at 1:1 (8 rows, 4
                 // columns, 8 rows); the poles stay open. Each run shows the solid
                 // magnet, measured as the outline so the two coincide. Inside the
-                // icon, so it presses, folds and bounces with it.
+                // icon, so it presses, folds and bounces with it. Half strength
+                // while every download is stopped.
                 Item {
                     id: fill
                     readonly property real progress: entry.modelData.id === "qBittorrent" ? Torrents.progress : -1
                     readonly property int steps: Math.round(20 * Math.max(0, progress))
                     readonly property real unit: icon.drawn * icon.extent / 12
                     visible: !entry.glyph && steps > 0
+                    opacity: Torrents.halted ? 0.5 : 1
                     x: icon.inkX
                     y: icon.inkBottom - Math.round(12 * unit)
 
