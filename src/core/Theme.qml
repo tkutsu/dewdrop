@@ -256,12 +256,11 @@ Singleton {
     readonly property int pinMarkSize: badgeSize
     readonly property int pinGlyphSize: 9
 
-    // Every count on the bar rides the top edge of the pill instead of sitting
-    // inside it: half on the slab, half on the margin above, which gives the
-    // icon underneath its corner back. Its own number rather than barInset,
-    // so widening the air around the bar leaves the badges where they sit;
-    // barInset is still the ceiling, since any higher and the badge is drawn
-    // outside the layer surface and loses its top.
+    // How far every count is lifted off badgeLine: enough to bring its top
+    // flush with the pill's top edge, so it sits wholly inside the pill and
+    // as far as it can get from the icon beneath. Its own number rather than
+    // barInset, so widening the air around the bar leaves the badges where
+    // they sit.
     readonly property int badgeRise: 2
 
     // One size for everything hung under the bar: tooltips, the popups and the
