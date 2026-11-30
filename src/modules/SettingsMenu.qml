@@ -631,12 +631,12 @@ OverlayWindow {
                             enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
                         ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", keywords: "hex hue saturation value" }] : []),
                         { type: "text", id: "wallpaperDir", title: "Image Folder", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
-                        // The thumbnails speak for themselves, so no title over them.
+                        // The thumbnails and the framing speak for themselves, so
+                        // no titles: each reads as part of the setting above it.
                         { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
                         { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.", tooltip: "Reduce Motion keeps it still.",
                             get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
-                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "Framing", text: "Press or drag on the picture to move it up or down. The track beside it zooms.",
-                            keywords: "parallax zoom crop height" }] : [])
+                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : [])
                     ]
                 },
                 // Only while it is missing: the bar asks for Themis by name
