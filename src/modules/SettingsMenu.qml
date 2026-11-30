@@ -373,11 +373,18 @@ OverlayWindow {
     // Running now, and kept in but not running, so it can still be let out.
     readonly property var trayRows: {
         const items = SystemTray.items.values.filter(item => !/^(blueman|nm-applet)/.test(item.id));
-        const rows = items.map(item => root.trayRow(item.id, item.tooltipTitle || item.title || item.id, item.icon));
+        const rows = items.map(item => root.trayRow(item.id, item.title || root.trayName(item.id), item.icon));
         for (const key of Object.keys(DrawerPins.pins))
             if (key.startsWith("tray:") && !items.some(item => "tray:" + item.id === key))
-                rows.push(root.trayRow(key.slice(5), key.slice(5) + " (not running)", ""));
+                rows.push(root.trayRow(key.slice(5), root.trayName(key.slice(5)) + " (not running)", ""));
         return rows.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    // An app's name from its tray id, for one with no title. Not the tooltip,
+    // which is the app's state ("DL speed: 5.3 MiB/s", "Connected. Athens");
+    // Electron apps register as "<name>_status_icon_<n>".
+    function trayName(id: string): string {
+        return id.replace(/_status_icon_\d+$/, "");
     }
 
     function trayRow(id: string, title: string, icon: string): var {
