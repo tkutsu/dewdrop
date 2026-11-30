@@ -854,9 +854,12 @@ Singleton {
         window: "\u{f4c3}",           // workspace taskbar fallback
 
         // Caffeine: the outlined cup, struck through while the screen may
-        // sleep (nf-md-coffee_outline, nf-md-coffee_off_outline).
+        // sleep (nf-md-coffee_outline, nf-md-coffee_off_outline). The
+        // solid cup is the same drawing filled, cut at the coffee's level
+        // over the outline (nf-md-coffee).
         idleOn: "\u{f06ca}",
         idleOff: "\u{f0fab}",
+        idleFull: "\u{f0176}",
 
         nightOn: "\u{f0336}",         // nf-md-lightbulb_outline (dim)
         nightOff: "\u{f06e8}",        // nf-md-lightbulb_on_outline (lit)
@@ -905,10 +908,13 @@ Singleton {
         vpnOff: "\u{f0fc7}",
         // The Bluetooth module, in place of blueman's theme drawing: a thin
         // rune in the theme's own blue, narrow enough to read a size down once
-        // scaled to the row. On or off only, struck through when disabled
-        // (nf-md-bluetooth, nf-md-bluetooth_off).
+        // scaled to the row. Struck through when disabled, and with a dot
+        // either side while a device is connected, as the menu bar's rune
+        // once had (nf-md-bluetooth, nf-md-bluetooth_off,
+        // nf-md-bluetooth_connect).
         bluetooth: "\u{f00af}",
         bluetoothOff: "\u{f00b2}",
+        bluetoothConnected: "\u{f00b1}",
         // The drives module: a simple USB symbol and an outlined eject
         // for safe removal (nf-md-usb, nf-md-eject_outline).
         drive: "\u{f0553}",

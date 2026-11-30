@@ -224,6 +224,7 @@ QtObject {
     property int markInset: 3; property int keyMarkWidth: 24
     property color selectionStrong: 'grey'; property color markLifted: 'white'
     property int glyphSize: 16
+    property string bodyFont: 'sans'; property int bodyWeight: 400; property int rollMs: 300
     property var glyph: ({pin: 'p', nightOn: 'on', nightOff: 'off'})
     function moduleOpacity(progress) { return reduceMotion ? progress : Math.min(1, progress / 0.55); }
     function moduleScale(progress) { return reduceMotion ? 1 : 0.8 + 0.2 * progress; }
@@ -236,7 +237,7 @@ QtObject {
     'src/core/Paths.qml': "pragma Singleton\nimport Quickshell\nSingleton { function state(name) { return Quickshell.shellPath('state/' + name); } }",
     'src/components/Liquid.qml': "import QtQuick\nItem { property var backdrop; property vector4d box0; property real reach; property vector4d fill; property vector4d rimTop; property real rimFrom; property real rimTo }",
     'src/components/Rim.qml': "import QtQuick\nItem { property real radius; property real lineWidth; property color topColor; property color bottomColor }",
-    'src/components/Glyph.qml': "import QtQuick\nItem { property real inkBase; property string text; property var alternates: []; property int fontSize; property color color; property real nudge: 0 }",
+    'src/components/Glyph.qml': "import QtQuick\nItem { property real inkBase; property string text; property var alternates: []; property int fontSize; property int inkSize: 0; property color color; property real nudge: 0 }",
     'src/components/Badge.qml': "import QtQuick\nItem {}",
     'src/components/HoverPopup.qml': "import QtQuick\nItem { property Item anchorItem; property bool hovered; property bool pressed; property bool open; property string text; property Component popup; property var item: null }",
 }

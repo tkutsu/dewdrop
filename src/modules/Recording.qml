@@ -29,6 +29,31 @@ BarItem {
     property var kept: ({listening: false, sharing: false, muted: false, recording: false})
     onCurrentChanged: if (current) kept = current
 
+    // Every app capturing now, and the ones named last: an app that leaves
+    // and comes back is news again.
+    readonly property var apps: Privacy.mics.map(m => m.app).concat(...Privacy.shares.map(s => s.apps))
+    property var known: []
+    property string newcomers: ""
+    onAppsChanged: {
+        const fresh = apps.filter(app => !known.includes(app));
+        known = apps;
+        if (fresh.length === 0)
+            return;
+        newcomers = Privacy.names(fresh);
+        if (Theme.reduceMotion)
+            return;
+        introduce.restart();
+    }
+
+    SequentialAnimation {
+        id: introduce
+        // Once the pill is out of the centre, so the name is not spent inside it.
+        PauseAnimation { duration: Theme.foldMs }
+        NumberAnimation { target: introduction; property: "open"; to: 1; duration: 320; easing.type: Easing.OutCubic }
+        PauseAnimation { duration: 2200 }
+        NumberAnimation { target: introduction; property: "open"; to: 0; duration: 360; easing.type: Easing.InOutCubic }
+    }
+
     readonly property bool sliding: pill?.slidesContent ?? false
     readonly property real glassWidth: sliding ? pill.foldBox.z : width
     readonly property real glassLeft: sliding ? pill.foldBox.x : 0
@@ -76,6 +101,25 @@ BarItem {
                 width: implicitWidth
                 height: parent.height
                 spacing: root.spacing
+
+                // Who it is, for a moment: an app that starts listening or
+                // sharing is named beside the microphone, and the name draws
+                // back into the pill after a breath, leaving the light.
+                Item {
+                    id: introduction
+                    property real open: 0
+                    Layout.fillHeight: true
+                    implicitWidth: Math.round(who.implicitWidth * open)
+                    visible: open > 0
+                    clip: true
+
+                    BarText {
+                        id: who
+                        height: parent.height
+                        text: root.newcomers
+                        opacity: introduction.open
+                    }
+                }
 
                 Glyph {
                     scale: root.sliding ? root.pill.iconScale : 1

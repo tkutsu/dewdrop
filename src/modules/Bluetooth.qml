@@ -36,11 +36,14 @@ BarItem {
     }
 
     // The tray's size for the glyphs it drew in place of an applet's
-    // artwork, so the rune is the one it replaces to the pixel.
-    Glyph {
+    // artwork, so the rune is the one it replaces to the pixel. Room is kept
+    // for the connected rune's dots, so a device coming and going never
+    // moves the modules beside it; every change of the three rolls.
+    RollingGlyph {
         Layout.fillHeight: true
         text: Bluetooth.icon
-        alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff]
+        kind: Bluetooth.icon
+        alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]
         fontSize: Theme.trayGlyphSize
     }
 

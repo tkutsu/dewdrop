@@ -27,11 +27,64 @@ BarItem {
     }
     popup: DrivesPopup {}
 
+    // A disk safely off drops out of its slot, the eject symbol's own
+    // motion, and the module waits for it to land before it folds away. When
+    // something still holds the module out (another disk, a pin, the popup),
+    // the drive fades back in once the fold would have run.
+    forceShown: drop.running
+    contentAnimating: drop.running
+
+    Connections {
+        target: Drives
+
+        function onEjected(): void {
+            if (root.visible)
+                drop.restart();
+        }
+    }
+
+    SequentialAnimation {
+        id: drop
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: driveGlyph
+                property: "fall"
+                from: 0
+                to: Theme.reduceMotion ? 0 : 7
+                duration: 340
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: driveGlyph
+                property: "opacity"
+                to: 0
+                duration: 340
+                easing.type: Easing.InQuad
+            }
+        }
+    }
+
+    // Back in place, faded in after the fold's time: unseen if it folded.
+    SequentialAnimation {
+        running: !drop.running && driveGlyph.opacity < 1
+        PauseAnimation { duration: Theme.foldMs }
+        PropertyAction { target: driveGlyph; property: "fall"; value: 0 }
+        NumberAnimation {
+            target: driveGlyph
+            property: "opacity"
+            to: 1
+            duration: Theme.fadeMs
+        }
+    }
+
     Glyph {
+        id: driveGlyph
+        property real fall: 0
         Layout.fillHeight: true
         text: Theme.glyph.drive
         fontSize: Theme.trayGlyphSize - 1
-        nudge: -1
+        nudge: -1 + fall
     }
 
     // Left is the popup (BarItem.popupButton); right is disksCommand, or the

@@ -19,6 +19,11 @@ Singleton {
     readonly property bool active: stored.active && !(stored.until > 0 && stored.until <= root.now)
     // How long a turn on lasts, 0 for until turned off.
     readonly property alias minutes: stored.minutes
+    // How much of the turn is left, 1 down to 0: the cup's coffee. A turn
+    // with no end stays full, and nothing is left while off.
+    readonly property real left: !root.active ? 0
+        : stored.until <= 0 || stored.minutes <= 0 ? 1
+        : Math.max(0, Math.min(1, (stored.until - root.now) / (stored.minutes * 60)))
     // When it turns off, to follow "until": "14:30", or "tomorrow at 14:30"
     // once a turn reaches past midnight, so a day's hold does not read as now.
     readonly property string endsAt: {

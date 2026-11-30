@@ -40,9 +40,11 @@ BarItem {
 
     // Every level and mute draw in the same box (VolumeMark), so muting
     // never changes the module's width or shoves the language label along.
-    Glyph {
+    // Muting and unmuting roll; a step of the wheel only lights a wave.
+    RollingGlyph {
         Layout.fillHeight: true
         text: Audio.icon
+        kind: Audio.connected && !Audio.muted ? "sound" : "silent"
     }
 
     // Left used to open pavucontrol. Everything it was opened for, the

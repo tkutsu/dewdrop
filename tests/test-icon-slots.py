@@ -11,7 +11,7 @@ from test_support import ROOT, copy_shell, shell_env
 # Each icon the bar swaps, as the module spells its states and its size.
 GROUPS = {
     "vpn": ("[Theme.glyph.vpn, Theme.glyph.vpnOff]", "Theme.trayGlyphSize - 1"),
-    "bluetooth": ("[Theme.glyph.bluetooth, Theme.glyph.bluetoothOff]", "Theme.trayGlyphSize"),
+    "bluetooth": ("[Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]", "Theme.trayGlyphSize"),
     "network": ("[Theme.glyph.wifiStrength[4], Theme.glyph.wifiOff, Theme.glyph.wired]", "Theme.trayGlyphSize"),
     "caffeine": ("[Theme.glyph.idleOn, Theme.glyph.idleOff]", "Theme.glyphSizeLarge"),
     "night": ("[Theme.glyph.nightOn, Theme.glyph.nightOff]", "Theme.glyphSize - 1"),
@@ -93,7 +93,7 @@ def main():
         # The modules ask for these slots, in the words the groups above use.
         sources = {
             "Tray.qml": "alternates: entry.glyph ? [Theme.glyph.vpn, Theme.glyph.vpnOff] : []",
-            "Bluetooth.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff]",
+            "Bluetooth.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
             "Network.qml": "alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]",
             "IdleInhibit.qml": "alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]",
             "NightMode.qml": "alternates: [Theme.glyph.nightOn, Theme.glyph.nightOff]",

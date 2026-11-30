@@ -27,6 +27,9 @@ Singleton {
 
     readonly property bool present: drives.length > 0 || batteries.length > 0
 
+    // A disk is off and can be pulled out: the module drops its drive.
+    signal ejected()
+
     function eject(drive): void {
         if (root.ejecting[drive.disk])
             return;
@@ -74,10 +77,12 @@ Singleton {
                 id: err
             }
             onExited: function (code) {
-                if (code === 0)
+                if (code === 0) {
                     root.notify(`${proc.drive.name} can be unplugged`, "");
-                else
+                    root.ejected();
+                } else {
                     root.notify(`Could not remove ${proc.drive.name}`, err.text.trim().split(": ").pop());
+                }
                 const next = Object.assign({}, root.ejecting);
                 delete next[proc.drive.disk];
                 root.ejecting = next;

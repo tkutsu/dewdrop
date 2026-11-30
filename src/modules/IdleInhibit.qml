@@ -29,11 +29,58 @@ BarItem {
         window: QsWindow.window
     }
 
-    Glyph {
+    // The cup rolls in and out as it is switched, and holds coffee while on:
+    // full for a turn with no end, and going down a row at a time as a timed
+    // one runs out, the way the thermometer holds its reading. The coffee is
+    // the solid cup cut at its level over the outline, the font's own two
+    // drawings of the one cup, so it fills to their pixel without measuring.
+    RollingGlyph {
+        id: cup
         Layout.fillHeight: true
         text: root.active ? Theme.glyph.idleOn : Theme.glyph.idleOff
+        kind: root.active ? "on" : "off"
         alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]
         fontSize: Theme.glyphSizeLarge
+
+        // The straight rows inside the cup, under a row of headroom below the
+        // rim: four steps. The curved row under them fills with any coffee
+        // at all, since on its own it reads as a heavier base, not a sip.
+        readonly property int rows: 4
+        readonly property int target: root.active ? Math.max(1, Math.ceil(Caffeine.left * rows)) : 0
+        // What is drawn: it pours up to the target a row at a time once the
+        // cup is in and still, and drops at once, since a turn runs out a
+        // row in minutes and a switch off empties it.
+        property int poured: 0
+        onTargetChanged: if (target < poured || Theme.reduceMotion) poured = target
+
+        readonly property var ink: Ink.boundsOf(Ink.keyOf(Theme.glyphFont, Font.Normal, fontSize, Theme.glyph.idleOn))
+        // The base's inside row, under the ink's top: the rim is two rows,
+        // and the cup's inside six below it.
+        readonly property int floor: ink ? Math.ceil((height - (ink.bottom - ink.top + 1)) / 2) + 8 : 0
+
+        Timer {
+            interval: 55
+            repeat: true
+            running: cup.poured < cup.target && !cup.rolling && root.visible
+            onTriggered: cup.poured = Theme.reduceMotion ? cup.target : cup.poured + 1
+        }
+
+        Item {
+            y: cup.floor - cup.poured - 1
+            width: cup.width
+            height: cup.poured + 1
+            visible: cup.ink !== null && cup.poured > 0 && cup.shownKind === "on" && !cup.rolling
+            clip: true
+
+            Glyph {
+                y: -parent.y
+                width: cup.width
+                height: cup.height
+                text: Theme.glyph.idleFull
+                alternates: cup.alternates
+                fontSize: cup.fontSize
+            }
+        }
     }
 
     // Left is the popup (BarItem.popupButton); right flips it.

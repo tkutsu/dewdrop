@@ -4,6 +4,10 @@ import qs.src.core
 import "RollingSpring.js" as Spring
 
 // Roll a whole icon with RollingText's spring, scale and focus, including SVGs.
+//
+// On the bar it is the symbol's Replace: given a `kind`, only a change of
+// kind rolls (muted, plugged in, switched on), and a change within one (the
+// next volume step, a battery tenth) swaps in place, so a roll stays news.
 Item {
     id: root
 
@@ -12,6 +16,13 @@ Item {
     property int inkSize: 0
     property color color: Theme.fg
     property bool animate: true
+    // Passed through to both glyphs (Glyph.alternates, Glyph.nudge), and
+    // sized as the glyph on show is: with alternates, the widest one's room.
+    property var alternates: []
+    property real nudge: 0
+    // What the icon says, as against how it draws it; "" rolls every change.
+    property string kind: ""
+    property string shownKind: ""
     readonly property bool rolling: roll.running
     property bool ready: false
     property string shown: ""
@@ -24,7 +35,7 @@ Item {
     readonly property real o: rolling ? Spring.damped(s, 1, 0.46) : 1
     readonly property real travel: -0.34 * metrics.height
 
-    implicitWidth: fontSize
+    implicitWidth: now.implicitWidth
     implicitHeight: Theme.barHeight
     clip: true
 
@@ -40,6 +51,7 @@ Item {
         debounce.stop();
         roll.stop();
         root.shown = root.text;
+        root.shownKind = root.kind;
         root.was = "";
     }
 
@@ -52,12 +64,26 @@ Item {
             return;
         root.was = root.shown;
         root.shown = root.text;
+        root.shownKind = root.kind;
         roll.restart();
     }
 
+    // A keyed icon decides once both bindings have moved: the text and the
+    // kind come off the same state, in no promised order.
+    function rekey() {
+        if (root.kind !== root.shownKind)
+            root.change();
+        else if (root.ready)
+            // Into a roll under way, rather than stopping it.
+            root.shown = root.text;
+    }
+
     // Keep the current icon through short-lived inferred modes while typing.
+    onKindChanged: Qt.callLater(root.rekey)
     onTextChanged: {
-        if (!ready || !animate || !visible)
+        if (kind !== "")
+            Qt.callLater(root.rekey);
+        else if (!ready || !animate || !visible)
             settle();
         else if (text === shown)
             debounce.stop();
@@ -94,6 +120,8 @@ Item {
         text: root.shown
         fontSize: root.fontSize
         inkSize: root.inkSize
+        alternates: root.alternates
+        nudge: root.nudge
         color: root.color
         y: -root.travel * (1 - root.b)
         scale: 0.4 + 0.6 * root.g
@@ -115,6 +143,8 @@ Item {
         text: root.was
         fontSize: root.fontSize
         inkSize: root.inkSize
+        alternates: root.alternates
+        nudge: root.nudge
         color: root.color
         visible: root.rolling
         y: root.travel * root.b

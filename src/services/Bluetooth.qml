@@ -92,9 +92,10 @@ Singleton {
 
     readonly property var connected: devices.filter(d => d.connected)
 
-    // On or off only, as blueman's icon was: which device is connected is
-    // the popup's to say, where it is read rather than glimpsed.
-    readonly property string icon: on ? Theme.glyph.bluetooth : Theme.glyph.bluetoothOff
+    // Off, on, or on with something connected: whether the headphones are
+    // there is worth a glance, and which device it is stays the popup's.
+    readonly property string icon: !on ? Theme.glyph.bluetoothOff
+        : connected.length > 0 ? Theme.glyph.bluetoothConnected : Theme.glyph.bluetooth
 
     function toggle(): void {
         if (adapter && !powerSetter.running) {

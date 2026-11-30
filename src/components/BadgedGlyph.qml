@@ -42,6 +42,32 @@ Item {
         }
     }
 
+    // A count turning up from nothing springs in, once: something is here
+    // that was not. The next one along only rolls its figure (Badge), and
+    // the first answers after a start come in still, or every badge on the
+    // bar would pop at once on a restart. Not gated on being seen: a module
+    // that waits in the drawer at nought unfolds in the same moment, and the
+    // badge springs in as it does.
+    property bool _settled: false
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: root._settled = true
+    }
+    onBadgedChanged: if (badged && _settled && !Theme.reduceMotion)
+        arrival.restart()
+
+    NumberAnimation {
+        id: arrival
+        target: count
+        property: "scale"
+        from: 0
+        to: 1
+        duration: 420
+        easing.type: Easing.OutBack
+        easing.overshoot: 2.2
+    }
+
     Badge {
         id: count
 
