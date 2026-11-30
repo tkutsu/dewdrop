@@ -215,8 +215,14 @@ BarItem {
                 Item {
                     id: fill
                     readonly property bool mine: entry.modelData.id === "qBittorrent"
-                    readonly property int steps: mine ? Math.round(18 * Math.max(0, Torrents.progress)) : 0
-                    readonly property bool whole: mine && Torrents.complete
+                    readonly property int target: mine ? Math.round(18 * Math.max(0, Torrents.progress)) : 0
+                    // The steps drawn, walked one at a time towards the
+                    // target, so a jump pours along the U and a drop (a
+                    // download done, the next one starting) drains back
+                    // towards the top left. The body goes solid only once
+                    // the pour has reached the end.
+                    property int steps: 0
+                    readonly property bool whole: mine && Torrents.complete && steps === 18
                     readonly property real unit: icon.drawn / 20
                     visible: !entry.glyph
                     opacity: whole || mine && Torrents.fast ? 1 : 0.3
@@ -236,6 +242,13 @@ BarItem {
                             return {x: 2, y: 9, w: Math.max(0, Math.min(n - 5, 8)), h: 2};
                         const up = Math.max(0, Math.min(n - 13, 5));
                         return {x: 8, y: 9 - up, w: 4, h: up};
+                    }
+
+                    Timer {
+                        interval: 35
+                        repeat: true
+                        running: fill.steps !== fill.target
+                        onTriggered: fill.steps = Theme.reduceMotion ? fill.target : fill.steps + Math.sign(fill.target - fill.steps)
                     }
 
                     Repeater {
