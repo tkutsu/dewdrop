@@ -7,8 +7,9 @@ import qs.src.services
 // Where the parallax crop sits, in Settings > Appearance > Wallpaper while
 // Parallax is on: the picture as the zoom frames it, with a frame round the
 // part on screen. Pressing or dragging puts the frame's height where the
-// pointer is; across is the workspace's to set. The track on its left is the
-// zoom. It takes no wheel, leaving that to the page.
+// pointer is; across is the workspace's to set. The track on its right is the
+// zoom, with its percentage beside it. It takes no wheel, leaving that to the
+// page.
 Item {
     id: root
 
@@ -31,6 +32,7 @@ Item {
     Item {
         id: zoomControl
 
+        x: root.previewWidth + root.air
         height: root.previewHeight
         width: 14 + 4 + readout.implicitWidth
         property real draft: NaN
@@ -39,7 +41,7 @@ Item {
         Component.onDestruction: if (commit.running) commit.triggered()
 
         Item {
-            anchors.right: parent.right
+            anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: 14
@@ -63,7 +65,7 @@ Item {
         PopupText {
             id: readout
 
-            anchors.left: parent.left
+            anchors.right: parent.right
             y: Math.max(0, Math.min(parent.height - height, parent.height - zoomSlider.knobX - height / 2))
             text: Math.round(root.zoom * 100) + "%"
             color: Theme.label2
@@ -85,7 +87,6 @@ Item {
     Item {
         id: preview
 
-        x: zoomControl.width + root.air
         width: root.previewWidth
         height: root.previewHeight
 

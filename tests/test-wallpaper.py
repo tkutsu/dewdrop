@@ -291,14 +291,14 @@ ShellRoot {
                 Wallpaper.files = files;
                 wait(50);
 
-                // The framing: a vertical zoom track, then the picture.
+                // The framing: the picture, then a vertical zoom track, then its percentage.
                 const zoom = controls.zoom, readout = controls.readout, area = controls.frameArea;
                 check(zoom && readout && area, 'framing has its zoom track, readout and picture');
                 const track = bounds(zoom, framing), picture = bounds(area, framing);
-                check(track.height > track.width && track.x + track.width < picture.x && picture.x + picture.width <= framing.width, 'zoom track is vertical to the left of the picture');
+                check(track.height > track.width && picture.x >= 0 && picture.x + picture.width < track.x, 'zoom track is vertical to the right of the picture');
                 const hint = bounds(readout, framing);
                 const knob = zoom.mapToItem(framing, zoom.knobX, zoom.height / 2);
-                check(hint.x + hint.width < track.x && Math.abs(hint.y + hint.height / 2 - knob.y) < 0.5 && readout.text === '108%', 'zoom percentage sits beside the knob');
+                check(track.x + track.width < hint.x && hint.x + hint.width <= framing.width && Math.abs(hint.y + hint.height / 2 - knob.y) < 0.5 && readout.text === '108%', 'zoom percentage sits beside the knob');
                 check(readout.font.pixelSize === Theme.footnoteSize && ['r', 'g', 'b', 'a'].every(k => Math.abs(readout.color[k] - Theme.label2[k]) < 1 / 255), 'zoom percentage uses the gray hint style');
                 const originalZoom = Settings.wallpaperParallaxZoom;
                 mouseClick(zoom, zoom.width - 1, zoom.height / 2);
