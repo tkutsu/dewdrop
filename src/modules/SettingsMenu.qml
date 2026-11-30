@@ -205,9 +205,25 @@ OverlayWindow {
         return true;
     }
 
-    // Weather Model lists each model's temperature now.
-    onOpenedChanged: if (root.opened)
-        Weather.compareModels()
+    // Weather Model lists each model's temperature now. Closing leaves the
+    // page and its scroll for the next opening (Preferences.page).
+    onOpenedChanged: {
+        if (root.opened) {
+            Weather.compareModels();
+            return;
+        }
+        Preferences.page = root.pages[root.page]?.title ?? "";
+        Preferences.scroll = root.query ? 0 : list.contentY - list.originY + list.topMargin;
+    }
+
+    function resume(): void {
+        const page = root.pages.findIndex(p => p.title === Preferences.page);
+        if (page < 0)
+            return;
+        list.resumeAt = Preferences.scroll;
+        root.page = page;
+        list.swap();
+    }
 
     readonly property int boxWidth: 780
     readonly property int boxHeight: 620
@@ -241,7 +257,7 @@ OverlayWindow {
         flashTimer.restart();
     }
 
-    Component.onCompleted: root.takeTarget()
+    Component.onCompleted: Preferences.target ? root.takeTarget() : root.resume()
 
     Connections {
         target: Preferences
@@ -1326,12 +1342,18 @@ OverlayWindow {
                     }
                 }
 
-                // ScriptModel changes can move the origin; position after its rows settle.
+                // ScriptModel changes can move the origin; position after its
+                // rows settle. At the top, or on opening where the last
+                // opening left off (resume).
+                property real resumeAt: 0
+
                 function resetPosition(): void {
                     list.cancelFlick();
                     list.forceLayout();
                     list.positionViewAtBeginning();
-                    list.contentY = list.originY - list.topMargin;
+                    const end = Math.max(0, list.contentHeight + list.topMargin + list.bottomMargin - list.height);
+                    list.contentY = list.originY - list.topMargin + Math.min(list.resumeAt, end);
+                    list.resumeAt = 0;
                 }
 
                 model: ScriptModel {

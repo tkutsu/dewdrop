@@ -19,6 +19,12 @@ Singleton {
     // takes it, opens there, flashes it, and clears it.
     property var target: null
 
+    // Where the window was left: its page by title, and how far down that
+    // page it was scrolled. It opens there again, as System Settings does,
+    // unless a gear asks for somewhere else. The search starts empty.
+    property string page: ""
+    property real scroll: 0
+
     // Up, or still blurring and fading away.
     readonly property bool active: linger.active
 
