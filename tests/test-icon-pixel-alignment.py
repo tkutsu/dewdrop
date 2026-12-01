@@ -116,7 +116,7 @@ def main():
         (target / "src/services/Notifications.qml").write_text(notifications)
         (target / "src/services/Launcher.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string taskPrefix: ""; function openWith(prefix) {} }\n')
         (target / "src/components/NotificationsPopup.qml").write_text("import QtQuick\nItem {}\n")
-        (target / "settings.json").write_text('{"font":"Inter","bellBadgeStyle":"hide"}')
+        (target / "settings.json").write_text('{"font":"Inter","bellBadge":false}')
         (target / "sender.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M0 0h16v16H0z" fill="white"/></svg>')
         icon = target / "src/components/FittedIcon.qml"
         icon.write_text(icon.read_text().replace("id: image", 'id: image; objectName: "alignmentImage"'))

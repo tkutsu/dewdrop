@@ -43,8 +43,8 @@ BarItem {
         glyph: root.side.loaded ? root.side.glyph
             : (root.landing || root.stowed) && root.landingGlyph ? root.landingGlyph : root.restingGlyph
         alternates: root.side.glyphs
-        badge: root.activeCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.activeCount) : ""
-        dot: Settings.badgeDot("countdown", root.containsMouse)
+        badge: root.activeCount > 0 && Settings.badgeShown("countdown") ? String(root.activeCount) : ""
+        dot: Settings.badgeDot(root.containsMouse)
         opacity: root.expanded ? 0 : root.handoffProgress
         transform: [
             ModuleIconScale { icon: timerIcon },

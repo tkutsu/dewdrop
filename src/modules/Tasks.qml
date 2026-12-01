@@ -31,8 +31,8 @@ BarItem {
         Layout.fillHeight: true
         glyph: Tasks.icon
         glyphSize: Theme.glyphSizeLarge
-        badge: Settings.badgeStyle("tasks") === "hide" ? "" : Tasks.label
-        dot: Settings.badgeDot("tasks", root.containsMouse)
+        badge: Settings.badgeShown("tasks") ? Tasks.label : ""
+        dot: Settings.badgeDot(root.containsMouse)
     }
 
     // Left is the popup (BarItem.popupButton).

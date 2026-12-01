@@ -69,17 +69,17 @@
     // Show the Now Playing pill for apps that report media through MPRIS.
     "showMpris": true,
 
-    // Module indicators: "badge" shows the count, "dot" a dot where the
-    // count would be, "hover" a dot that opens into the count while the
-    // pointer is over the module, "hide" hides the indicator. "underdot"
-    // still reads as "dot".
-    // Module visibility stays the same.
-    "emailBadgeStyle": "badge",
-    "tasksBadgeStyle": "badge",
-    "countdownBadgeStyle": "badge",
-    "bellBadgeStyle": "badge",
-    "updaterBadgeStyle": "badge",
-    "feedsBadgeStyle": "badge",
+    // Count indicators, one look for all: "badge" shows the count, "dot" a
+    // dot where the count would be, "hover" a dot that opens into the count
+    // while the pointer is over the module.
+    "badgeStyle": "badge",
+    // Which modules show one. Module visibility stays the same.
+    "emailBadge": true,
+    "tasksBadge": true,
+    "countdownBadge": true,
+    "bellBadge": true,
+    "updaterBadge": true,
+    "feedsBadge": true,
 
     // Notifications from these apps disappear when their notice ends.
     // Use the app name shown in the notification; letter case is ignored.

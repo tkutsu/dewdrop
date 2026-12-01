@@ -84,7 +84,7 @@ ShellRoot {
                 Services.Timers.countdown(600000, 'Tea'); settle();
                 check(!countdown.stowed && countdown.reveal === 1 && timerModule.stowed, 'active central timer expands and replaces its icon');
                 check(countdownPill.x >= bar.clockRight, 'timer pill sits to the right of centre');
-                Settings.set('countdownBadgeStyle', 'badge');
+                Settings.set('countdownBadge', true); Settings.set('badgeStyle', 'badge');
                 check(countdown.runningCount === 1 && timerModule.icon.badge === '1', 'one active timer is counted');
                 const beforeCollapse = JSON.stringify(Services.Timers.entries);
                 const sideIcon = countdown.iconHandoff.source;
@@ -124,11 +124,15 @@ ShellRoot {
                     'timers and alarms each count their own');
                 check(timerModule.pill === clockPill && timerModule.trailingControl && timerModule.settingsKey === '', 'timers are fused to the centre pill');
                 check(alarmModule.pill === clockPill && alarmModule.trailingControl && alarmModule.settingsKey === '', 'alarms are fused to the centre pill');
-                for (const style of ['badge', 'dot', 'underdot', 'hide']) {
-                    Settings.set('countdownBadgeStyle', style); wait(20);
-                    check(timerModule.icon.badge === (style === 'hide' ? '' : '1') && alarmModule.icon.badge === timerModule.icon.badge, 'badge visibility: ' + style);
-                    check(timerModule.icon.dot === (style === 'dot' || style === 'underdot'), 'badge shape: ' + style);
+                for (const shown of [false, true]) {
+                    Settings.set('countdownBadge', shown); wait(20);
+                    check(timerModule.icon.badge === (shown ? '1' : '') && alarmModule.icon.badge === timerModule.icon.badge, 'badge visibility: ' + shown);
                 }
+                for (const style of ['badge', 'dot', 'underdot']) {
+                    Settings.set('badgeStyle', style); wait(20);
+                    check(timerModule.icon.dot === (style !== 'badge') && alarmModule.icon.dot === timerModule.icon.dot, 'badge shape: ' + style);
+                }
+                Settings.set('badgeStyle', 'badge');
                 OpenPopup.dismiss(); drawer.out = false; settle();
                 check(!countdown.stowed && timerModule.stowed && !alarm.stowed && alarmModule.stowed, 'active timers and alarms come out into their pills on their own');
                 check(alarmPill.x >= countdownPill.x + countdownPill.width, 'the alarm pill sits right of the timer pill');

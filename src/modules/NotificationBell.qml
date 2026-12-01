@@ -35,8 +35,8 @@ BarItem {
             Translate { x: root.handoffX }
         ]
         glyph: Notifications.icon
-        badge: Settings.badgeStyle("bell") === "hide" ? "" : Notifications.label
-        dot: Settings.badgeDot("bell", root.containsMouse)
+        badge: Settings.badgeShown("bell") ? Notifications.label : ""
+        dot: Settings.badgeDot(root.containsMouse)
     }
 
     // The centre asked for from elsewhere: the notice beside the clock, or

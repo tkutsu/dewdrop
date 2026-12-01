@@ -170,8 +170,8 @@ BarItem {
         id: bell
         Layout.fillHeight: true
         glyph: Notifications.icon
-        badge: Settings.badgeStyle("bell") === "hide" ? "" : Notifications.label
-        dot: Settings.badgeDot("bell", root.containsMouse)
+        badge: Settings.badgeShown("bell") ? Notifications.label : ""
+        dot: Settings.badgeDot(root.containsMouse)
         opacity: root.mergedIcon ? 1 - root.iconHandoff.progress
             : root.sliding ? root.pill.geometry.contents(root.reveal) : 1
         transform: Translate { x: root.iconHandoff.sourceX }

@@ -362,11 +362,10 @@ OverlayWindow {
             text: root.moduleNotes[key] ?? "", needs: { programs: root.moduleNeeds[key] ?? [] } };
     }
 
-    function badgeStyle(key: string): var {
+    function badgeSwitch(key: string): var {
         const m = root.modules[key];
-        return { type: "choice", id: key + "BadgeStyle", title: m.title, glyph: m.glyph,
-            options: [{ value: "badge", label: "Badge" }, { value: "dot", label: "Dot" }, { value: "hover", label: "Dot, Count on Hover" }, { value: "hide", label: "Hide" }],
-            get: () => Settings.badgeStyle(key), set: v => Settings.set(key + "BadgeStyle", v) };
+        return { type: "toggle", id: key + "Badge", title: m.title, glyph: m.glyph,
+            get: () => Settings.badgeShown(key), set: v => Settings.set(key + "Badge", v) };
     }
 
     // Running now, and kept in but not running, so it can still be let out.
@@ -608,7 +607,12 @@ OverlayWindow {
             sections: [
                 {
                     title: "Count Indicators",
-                    rows: ["email", "tasks", "countdown", "bell", "updater", "feeds"].map(key => root.badgeStyle(key))
+                    rows: [
+                        { type: "choice", id: "badgeStyle", title: "Style",
+                            options: [{ value: "badge", label: "Count" }, { value: "dot", label: "Dot" }, { value: "hover", label: "Dot, Count on Hover" }],
+                            get: () => Settings.badgeStyle, set: v => Settings.set("badgeStyle", v) },
+                        ...Settings.badgeKeys.map(key => root.badgeSwitch(key))
+                    ]
                 }
             ]
         },

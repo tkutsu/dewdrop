@@ -27,8 +27,8 @@ BarItem {
         Layout.fillHeight: true
         glyph: Feeds.icon
         glyphSize: Theme.glyphSizeLarge
-        badge: Settings.badgeStyle("feeds") === "hide" ? "" : Feeds.label
-        dot: Settings.badgeDot("feeds", root.containsMouse)
+        badge: Settings.badgeShown("feeds") ? Feeds.label : ""
+        dot: Settings.badgeDot(root.containsMouse)
     }
 
     // Left is the popup (BarItem.popupButton).

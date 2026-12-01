@@ -65,11 +65,14 @@ ShellRoot {
             wait(100);
             check(!box.popup.visible && Preferences.shown, "closing the dropdown keeps Settings open");
 
-            // Four styles, one of them long: the mail badge is a pop-up button.
-            menu.query = "mail badge";
+            // One style for every count indicator, with a long label: a
+            // pop-up button. Each module has a switch of its own.
+            menu.query = "count indicators";
             wait(100);
-            const mailBadge = find(menu.contentItem, i => i.setting?.id === "emailBadgeStyle" && i.controls !== undefined);
-            check(mailBadge?.kind === "dropdown", "a module's badge style is a pop-up button");
+            const badgeStyle = find(menu.contentItem, i => i.setting?.id === "badgeStyle" && i.controls !== undefined);
+            check(badgeStyle?.kind === "dropdown", "the shared badge style is a pop-up button");
+            const mailBadge = find(menu.contentItem, i => i.setting?.id === "emailBadge" && i.controls !== undefined);
+            check(mailBadge?.setting.type === "toggle", "a module's badge is a switch");
 
             for (const [query, id] of [["group windows", "groupWindows"], ["group indicator", "groupWindowBadgeStyle"]]) {
                 menu.query = query;

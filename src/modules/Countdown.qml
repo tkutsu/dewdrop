@@ -181,8 +181,8 @@ BarItem {
             kind: root.shownGlyph
             alternates: root.side.glyphs
             glyphSize: Theme.glyphSizeLarge
-            badge: root.runningCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.runningCount) : ""
-            dot: Settings.badgeDot("countdown", root.containsMouse)
+            badge: root.runningCount > 0 && Settings.badgeShown("countdown") ? String(root.runningCount) : ""
+            dot: Settings.badgeDot(root.containsMouse)
             transform: Translate { y: bounce.offset }
         }
     }

@@ -201,18 +201,29 @@ Singleton {
         root.set("launcherPrefixes", Object.assign({}, root.launcherPrefixes, { [key]: value }));
     }
 
-    function badgeStyle(key: string): string {
-        const style = root.values[key + "BadgeStyle"];
-        // "underdot" is what the dot was called when it sat under the icon.
-        return style === "underdot" ? "dot" : ["dot", "hover", "hide"].includes(style) ? style : "badge";
+    // The modules with a count indicator, each switched on or off on its own.
+    readonly property var badgeKeys: ["email", "tasks", "countdown", "bell", "updater", "feeds"]
+
+    // One look for every count indicator. Before the switches, each module
+    // had its own style (emailBadgeStyle…, "hide" for off); the first shown
+    // one stands in until this is set. "underdot" is what the dot was called
+    // when it sat under the icon.
+    readonly property string badgeStyle: {
+        const legacy = root.badgeKeys.map(key => root.user[key + "BadgeStyle"]).find(style => style && style !== "hide");
+        const style = root.user.badgeStyle ?? legacy ?? root.defaults.badgeStyle;
+        return style === "underdot" ? "dot" : ["dot", "hover"].includes(style) ? style : "badge";
     }
 
-    // Whether the module's badge is a dot just now: always for "dot", and
-    // for "hover" until the pointer is over the module, when it opens into
-    // the count.
-    function badgeDot(key: string, hovered: bool): bool {
-        const style = root.badgeStyle(key);
-        return style === "dot" || style === "hover" && !hovered;
+    function badgeShown(key: string): bool {
+        const legacy = root.user[key + "BadgeStyle"];
+        const shown = root.user[key + "Badge"] ?? (legacy === undefined ? root.defaults[key + "Badge"] : legacy !== "hide");
+        return shown !== false;
+    }
+
+    // Whether a badge is a dot just now: always for "dot", and for "hover"
+    // until the pointer is over the module, when it opens into the count.
+    function badgeDot(hovered: bool): bool {
+        return root.badgeStyle === "dot" || root.badgeStyle === "hover" && !hovered;
     }
 
     // Apply casing to the complete label before it is drawn in character columns.

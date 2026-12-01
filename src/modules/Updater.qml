@@ -36,8 +36,8 @@ BarItem {
         Layout.fillHeight: true
         glyph: Updates.icon
         glyphSize: Theme.glyphSizeLarge
-        badge: Settings.badgeStyle("updater") === "hide" ? "" : Updates.label
-        dot: Settings.badgeDot("updater", root.containsMouse)
+        badge: Settings.badgeShown("updater") ? Updates.label : ""
+        dot: Settings.badgeDot(root.containsMouse)
     }
 
     // Left is the popup (BarItem.popupButton), whose header checks again and
