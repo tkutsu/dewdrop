@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The open module's focus dot stands under its ink's foot and cuts its gap in the icon, opened after load."""
+"""The open module's focus dot rises in under its ink's foot and cuts its gap in the icon, opened after load."""
 
 import subprocess
 import tempfile
@@ -97,24 +97,29 @@ ShellRoot {
             const foot = cupFoot(closed);
             const mark = cup.children.find(c => c.centreX !== undefined && c.grow !== undefined);
             OpenPopup.owner = cup;
-            check(mark.grow === 0, "the dot is not all the way in for a frame before it springs");
-            let peak = 0, small = false;
-            for (let i = 0; i < 30; i++) {
-                if (mark.grow > 0 && mark.scale < 0.5)
-                    small = true;
+            check(mark.grow === 0, "the dot is not all the way in for a frame before it rises");
+            let low = false, peak = 0, lastY = Infinity, climbs = true;
+            for (let i = 0; i < 25; i++) {
+                if (mark.grow > 0 && mark.grow < 0.5 && mark.drop > 2)
+                    low = true;
+                if (mark.y > lastY + 0.01)
+                    climbs = false;
+                lastY = mark.y;
                 peak = Math.max(peak, mark.grow);
                 wait(15);
             }
-            check(small && peak > 1.25 && peak < 1.4, "it pops in from nothing, a pixel past its size: peak " + peak.toFixed(3));
-            tryVerify(() => mark.grow === 1, 600);
+            tryVerify(() => mark.grow === 1, 500);
+            check(low && climbs && peak <= 1 && mark.scale === 1, "it fades in rising to its line, no swell: peak " + peak.toFixed(3));
+            const rest = mark.y;
+            check(rest === Math.round(rest), "and rests on a whole pixel: " + rest);
             const dot = dotColumns(closed, grabImage(window.contentItem));
             // Within half a pixel: the saucer's antialiased ends can add a
             // faint column here that Ink's own drawing of it leaves out.
             check(Math.abs(dot.middle - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.middle + ", foot " + foot);
             check(dot.width === 3, "three pixels across under even ink too, as everywhere: " + dot.width);
             OpenPopup.owner = null;
-            wait(60);
-            check(mark.visible && mark.grow > 0 && mark.grow < 1, "it shrinks out rather than blinking off: " + mark.grow.toFixed(2));
+            wait(80);
+            check(mark.visible && mark.grow > 0 && mark.grow < 1 && mark.y > rest, "it sinks and fades out rather than blinking off: " + mark.grow.toFixed(2) + " at " + (mark.y - rest).toFixed(2) + " px down");
             wait(600);
 
             check(holes() === 0, "the icon is whole with no popup open");

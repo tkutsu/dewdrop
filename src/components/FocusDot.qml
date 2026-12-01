@@ -6,13 +6,12 @@ import qs.src.core
 // other pills. On one line from the pill's top in every pill, the way a
 // dock marks the running app, and one size everywhere.
 //
-// It comes and goes where it stands rather than travelling: it says what is
-// in front, and nothing comes from anywhere. In, it pops: grows from
-// nothing, swells a third past its size and settles. Three pixels hide any
-// gentler motion; the badge's few percent of overshoot, an eighth of a
-// pixel here, read as no motion at all. Out, it shrinks and fades. Under
-// Reduce motion it only fades. `grow` is how far in it is, for the gap it
-// cuts in the icon (DotCut).
+// It comes and goes the way a module does in place (BarItem), SF Symbols'
+// Appear Up and Disappear Down: in, it fades in rising the module's sink
+// to its line; out, it fades sinking back. Growing it from nothing did not
+// read: on three pixels a change of size is too small to see. Under Reduce
+// motion it only fades. `grow` is how far in it is, for the gap it cuts in
+// the icon (DotCut), which rises with it.
 Rectangle {
     id: root
 
@@ -26,15 +25,11 @@ Rectangle {
     property real grow: 0
     Component.onCompleted: grow = shown ? 1 : 0
 
+    // Turned back partway, it goes on from where it is.
     onShownChanged: {
         enter.stop();
         leave.stop();
-        if (root.shown) {
-            enter.from = Theme.reduceMotion ? root.grow : 0;
-            enter.start();
-        } else {
-            leave.start();
-        }
+        (root.shown ? enter : leave).start();
     }
 
     NumberAnimation {
@@ -42,19 +37,21 @@ Rectangle {
         target: root
         property: "grow"
         to: 1
-        duration: Theme.reduceMotion ? 150 : 450
-        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.OutBack
-        // Peaks at 1.33, a pixel wider, a fifth of the way in.
-        easing.overshoot: 3.6
+        duration: Theme.reduceMotion ? 150 : 350
+        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.OutCubic
     }
     NumberAnimation {
         id: leave
         target: root
         property: "grow"
         to: 0
-        duration: 160
+        duration: Theme.reduceMotion ? 150 : 200
         easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InQuad
     }
+
+    // How far below its line it is: the sink, gone as it comes in. Not
+    // rounded, so four pixels glide rather than step; at rest it is whole.
+    readonly property real drop: Theme.reduceMotion ? 0 : Theme.moduleSink * (1 - Math.max(0, Math.min(1, root.grow)))
 
     // Under ink an even number of pixels across, the middle falls between
     // two pixels and the dot leans half a pixel right of it. A four-pixel
@@ -63,9 +60,8 @@ Rectangle {
     height: width
     radius: width / 2
     x: Math.round(root.centreX - width / 2)
-    y: Math.round(Theme.pillTop(parent ? parent.height : 0) + Theme.focusDotLine - height / 2)
+    y: Math.round(Theme.pillTop(parent ? parent.height : 0) + Theme.focusDotLine - height / 2) + root.drop
     color: Theme.fg
     opacity: Math.max(0, Math.min(1, root.grow))
-    scale: Theme.reduceMotion ? 1 : Math.max(0, root.grow)
     visible: root.grow > 0
 }
