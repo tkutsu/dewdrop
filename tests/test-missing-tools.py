@@ -77,7 +77,7 @@ def check_list_is_complete():
     probed = set(re.findall(r'"([\w-]+)"', listed + terminals)) | {'themis'}  # the icon theme, by its folder
     sources = set(re.findall(r'"([\w-]+)": "', re.search(r'sources: \(\{(.*?)\}\)', tools, re.S).group(1)))
     for path in ROOT.rglob('*.qml'):
-        if path.relative_to(ROOT).parts[0] not in ('.claude', 'lab', '.plans', '.git') and path.name != 'src/core/Tools.qml':
+        if path.relative_to(ROOT).parts[0] not in ('.claude', 'lab', '.plans', '.git') and path.relative_to(ROOT) != Path('src/core/Tools.qml'):
             text = path.read_text()
             asked = re.findall(r'Tools\.has\("([^"]+)"\)', text)
             for names in re.findall(r'programs: \[([^\]]*)\]', text):
