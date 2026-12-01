@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import qs.src.core
 import qs.src.services
@@ -47,16 +46,9 @@ Item {
 
     readonly property real shift: bounce.offset + (root.pressed ? Theme.pressDip : 0)
 
-    // How far the focus dot has come in, 0..1. The dot fades with it and the
-    // hole it cuts in the artwork opens with it.
-    property real dotShown: focused ? 1 : 0
-
-    Behavior on dotShown {
-        NumberAnimation {
-            duration: Theme.markMs * 0.6
-            easing.type: Easing.OutCubic
-        }
-    }
+    // How far the focus dot has come in, 0..1 (FocusDot): the hole it cuts
+    // in the artwork opens with it.
+    readonly property real dotShown: dot.grow
 
     // The artwork moves and the dot does not. Every dot on this bar sits on
     // one line whatever icon it is under, and one that rode the bounce up
@@ -107,13 +99,8 @@ Item {
         opacity: bounce.fade
         layer.enabled: root.dotShown > 0 || root.cornerDot.width > 0
         layer.textureSize: Qt.size(width * root.detail, height * root.detail)
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: false
-            maskEnabled: true
-            maskInverted: true
+        layer.effect: CutOut {
             maskSource: hole
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
         }
 
         FittedIcon {
@@ -169,40 +156,23 @@ Item {
         visible: false
         layer.enabled: root.dotShown > 0 || root.cornerDot.width > 0
 
-        Rectangle {
-            readonly property real centreX: dot.x + dot.width / 2
-            readonly property real centreY: dot.y + dot.height / 2
-
-            width: (Theme.focusDotSize + Theme.focusDotClearance * 2) * root.dotShown
-            height: width
-            radius: width / 2
-            x: centreX - width / 2
-            y: centreY - height / 2
+        DotCut {
+            around: Qt.rect(dot.x, dot.y, dot.width, dot.height)
+            grow: dot.grow
         }
 
-        Rectangle {
-            visible: root.cornerDot.width > 0
-            width: (root.cornerDot.width + Theme.focusDotClearance * 2) * Math.max(0, Math.min(1, root.cornerDotGrow))
-            height: width
-            radius: width / 2
-            x: root.cornerDot.x + root.cornerDot.width / 2 - width / 2
-            y: root.cornerDot.y + root.cornerDot.height / 2 - height / 2
+        DotCut {
+            around: root.cornerDot
+            grow: root.cornerDotGrow
         }
     }
 
     // Under the icon, centred on its ink rather than its box, and still while
     // the artwork bounces.
-    Rectangle {
+    FocusDot {
         id: dot
 
-        readonly property real inkCentre: root.hasIcon ? art.x + art.inkX + art.inkWidth / 2 : fallback.x + fallback.width / 2
-
-        width: Theme.focusDotSize
-        height: width
-        radius: width / 2
-        x: inkCentre - width / 2
-        y: Math.round(Theme.pillTop(root.height) + Theme.focusDotLine - height / 2)
-        color: Theme.fg
-        opacity: root.dotShown
+        shown: root.focused
+        centreX: root.hasIcon ? art.x + art.inkX + art.inkWidth / 2 : fallback.x + fallback.width / 2
     }
 }

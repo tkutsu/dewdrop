@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import qs.src.core
 
@@ -37,13 +36,8 @@ Item {
         fontSize: root.glyphSize
         nudge: root.nudge
         layer.enabled: root.dot && count.visible
-        layer.effect: MultiEffect {
-            autoPaddingEnabled: false
-            maskEnabled: true
-            maskInverted: true
+        layer.effect: CutOut {
             maskSource: hole
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1
         }
     }
 
@@ -90,14 +84,9 @@ Item {
         visible: false
         layer.enabled: root.dot && count.visible
 
-        // It grows and shrinks with the dot, so the icon never shows a gap
-        // with nothing in it.
-        Rectangle {
-            width: (count.width + Theme.focusDotClearance * 2) * Math.max(0, Math.min(1, count.grow))
-            height: width
-            radius: width / 2
-            x: count.x + count.width / 2 - width / 2
-            y: count.y + count.height / 2 - height / 2
+        DotCut {
+            around: Qt.rect(count.x, count.y, count.width, count.height)
+            grow: count.grow
         }
     }
 }

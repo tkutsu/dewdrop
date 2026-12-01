@@ -422,29 +422,53 @@ ClickArea {
         }
     }
 
-    // The module whose popup is open wears the left pill's focus dot under
-    // its contents, on the same line, the way a dock marks the running app.
-    // It fades in place, settling up from a little smaller, rather than
-    // travelling: it says what is open, and nothing comes from anywhere.
-    Rectangle {
-        readonly property int size: Theme.focusDotSize
+    // While the focus dot (below) shows, the row is drawn through the gap it
+    // cuts, from a copy wider than the row so a badge over the module's edge
+    // stays whole: an item's own layer cannot reach past its box. The copy
+    // leaves out the row's opacity and sink, so the cut-out puts them back.
+    readonly property int cutMargin: Theme.badgeSize
 
-        x: Math.round(layout.x + layout.width / 2 - size / 2)
-        y: Math.round(Theme.pillTop(root.height) + Theme.focusDotLine - size / 2)
-        width: size
-        height: size
-        radius: size / 2
-        color: Theme.fg
-        opacity: root.popupOpen && root.present ? 1 : 0
-        scale: Theme.reduceMotion ? 1 : 0.6 + 0.4 * opacity
-        visible: opacity > 0
+    ShaderEffectSource {
+        id: rowCopy
+        sourceItem: focusDot.visible ? layout : null
+        hideSource: focusDot.visible
+        sourceRect: Qt.rect(-root.cutMargin, 0, layout.width + 2 * root.cutMargin, layout.height)
+        visible: false
+    }
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.markMs * 0.6
-                easing.type: Easing.OutCubic
-            }
+    CutOut {
+        visible: focusDot.visible
+        source: rowCopy
+        maskSource: cut
+        x: layout.x - root.cutMargin
+        y: layout.y
+        width: layout.width + 2 * root.cutMargin
+        height: layout.height
+        opacity: layout.opacity
+        transform: Translate {
+            y: root._sink
         }
+    }
+
+    Item {
+        id: cut
+        width: layout.width + 2 * root.cutMargin
+        height: layout.height
+        visible: false
+        layer.enabled: focusDot.visible
+
+        DotCut {
+            around: Qt.rect(focusDot.x - layout.x + root.cutMargin, focusDot.y - layout.y, focusDot.width, focusDot.height)
+            grow: focusDot.grow
+        }
+    }
+
+    // The module whose popup is open wears the workspaces' focus dot under
+    // its contents, cutting the same gap in them.
+    FocusDot {
+        id: focusDot
+        shown: root.popupOpen && root.present
+        centreX: layout.x + layout.width / 2
     }
 
     // The pin mark: the badge's disc on the lower right corner, where the
