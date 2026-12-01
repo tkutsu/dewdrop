@@ -87,8 +87,25 @@ Item {
         was = now;
     }
 
-    implicitWidth: dot ? dotSize : Math.max(Theme.badgeSize, Math.ceil(label.implicitWidth) + pad * 2)
-    implicitHeight: dot ? dotSize : Theme.badgeSize
+    // How far the dot has opened into the count: 0 a dot, 1 a count. A dot
+    // that shows its count on hover (Settings.badgeDot) swells into the
+    // disc on the snappy spring, taking the glass's colour as it goes, and
+    // the figure comes up once there is room for it; it closes the same way.
+    // Under Reduce motion it changes in place.
+    property real morph: dot ? 0 : 1
+    Behavior on morph {
+        enabled: !Theme.reduceMotion
+        SpringAnimation {
+            spring: Theme.snappy.spring
+            damping: Theme.snappy.damping
+            epsilon: 0.002
+        }
+    }
+    readonly property real _shut: Math.max(0, Math.min(1, morph))
+
+    readonly property real countWidth: Math.max(Theme.badgeSize, Math.ceil(label.implicitWidth) + pad * 2)
+    implicitWidth: dotSize + (countWidth - dotSize) * morph
+    implicitHeight: dotSize + (Theme.badgeSize - dotSize) * morph
 
     Item {
         id: body
@@ -99,17 +116,19 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: root.dot ? root.dotColor : root.fill
+            color: Theme.mix(root.dotColor, root.fill, root._shut)
         }
 
         RollingText {
             id: label
-            visible: !root.dot
+            visible: root.morph > 0
+            opacity: Math.max(0, root._shut * 2 - 1)
             columns: 3
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
             // An eight-row figure centred on its capitals in the twelve-row disc:
             // two rows over it and two under.
-            height: parent.height
+            height: Theme.badgeSize
             color: Theme.badgeFg
             fontSize: Theme.badgeTextSize
             weight: Font.Bold

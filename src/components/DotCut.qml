@@ -8,9 +8,10 @@ import qs.src.core
 Rectangle {
     property rect around: Qt.rect(0, 0, 0, 0)
     property real grow: 1
+    property real clearance: Theme.focusDotClearance
 
     visible: around.width > 0
-    width: (around.width + Theme.focusDotClearance * 2) * Math.max(0, Math.min(1, grow))
+    width: (around.width + clearance * 2) * Math.max(0, Math.min(1, grow))
     height: width
     radius: width / 2
     x: around.x + around.width / 2 - width / 2

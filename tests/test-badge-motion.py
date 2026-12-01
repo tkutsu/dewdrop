@@ -21,6 +21,7 @@ ShellRoot {
         Badge { id: count; x: 20; y: 10; text: "3"; shown: false }
         Badge { id: dot; x: 60; y: 10; dot: true; shown: false }
         BadgedGlyph { id: glyph; x: 100; glyph: "x"; dot: true; badge: "" }
+        BadgedGlyph { id: peek; x: 150; glyph: "x"; dot: true; badge: "12" }
     }
 
     TestCase {
@@ -70,7 +71,34 @@ ShellRoot {
             tryVerify(() => !badge.visible, 1000);
             check(!glyph.children[0].layer.enabled, "and the icon is whole again after");
 
+            Settings.user = {emailBadgeStyle: "hover"};
+            check(Settings.badgeDot("email", false) && !Settings.badgeDot("email", true), "a hover badge is a dot until the module is hovered");
+            Settings.user = {};
+            check(!Settings.badgeDot("email", false), "a badge is a count by default");
+
+            const disc = peek.children.find(item => item.grow !== undefined);
+            const digits = disc.children[0].children[1];
+            const cut = peek.children.find(item => item.visible === false && item.children.length === 1 && item.children[0].radius !== undefined).children[0];
+            check(disc.width === Theme.badgeDotSize && peek.children[0].layer.enabled, "a hover badge at rest is a cut-out dot");
+            const dotX = disc.x, dotY = disc.y;
+            peek.dot = false;
+            wait(50);
+            check(disc.width > Theme.badgeDotSize && disc.width < disc.countWidth, "on hover the dot swells into the count: " + disc.width.toFixed(2));
+            check(cut.width < disc.width + Theme.focusDotClearance * 2, "its gap closes as it grows");
+            tryVerify(() => disc.morph === 1, 1000);
+            check(disc.width === disc.countWidth && disc.height === Theme.badgeSize && digits.opacity === 1, "and settles as the whole count");
+            check(!peek.children[0].layer.enabled, "with the icon whole under its disc");
+            check(Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
+            peek.dot = true;
+            wait(50);
+            check(disc.morph > 0 && disc.morph < 1 && peek.children[0].layer.enabled, "off hover it closes back down");
+            tryVerify(() => disc.morph === 0, 1000);
+            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible, "into the dot where it was");
+
             Settings.user = {reduceMotion: true};
+            peek.dot = false;
+            check(disc.morph === 1, "under Reduce motion it changes in place");
+            peek.dot = true;
             count.shown = false;
             wait(60);
             check(count.children[0].scale === 1 && count.children[0].opacity < 1, "under Reduce motion a badge only fades");

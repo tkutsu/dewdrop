@@ -36,7 +36,7 @@ Item {
         animate: root.kind !== ""
         fontSize: root.glyphSize
         nudge: root.nudge
-        layer.enabled: root.dot && count.visible
+        layer.enabled: root.cutting
         layer.effect: CutOut {
             maskSource: hole
         }
@@ -66,28 +66,34 @@ Item {
         // Off the ink's right edge, which in a slot kept for a wider icon
         // stands in from the box's.
         // A dot sits in the count's disc, at its middle and foot, as the
-        // workspace group dot does.
+        // workspace group dot does; one opening into its count moves from
+        // the one place to the other as it grows.
         x: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
-            + (root.dot ? (Theme.badgeSize - width) / 2 : root._lastBadge.length > 1 ? -2 : 0)
+            + (1 - count._shut) * (Theme.badgeSize - width) / 2 + count._shut * (root._lastBadge.length > 1 ? -2 : 0)
         // A fixed line rather than the icon's own top, so every badge on the
         // bar sits at the same height whatever size its icon is — measured
         // from the top of the pill, since this box reaches up into the margin
         // the pill claims, and raised from there onto the pill's edge.
         y: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
-            + (root.dot ? Theme.badgeSize - height - 1 : 0)
+            + (1 - count._shut) * (Theme.badgeSize - height - 1)
     }
 
-    // Cut a gap out of the icon round the dot, as the workspace group dot does.
+    // Cut a gap out of the icon round the dot, as the workspace group dot
+    // does. A count's opaque disc needs none, so a dot opening into one
+    // closes its gap as it grows, and the cut goes once it is all but shut.
+    readonly property bool cutting: count.visible && count.morph < 0.98
+
     Item {
         id: hole
         width: root.width
         height: root.height
         visible: false
-        layer.enabled: root.dot && count.visible
+        layer.enabled: root.cutting
 
         DotCut {
             around: Qt.rect(count.x, count.y, count.width, count.height)
             grow: count.grow
+            clearance: Theme.focusDotClearance * Math.max(0, 1 - count.morph)
         }
     }
 }

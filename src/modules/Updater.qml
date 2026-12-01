@@ -7,6 +7,7 @@ import qs.src.services
 // custom/updater. The upgrade itself is the popup's button, which runs
 // settings.json's updateCommand.
 BarItem {
+    id: root
     name: "Updates"
     present: Updates.present
 
@@ -36,7 +37,7 @@ BarItem {
         glyph: Updates.icon
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeStyle("updater") === "hide" ? "" : Updates.label
-        dot: Settings.badgeStyle("updater") === "dot"
+        dot: Settings.badgeDot("updater", root.containsMouse)
     }
 
     // Left is the popup (BarItem.popupButton), whose header checks again and

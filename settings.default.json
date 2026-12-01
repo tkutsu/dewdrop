@@ -70,8 +70,9 @@
     "showMpris": true,
 
     // Module indicators: "badge" shows the count, "dot" a dot where the
-    // count would be, "hide" hides the indicator. "underdot" still reads as
-    // "dot".
+    // count would be, "hover" a dot that opens into the count while the
+    // pointer is over the module, "hide" hides the indicator. "underdot"
+    // still reads as "dot".
     // Module visibility stays the same.
     "emailBadgeStyle": "badge",
     "tasksBadgeStyle": "badge",

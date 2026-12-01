@@ -7,6 +7,7 @@ import qs.src.services
 // New videos and stories (services/Feeds.qml), listed in the popup. A right
 // click opens the YouTube subscriptions page.
 BarItem {
+    id: root
     name: "Feeds"
 
     tooltip: Feeds.tooltip
@@ -27,7 +28,7 @@ BarItem {
         glyph: Feeds.icon
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeStyle("feeds") === "hide" ? "" : Feeds.label
-        dot: Settings.badgeStyle("feeds") === "dot"
+        dot: Settings.badgeDot("feeds", root.containsMouse)
     }
 
     // Left is the popup (BarItem.popupButton).

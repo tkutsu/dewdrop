@@ -182,7 +182,7 @@ BarItem {
             alternates: root.side.glyphs
             glyphSize: Theme.glyphSizeLarge
             badge: root.runningCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.runningCount) : ""
-            dot: Settings.badgeStyle("countdown") === "dot"
+            dot: Settings.badgeDot("countdown", root.containsMouse)
             transform: Translate { y: bounce.offset }
         }
     }

@@ -104,7 +104,8 @@ ShellRoot {
                 check(strip.sampled, 'wallpaper colour grid is ready');
                 check(same(badge().fill, expected()), 'badge uses the wallpaper under its own icon');
                 const iconWidth = glyph.implicitWidth;
-                glyph.dot = true; wait(20);
+                glyph.dot = true;
+                tryVerify(() => badge().morph === 0, 1000);
                 check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
                 const hole = glyph.children.find(item => item.visible === false && item.layer.enabled);
                 check(hole.children[0].width === badge().width + Theme.focusDotClearance * 2
@@ -151,7 +152,8 @@ ShellRoot {
                 const label = glyph.badge;
                 glyph.badge = ''; wait(20);
                 check(!badge().visible && !glyph.children[0].layer.enabled, 'empty count removes the dot and its cutout');
-                glyph.badge = label; glyph.dot = false; wait(20);
+                glyph.badge = label; glyph.dot = false;
+                tryVerify(() => badge().morph === 1, 1000);
                 check(badge().visible && !badge().dot && badge().height === Theme.badgeSize, 'switching back restores the count badge');
                 check(!glyph.children[0].layer.enabled, 'count mode removes the dot cutout');
                 strip.stripFor(picture).children[0].grid = {nx: 0, cells: []}; wait(30);

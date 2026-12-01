@@ -65,7 +65,13 @@ ShellRoot {
             wait(100);
             check(!box.popup.visible && Preferences.shown, "closing the dropdown keeps Settings open");
 
-            for (const [query, id] of [["group windows", "groupWindows"], ["group indicator", "groupWindowBadgeStyle"], ["mail badge", "emailBadgeStyle"]]) {
+            // Four styles, one of them long: the mail badge is a pop-up button.
+            menu.query = "mail badge";
+            wait(100);
+            const mailBadge = find(menu.contentItem, i => i.setting?.id === "emailBadgeStyle" && i.controls !== undefined);
+            check(mailBadge?.kind === "dropdown", "a module's badge style is a pop-up button");
+
+            for (const [query, id] of [["group windows", "groupWindows"], ["group indicator", "groupWindowBadgeStyle"]]) {
                 menu.query = query;
                 wait(100);
                 const setting = find(menu.contentItem, i => i.setting?.id === id && i.controls !== undefined);

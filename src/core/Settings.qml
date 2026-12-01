@@ -215,7 +215,15 @@ Singleton {
     function badgeStyle(key: string): string {
         const style = root.values[key + "BadgeStyle"];
         // "underdot" is what the dot was called when it sat under the icon.
-        return style === "underdot" ? "dot" : ["dot", "hide"].includes(style) ? style : "badge";
+        return style === "underdot" ? "dot" : ["dot", "hover", "hide"].includes(style) ? style : "badge";
+    }
+
+    // Whether the module's badge is a dot just now: always for "dot", and
+    // for "hover" until the pointer is over the module, when it opens into
+    // the count.
+    function badgeDot(key: string, hovered: bool): bool {
+        const style = root.badgeStyle(key);
+        return style === "dot" || style === "hover" && !hovered;
     }
 
     // Apply casing to the complete label before it is drawn in character columns.
