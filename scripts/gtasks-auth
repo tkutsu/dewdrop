@@ -25,7 +25,6 @@ import http.server
 import json
 import os
 import secrets
-import socket
 import sys
 import tempfile
 import threading
@@ -78,18 +77,6 @@ def b64url(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
 
 
-def free_port() -> int:
-    """A port the loopback listener can have.
-
-    Asked of the kernel rather than picked: a Desktop OAuth client may redirect
-    to any 127.0.0.1 port without registering it, so there is nothing to be
-    gained by insisting on a number somebody else might already be using.
-    """
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 class Catcher(http.server.BaseHTTPRequestHandler):
     """Serves exactly one request: the one Google redirects the browser to."""
 
@@ -123,7 +110,10 @@ def post_form(url: str, fields: dict) -> dict:
 
 
 def consent(client_id: str, client_secret: str, scope: str) -> dict:
-    port = free_port()
+    # Port 0, so the kernel picks one: a Desktop OAuth client may redirect to
+    # any 127.0.0.1 port without registering it.
+    server = http.server.HTTPServer(("127.0.0.1", 0), Catcher)
+    port = server.server_port
     redirect_uri = f"http://127.0.0.1:{port}"
     verifier = b64url(secrets.token_bytes(32))
     challenge = b64url(hashlib.sha256(verifier.encode("ascii")).digest())
@@ -149,7 +139,6 @@ def consent(client_id: str, client_secret: str, scope: str) -> dict:
     }
     url = f"{AUTH_ENDPOINT}?{urllib.parse.urlencode(params)}"
 
-    server = http.server.HTTPServer(("127.0.0.1", port), Catcher)
     thread = threading.Thread(target=server.handle_request, daemon=True)
     thread.start()
 
