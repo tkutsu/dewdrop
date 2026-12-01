@@ -123,8 +123,11 @@ toggle|night-on|night-off)
   fi
   exit 0
   ;;
-up) VALUE=$(($(current) + STEP)) ;;
-down) VALUE=$(($(current) - STEP)) ;;
+up | down)
+  # $(( )) evaluates whatever it is given, so the step has to be a number.
+  [[ $STEP =~ ^[0-9]+$ ]] || { echo "$1 needs a numeric step" >&2; exit 2; }
+  if [[ $1 == up ]]; then VALUE=$(($(current) + STEP)); else VALUE=$(($(current) - STEP)); fi
+  ;;
 # A level rather than a step: the slider knows where it wants the panel, and a
 # step worked out from its last reading misses whatever a keybind did since.
 set)
