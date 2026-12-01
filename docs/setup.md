@@ -72,6 +72,7 @@ Each of these turns on when its tools are installed. Without them the rest of th
 | Brightness | On a monitor: `ddcutil`, the `i2c-dev` kernel module and access to `/dev/i2c-*` (usually the `i2c` group). On a laptop panel: `brightnessctl`. The Display module hides without them. |
 | Night mode tint | `hyprsunset` running in your session. Without it, night mode only dims the screen. |
 | Lock Screen | Nothing for the lock itself. To lock on idle and before sleep, `hypridle` with `lock_cmd = qs ipc call lock lock` and `before_sleep_cmd = loginctl lock-session` |
+| Energy | `power-profiles-daemon` for the energy modes; without it the popup has no mode picker. On a laptop, UPower for the battery, and `gnome-power-statistics` (gnome-power-manager) for the right click that opens battery history (`batteryCommand`). Idle display-off and sleep need nothing extra. |
 | Disks | UDisks2 (`udisksctl`), UPower. `gnome-disks` (gnome-disk-utility) opens Disk Utility, for formatting and the rest, by a right click (`disksCommand`) |
 | Music | MPD and `mpc`, with MPD listening on the socket set in `mpdSocket`. Starting and stopping music from the launcher needs a user `mpd.service` with `mpd.socket` disabled, or the bar's reconnect wakes MPD straight back up. The popup's waveform needs Python 3 and FFmpeg. |
 | Music equalizer | Python 3, FFmpeg, and a user `mpd.service`. The config at `mpdConfig` must have one FFmpeg EQ filter attached to an output and a `state_file` to preserve the queue. Apply saves a `.quickshell-eq.bak` backup and briefly restarts MPD. |
@@ -124,7 +125,7 @@ Settings > Modules holds the first four under Updates and Monitor Bus under Disp
 | `packageNames` | Renames the package a program comes from, for a system that names it differently from Arch. Only in `settings.json` | Arch's names |
 | Monitor Bus (`displayBus`) | The DDC/CI bus from `ddcutil detect`, which is quicker than searching for the monitor | The first monitor |
 
-Open With, in each module's section of Settings > Modules, sets what a right click on Network, Bluetooth, Disks and System opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`) and `monitorCommand` (`btop`, run in the terminal). An empty one hides the button in that popup, and a right click opens the popup instead.
+Open With, in each module's section of Settings > Modules, sets what a right click on Network, Bluetooth, Disks, System and, on a laptop, Energy opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`), `monitorCommand` (`btop`, run in the terminal) and `batteryCommand` (`gnome-power-statistics`). An empty one hides the button in that popup, and a right click opens the popup instead.
 
 Power and brightness run the bundled `scripts/power.sh` and `scripts/display.sh`. A keybind can call `scripts/display.sh` too, with `up`, `down` or `toggle`.
 
