@@ -67,16 +67,19 @@ Item {
         // stands in from the box's.
         // A dot sits in the count's disc, at its middle and foot, as the
         // workspace group dot does; one opening into its count moves from
-        // the one place to the other as it grows.
-        x: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
-            + (1 - count._shut) * (Theme.badgeSize - width) / 2 + count._shut * (root._lastBadge.length > 1 ? -2 : 0)
-        // A fixed line rather than the icon's own top, so every badge on the
-        // bar sits at the same height whatever size its icon is — measured
-        // from the top of the pill, since this box reaches up into the margin
-        // the pill claims, and raised from there onto the pill's edge.
-        y: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
-            + (1 - count._shut) * (Theme.badgeSize - height - 1)
+        // the one place to the other as it grows, and its figure waits
+        // where the count will rest (Badge.settle).
+        x: root._discLeft + (1 - morph) * (Theme.badgeSize - width) / 2 + morph * (root._countLeft - root._discLeft)
+        y: root._discTop + (1 - morph) * (Theme.badgeSize - height - 1)
+        settle: Qt.point(root._countLeft - x, root._discTop - y)
     }
+    readonly property int _discLeft: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
+    readonly property int _countLeft: _discLeft + (_lastBadge.length > 1 ? -2 : 0)
+    // A fixed line rather than the icon's own top, so every badge on the
+    // bar sits at the same height whatever size its icon is — measured
+    // from the top of the pill, since this box reaches up into the margin
+    // the pill claims, and raised from there onto the pill's edge.
+    readonly property int _discTop: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
 
     // Cut a gap out of the icon round the dot, as the workspace group dot
     // does. A count's opaque disc needs none, so a dot opening into one

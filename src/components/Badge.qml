@@ -87,21 +87,78 @@ Item {
         was = now;
     }
 
-    // How far the dot has opened into the count: 0 a dot, 1 a count. A dot
-    // that shows its count on hover (Settings.badgeDot) swells into the
-    // disc on the snappy spring, taking the glass's colour as it goes, and
-    // the figure comes up once there is room for it; it closes the same way.
-    // Under Reduce motion it changes in place.
-    property real morph: dot ? 0 : 1
+    // A dot that shows its count on hover (Settings.badgeDot) opens as a
+    // container revealing what it holds, the shape first and the figure
+    // after. The pointer has to rest on the module a moment first
+    // (Theme.badgePeekMs), so sweeping along the bar opens nothing. The dot
+    // then swells into the disc on the smooth spring, never running past,
+    // and takes the glass's colour in its first third, so it spends no time
+    // as a grey blob over the icon. Once it is nearly open the figure fades
+    // in over fadeMs, still, on the whole pixels where it will rest.
+    // Closing runs the other way: the figure fades
+    // out quickly, then the disc shrinks back to the dot. Under Reduce
+    // motion the shape changes in place and only the figure fades.
+    //
+    // `morph` is how far open it is: 0 a dot, 1 a count.
+    property bool _open: false
+    property bool _legible: false
+    property bool _ready: false
+    property real morph: _open ? 1 : 0
     Behavior on morph {
-        enabled: !Theme.reduceMotion
+        enabled: root._ready && !Theme.reduceMotion
         SpringAnimation {
-            spring: Theme.snappy.spring
-            damping: Theme.snappy.damping
+            spring: Theme.smooth.spring
+            damping: Theme.smooth.damping
             epsilon: 0.002
         }
     }
-    readonly property real _shut: Math.max(0, Math.min(1, morph))
+    readonly property real _tint: Math.max(0, Math.min(1, morph / 0.35))
+    // How far open before the figure starts to show: late enough that a
+    // two-digit capsule has nearly its width, so no figure is seen cut by
+    // its own disc.
+    readonly property real roomy: 0.85
+    onMorphChanged: if (root._open && root.morph >= root.roomy)
+        root._legible = true
+
+    Component.onCompleted: {
+        root._open = !root.dot;
+        root._legible = !root.dot;
+        root._ready = true;
+    }
+
+    onDotChanged: {
+        if (!root._ready)
+            return;
+        if (!root.dot) {
+            if (root._open)
+                root._legible = root.morph >= root.roomy;
+            else
+                peek.restart();
+        } else {
+            peek.stop();
+            if (label.opacity > 0)
+                root._legible = false;
+            else
+                root._close();
+        }
+    }
+    // The figure goes before the disc closes over where it was.
+    function _close(): void {
+        root._legible = false;
+        root._open = false;
+    }
+
+    // A style change from settings is no hover: only a dot opening waits.
+    Timer {
+        id: peek
+        interval: Theme.badgePeekMs
+        onTriggered: root._open = true
+    }
+
+    // Where the count's own box will be, in this box's terms, while it is
+    // opening or closing; its owner says, since it is the one moving it
+    // (BadgedGlyph). The figure waits there rather than riding the disc.
+    property point settle: Qt.point(0, 0)
 
     readonly property real countWidth: Math.max(Theme.badgeSize, Math.ceil(label.implicitWidth) + pad * 2)
     implicitWidth: dotSize + (countWidth - dotSize) * morph
@@ -116,24 +173,33 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: Theme.mix(root.dotColor, root.fill, root._shut)
-        }
+            color: Theme.mix(root.dotColor, root.fill, root._tint)
 
-        RollingText {
-            id: label
-            visible: root.morph > 0
-            opacity: Math.max(0, root._shut * 2 - 1)
-            columns: 3
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            // An eight-row figure centred on its capitals in the twelve-row disc:
-            // two rows over it and two under.
-            height: Theme.badgeSize
-            color: Theme.badgeFg
-            fontSize: Theme.badgeTextSize
-            weight: Font.Bold
-            // Measured on the ink, so the padding is the same 3px each side.
-            tightWidth: true
+            RollingText {
+                id: label
+                visible: opacity > 0
+                opacity: root._legible ? 1 : 0
+                onOpacityChanged: if (opacity === 0 && root.dot && root._open)
+                    root._close()
+                Behavior on opacity {
+                    enabled: root._ready
+                    NumberAnimation {
+                        duration: root._legible ? Theme.fadeMs : Theme.fadeMs / 2
+                        easing.type: root._legible ? Easing.OutQuad : Easing.InQuad
+                    }
+                }
+                columns: 3
+                x: root.settle.x + (root.countWidth - width) / 2
+                y: root.settle.y
+                // An eight-row figure centred on its capitals in the twelve-row disc:
+                // two rows over it and two under.
+                height: Theme.badgeSize
+                color: Theme.badgeFg
+                fontSize: Theme.badgeTextSize
+                weight: Font.Bold
+                // Measured on the ink, so the padding is the same 3px each side.
+                tightWidth: true
+            }
         }
     }
 }

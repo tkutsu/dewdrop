@@ -77,27 +77,54 @@ ShellRoot {
             check(!Settings.badgeDot("email", false), "a badge is a count by default");
 
             const disc = peek.children.find(item => item.grow !== undefined);
-            const digits = disc.children[0].children[1];
+            const shape = disc.children[0].children[0];
+            const digits = shape.children[0];
             const cut = peek.children.find(item => item.visible === false && item.children.length === 1 && item.children[0].radius !== undefined).children[0];
-            check(disc.width === Theme.badgeDotSize && peek.children[0].layer.enabled, "a hover badge at rest is a cut-out dot");
+            check(disc.width === Theme.badgeDotSize && peek.children[0].layer.enabled && !digits.visible, "a hover badge at rest is a cut-out dot");
             const dotX = disc.x, dotY = disc.y;
+
             peek.dot = false;
-            wait(50);
-            check(disc.width > Theme.badgeDotSize && disc.width < disc.countWidth, "on hover the dot swells into the count: " + disc.width.toFixed(2));
-            check(cut.width < disc.width + Theme.focusDotClearance * 2, "its gap closes as it grows");
-            tryVerify(() => disc.morph === 1, 1000);
-            check(disc.width === disc.countWidth && disc.height === Theme.badgeSize && digits.opacity === 1, "and settles as the whole count");
-            check(!peek.children[0].layer.enabled, "with the icon whole under its disc");
-            check(Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
+            wait(Theme.badgePeekMs - 60);
             peek.dot = true;
-            wait(50);
-            check(disc.morph > 0 && disc.morph < 1 && peek.children[0].layer.enabled, "off hover it closes back down");
+            wait(Theme.badgePeekMs + 60);
+            check(disc.morph === 0, "a pointer passing over the module opens nothing");
+
+            peek.dot = false;
+            wait(Theme.badgePeekMs - 60);
+            check(disc.morph === 0, "it waits for the pointer to rest");
+            const frames = [];
+            for (let i = 0; i < 60; i++) {
+                wait(8);
+                const at = digits.mapToItem(peek, 0, 0);
+                frames.push({ morph: disc.morph, width: disc.width, cut: cut.width, ink: digits.opacity, x: at.x, y: at.y,
+                    tinted: Math.abs(shape.color.r - disc.fill.r) < 0.01 && Math.abs(shape.color.g - disc.fill.g) < 0.01 });
+            }
+            tryVerify(() => disc.morph === 1 && digits.opacity === 1, 1000);
+            const rest = digits.mapToItem(peek, 0, 0);
+            const moving = frames.filter(f => f.morph > 0.05 && f.morph < 0.95);
+            check(moving.length >= 4, "then swells over several frames: " + moving.length);
+            const most = Math.max(...frames.map(f => f.morph));
+            check(most <= 1.005, "on a spring that never runs past: " + most.toFixed(4));
+            check(moving.every(f => f.cut < f.width + Theme.focusDotClearance * 2), "its gap closes as it grows");
+            check(frames.filter(f => f.morph >= 0.35).every(f => f.tinted), "it has the glass's colour by a third of the way");
+            check(frames.filter(f => f.morph < disc.roomy).every(f => f.ink === 0), "the figure waits for the room to open");
+            check(frames.filter(f => f.ink > 0).every(f => f.x === rest.x && f.y === rest.y), "and fades in still, where it rests");
+            check(Number.isInteger(rest.x) && Number.isInteger(rest.y) && Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
+            check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "and settles as the whole count");
+            check(!peek.children[0].layer.enabled, "with the icon whole under its disc");
+
+            peek.dot = true;
+            wait(40);
+            check(disc.morph === 1 && digits.opacity < 1, "off hover the figure fades first");
+            tryVerify(() => disc.morph < 1, 1000);
+            check(digits.opacity === 0, "and is gone before the disc closes");
             tryVerify(() => disc.morph === 0, 1000);
             check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible, "into the dot where it was");
 
             Settings.user = {reduceMotion: true};
             peek.dot = false;
-            check(disc.morph === 1, "under Reduce motion it changes in place");
+            wait(Theme.badgePeekMs + 20);
+            check(disc.morph === 1 && digits.opacity < 1, "under Reduce motion the shape changes in place and the figure fades");
             peek.dot = true;
             count.shown = false;
             wait(60);

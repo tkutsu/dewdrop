@@ -669,6 +669,10 @@ Singleton {
         return reduceMotion ? 1 : 0.7 + 0.3 * progress;
     }
     readonly property int fadeMs: 200         // transition: 0.2s ease-in-out
+    // How long the pointer rests on a module before its dot opens into the
+    // count (Badge): long enough that a pass along the bar opens nothing,
+    // short enough that a look at one reads as an answer.
+    readonly property int badgePeekMs: 150
     // A slash drawing across a glyph, or back off it (Glyph.strike), on
     // UIKit's ease-in-out: it leaves the corner gently and settles the
     // same way, where a spring shot across in a tenth of a second and read
