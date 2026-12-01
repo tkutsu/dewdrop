@@ -13,11 +13,16 @@ BarItem {
     name: "Caffeine"
 
     readonly property bool active: Caffeine.active
+    // What the cup shows: on at once, but off only once its coffee has
+    // drained, so a switch off empties the cup before it rolls away.
+    readonly property bool cupOn: active || cup.poured > 0
 
     tooltip: !active ? "Caffeine off" : Caffeine.endsAt ? `Caffeine on until ${Caffeine.endsAt}` : "Caffeine on"
     popup: CaffeinePopup {}
     // Only worth a place on the bar while it is holding the screen awake.
-    quiet: !active
+    quiet: !cupOn
+    // Hidden, there is nothing to watch drain.
+    onVisibleChanged: if (!visible && cup.poured > cup.target) cup.poured = cup.target
 
     // A pixel less air on the left than the row gives (user's call).
     trimLeft: 1
@@ -37,8 +42,8 @@ BarItem {
     RollingGlyph {
         id: cup
         Layout.fillHeight: true
-        text: root.active ? Theme.glyph.idleOn : Theme.glyph.idleOff
-        kind: root.active ? "on" : "off"
+        text: root.cupOn ? Theme.glyph.idleOn : Theme.glyph.idleOff
+        kind: root.cupOn ? "on" : "off"
         alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]
         fontSize: Theme.glyphSizeLarge
 
@@ -48,10 +53,10 @@ BarItem {
         readonly property int rows: 4
         readonly property int target: root.active ? Math.max(1, Math.ceil(Caffeine.left * rows)) : 0
         // What is drawn: it pours up to the target a row at a time once the
-        // cup is in and still, and drops at once, since a turn runs out a
-        // row in minutes and a switch off empties it.
+        // cup is in and still. A switch off drains it the same way before
+        // the cup rolls; a turn running out drops at once, a row in minutes.
         property int poured: 0
-        onTargetChanged: if (target < poured || Theme.reduceMotion) poured = target
+        onTargetChanged: if (Theme.reduceMotion || target < poured && (root.active || !root.visible)) poured = target
 
         readonly property var ink: Ink.boundsOf(Ink.keyOf(Theme.glyphFont, Font.Normal, fontSize, Theme.glyph.idleOn))
         // The base's inside row, under the ink's top: the rim is two rows,
@@ -61,8 +66,8 @@ BarItem {
         Timer {
             interval: 55
             repeat: true
-            running: cup.poured < cup.target && !cup.rolling && root.visible
-            onTriggered: cup.poured = Theme.reduceMotion ? cup.target : cup.poured + 1
+            running: cup.poured !== cup.target && !cup.rolling && root.visible
+            onTriggered: cup.poured = Theme.reduceMotion ? cup.target : cup.poured + Math.sign(cup.target - cup.poured)
         }
 
         Item {
