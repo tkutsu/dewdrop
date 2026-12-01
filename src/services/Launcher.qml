@@ -1430,7 +1430,7 @@ Singleton {
         store.setText(JSON.stringify(next));
     }
 
-    FileView {
+    StateFile {
         id: store
 
         path: Paths.state("launcher-frecency.json")
@@ -1443,13 +1443,8 @@ Singleton {
         printErrors: false
 
         onLoadFailed: root.db = ({})
-        onLoaded: {
-            try {
-                root.db = JSON.parse(store.text());
-            } catch (e) {
-                root.db = {};
-            }
-        }
+        // A file that does not parse is set aside by StateFile first.
+        onLoaded: root.db = store.setAside ? {} : JSON.parse(store.text())
     }
 
     IpcHandler {
