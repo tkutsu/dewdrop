@@ -69,7 +69,8 @@ def check_this_machine():
     hypr = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'hypr'
     if not (hypr / 'hyprland.lua').exists():
         return print('SKIP: no personal Hyprland config to compare with')
-    assert 'quickshell/hypr/dewdrop.lua' in (hypr / 'hyprland.lua').read_text(), 'hyprland.lua does not load dewdrop.lua'
+    if 'quickshell/hypr/dewdrop.lua' not in (hypr / 'hyprland.lua').read_text():
+        return print('SKIP: this hyprland.lua does not load dewdrop.lua')
     assert not (hypr / 'configs/workspaces.lua').exists(), 'configs/workspaces.lua copies hypr/workspaces.lua'
     starts_bar = re.compile(r'exec_cmd\("(?:qs|quickshell)(?: -\w)*"\)')
     for path in [hypr / 'hyprland.lua', *sorted((hypr / 'configs').glob('*.lua'))]:

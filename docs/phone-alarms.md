@@ -27,13 +27,13 @@ Pairing lives in `$XDG_DATA_HOME/quickshell/phone.json`, normally
   "pairId": "32 random lowercase hex characters",
   "secret": "64 random lowercase hex characters",
   "port": 8080,
-  "address": "192.168.50.20",
+  "address": "192.168.1.20",
   "hostname": "phone.local",
   "homeNetworks": [
     {
       "ssid": "Your home SSID",
       "uuid": "NetworkManager saved connection UUID",
-      "cidr": "192.168.50.0/24"
+      "cidr": "192.168.1.0/24"
     }
   ],
   "volume": 20
