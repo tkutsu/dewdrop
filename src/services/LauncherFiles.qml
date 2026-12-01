@@ -233,11 +233,14 @@ Singleton {
         };
     }
 
-    function browserFocus(path) {
+    // For an HTML file, every open window as "appId address", one a line:
+    // the opener focuses the one whose app is the default browser.
+    function browserWindows(path) {
         if (!/\.(?:html?|xhtml)$/i.test(path))
             return "";
-        const browser = Hyprland.toplevels.values.find(t => (t.wayland?.appId || t.lastIpcObject?.class || "").toLowerCase() === "chromium");
-        return browser ? `hl.dsp.focus({ window = "address:0x${browser.address}" })` : "";
+        return Hyprland.toplevels.values
+            .map(t => `${t.wayland?.appId || t.lastIpcObject?.class || "-"} ${t.address}`)
+            .join("\n");
     }
 
     // Ctrl+Enter on a file opens its folder with the
@@ -284,9 +287,9 @@ Singleton {
         // is the other errand, and it wants the folder open and its contents
         // visible without an ls.
         //
-        // HTML/XHTML use the default application. Focus an existing Chromium
-        // browser first when it is the default: a last-active PWA would
-        // otherwise make Chromium create another window. Other text files open
+        // HTML/XHTML use the default application. Focus an open window of
+        // that browser first: with a Chromium PWA last active, Chromium would
+        // otherwise open another window. Other text files open
         // in $EDITOR the way f.fish opens one, and in a terminal because that
         // is where an editor lives. Not xdg-open for those: it would hand a
         // .conf to a text viewer. Anything binary does go to xdg-open, though,
@@ -297,7 +300,7 @@ Singleton {
         if (r.dir)
             Quickshell.execDetached(Settings.inFileManager(r.path));
         else
-            Quickshell.execDetached(["sh", "-c", 'f=$1; browser=$2; shift 2; case "$f" in *.[hH][tT][mM]|*.[hH][tT][mM][lL]|*.[xX][hH][tT][mM][lL]) mime=text/html; case "$f" in *.[xX][hH][tT][mM][lL]) mime=application/xhtml+xml;; esac; [ -n "$browser" ] && [ "$(xdg-mime query default "$mime")" = chromium.desktop ] && hyprctl dispatch "$browser" >/dev/null 2>&1; exec xdg-open "$f";; esac; [ -s "$f" ] && [ "$(file -Lb --mime-encoding -- "$f")" = binary ] && exec xdg-open "$f"; exec "$@"', "sh", r.path, root.browserFocus(r.path), ...Settings.inTerminal([Settings.editor, r.path])]);
+            Quickshell.execDetached(["sh", "-c", 'f=$1; windows=$2; shift 2; case "$f" in *.[hH][tT][mM]|*.[hH][tT][mM][lL]|*.[xX][hH][tT][mM][lL]) mime=text/html; case "$f" in *.[xX][hH][tT][mM][lL]) mime=application/xhtml+xml;; esac; app=$(xdg-mime query default "$mime"); addr=$(printf "%s\\n" "$windows" | awk -v a="${app%.desktop}" \'a != "" && tolower($1) == tolower(a) { print $2; exit }\'); [ -n "$addr" ] && hyprctl dispatch "hl.dsp.focus({ window = \\"address:0x$addr\\" })" >/dev/null 2>&1; exec xdg-open "$f";; esac; [ -s "$f" ] && [ "$(file -Lb --mime-encoding -- "$f")" = binary ] && exec xdg-open "$f"; exec "$@"', "sh", r.path, root.browserWindows(r.path), ...Settings.inTerminal([Settings.editor, r.path])]);
         return true;
     }
 }

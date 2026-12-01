@@ -436,11 +436,11 @@ ShellRoot {
                 {address: "111", wayland: {appId: "chrome-test-Default"}},
                 {address: "222", wayland: {appId: "chromium"}}
             ]};
-            check(LauncherFiles.browserFocus("/tmp/index.html").includes("address:0x222"), "HTML selects the browser and skips PWAs");
-            check(LauncherFiles.browserFocus("/tmp/index.XHTML").includes("address:0x222"), "XHTML selects the browser");
-            check(LauncherFiles.browserFocus("/tmp/notes.txt") === "", "text files do not change browser focus");
+            check(LauncherFiles.browserWindows("/tmp/index.html") === "chrome-test-Default 111\nchromium 222", "HTML lists windows by app");
+            check(LauncherFiles.browserWindows("/tmp/index.XHTML").includes("chromium 222"), "XHTML lists windows too");
+            check(LauncherFiles.browserWindows("/tmp/notes.txt") === "", "text files do not change browser focus");
             Hyprland.toplevels = {values: []};
-            check(LauncherFiles.browserFocus("/tmp/index.html") === "", "HTML supports no existing browser");
+            check(LauncherFiles.browserWindows("/tmp/index.html") === "", "HTML supports no open window");
             check(Launcher.classifyQuery("_projects").mode === "main", "unmatched underscore query falls back");
             Launcher.query = "_zzmissingwindow";
             check(Launcher.results[0]?.kind === "url" && Launcher.results[0].badge === ".", "unmatched window query reaches web fallback");
@@ -729,6 +729,7 @@ def check_file_dispatch(target):
     focus.chmod(0o700)
     focus_log = target / "focus.log"
     env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"], LAUNCHER_TEST_HANDLER="chromium.desktop", LAUNCHER_TEST_FOCUS=str(focus_log))
+    windows = "chrome-test-Default 111\nchromium 222"
     browser = 'hl.dsp.focus({ window = "address:0x222" })'
     cases = [
         ("index.html", b"<!doctype html><title>Test</title>", "default"),
@@ -747,7 +748,7 @@ def check_file_dispatch(target):
         path = target / name
         path.write_bytes(content)
         result = subprocess.run(
-            ["sh", "-c", script, "sh", str(path), browser, "/usr/bin/printf", "editor\\n%s\\n", str(path)],
+            ["sh", "-c", script, "sh", str(path), windows, "/usr/bin/printf", "editor\\n%s\\n", str(path)],
             env=env, capture_output=True, text=True, timeout=5, check=True,
         )
         assert result.stdout == f"{expected}\n{path}\n", f"{name}: {result.stdout!r}"
@@ -756,12 +757,17 @@ def check_file_dispatch(target):
         if html:
             assert focus_log.read_text() == f"dispatch\n{browser}\n"
     path = target / "index.html"
-    for handler, selected_browser in [("firefox.desktop", browser), ("chromium.desktop", "")]:
+    for handler, open_windows in [("firefox.desktop", windows), ("chromium.desktop", "")]:
         result = subprocess.run(
-            ["sh", "-c", script, "sh", str(path), selected_browser, "/usr/bin/true"],
+            ["sh", "-c", script, "sh", str(path), open_windows, "/usr/bin/true"],
             env=dict(env, LAUNCHER_TEST_HANDLER=handler), capture_output=True, text=True, timeout=5, check=True,
         )
-        assert result.stdout == f"default\n{path}\n" and not focus_log.exists(), "other defaults and a closed browser open without changing focus"
+        assert result.stdout == f"default\n{path}\n" and not focus_log.exists(), "a default browser with no open window opens without changing focus"
+    subprocess.run(
+        ["sh", "-c", script, "sh", str(path), "chromium 222\nFirefox 333", "/usr/bin/true"],
+        env=dict(env, LAUNCHER_TEST_HANDLER="firefox.desktop"), capture_output=True, text=True, timeout=5, check=True,
+    )
+    assert focus_log.read_text() == 'dispatch\nhl.dsp.focus({ window = "address:0x333" })\n', "another default browser is focused by its own window"
     print("PASS: HTML/XHTML use default applications; text and binary dispatch preserved")
 
 
