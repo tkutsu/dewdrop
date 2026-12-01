@@ -77,7 +77,9 @@ Singleton {
     // PDF, PostScript through Ghostscript), so a remote URL never reaches an
     // Image, even when the helper fails.
     function thumbnailSource(url: string): string {
-        if (!/^https?:\/\//i.test(url))
+        // Without Python the helper never starts, and a URL queued for it
+        // would stay pending for the session.
+        if (!/^https?:\/\//i.test(url) || !Tools.has("python3"))
             return "";
         if (root.thumbnailFiles[url] !== undefined)
             return root.thumbnailFiles[url];
