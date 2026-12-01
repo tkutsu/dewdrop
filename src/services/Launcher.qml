@@ -1103,8 +1103,6 @@ Singleton {
 
     // --- activating ----------------------------------------------------------
 
-    // Select a tabbed Chromium window so a last-active PWA cannot cause a new one.
-
     // Text to the clipboard, as the clock and the mail copy theirs: the
     // shell's own clipboard, with nothing to spawn or quote, and no
     // wl-clipboard needed outside clipboard history.

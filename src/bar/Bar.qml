@@ -268,13 +268,9 @@ PanelWindow {
     // leave the centre pill (ModulePlaces.fixedCentre; Privacy is declared
     // there, recordingNote); the bell, timers and alarms are fused to its right
     // end instead, where they trade places the way the media notes do on its
-    // left (fusedModules).
+    // left.
     readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds,
         idle, night, sys, drives, energy, bluetooth, network, tray, language]
-    // The bell, timers and alarms have no mode: like the media notes they come
-    // out while they have something going, and are absent otherwise, open
-    // drawer or not.
-    readonly property var fusedModules: [bell, timerModule, alarmModule]
     // Everything with a drawer mode, in either pill.
     readonly property var drawerModules: [...bar.movableModules, recordingNote]
     readonly property var centreKeys: ModulePlaces.centre
