@@ -33,7 +33,7 @@ ShellRoot {
             function check(ok, message) { if (!ok) throw Error(message); }
 
             function mark(icon) {
-                return icon.children.find(child => child.item instanceof WifiMark);
+                return icon.markItem instanceof WifiMark ? icon.markItem.parent : null;
             }
 
             function geometry(icon) {
@@ -44,7 +44,7 @@ ShellRoot {
             // Dot, then the arcs from the inside out: 1 lit, 0 faint.
             function lit(icon) {
                 const art = mark(icon).item;
-                return [0, 1, 2, 3].map(part => art.ink(part).a === icon.inkColor.a ? 1 : 0);
+                return [0, 1, 2, 3].map(part => art.ink(part).a === art.color.a ? 1 : 0);
             }
 
             function expected(index) {

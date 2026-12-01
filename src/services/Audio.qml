@@ -46,13 +46,13 @@ Singleton {
     // The same speaker for anything with a volume: the popup's rows for each
     // app draw theirs with it too, and so does the music popup. 0% is the
     // empty speaker, and each step after it is a sixth of the way to 100;
-    // anything boosted past 100 is the last.
+    // anything boosted past 100 is the last. Muted is the same level struck
+    // through, so muting draws the slash over what was there.
     function level(percent: int, isMuted: bool): string {
-        if (isMuted)
-            return Theme.glyph.muted;
         const steps = Theme.glyph.vol;
         const last = steps.length - 1;
-        return steps[Math.max(0, Math.min(last, Math.ceil(percent * last / 100)))];
+        const step = steps[Math.max(0, Math.min(last, Math.ceil(percent * last / 100)))];
+        return isMuted ? Theme.slashed(step) : step;
     }
 
     // Everything the machine could play through, for the popup to choose

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the speaker at every level and muted: one box per size, the waves lit in turn."""
+"""Draw the speaker at every level and muted: one box per size, the waves lit in turn, muted struck through."""
 
 from test_support import fixture_root
 import subprocess
@@ -24,7 +24,7 @@ ShellRoot {
                 x: (index % 8) * 50; y: Math.floor(index / 8) * 50
                 height: 40
                 fontSize: index < 8 ? Theme.glyphSize : Theme.popupTextSize
-                text: index % 8 === 7 ? Theme.glyph.muted : Theme.glyph.vol[index % 8]
+                text: index % 8 === 7 ? Theme.slashed(Theme.glyph.vol[6]) : Theme.glyph.vol[index % 8]
             }
         }
         TestCase {
@@ -33,8 +33,10 @@ ShellRoot {
 
             function check(ok, message) { if (!ok) throw Error(message); }
 
+            // The Loader holding the speaker, which stands at the glyph's own
+            // origin inside its canvas.
             function mark(icon) {
-                return icon.children.find(child => child.item instanceof VolumeMark);
+                return icon.markItem instanceof VolumeMark ? icon.markItem.parent : null;
             }
 
             function geometry(icon) {
@@ -45,10 +47,10 @@ ShellRoot {
             // Body, inner wave, outer wave, as quarters of the ink's alpha.
             function quarters(icon) {
                 const art = mark(icon).item;
-                return [0, 1, 2].map(part => Math.round(4 * art.ink(part).a / icon.inkColor.a));
+                return [0, 1, 2].map(part => Math.round(4 * art.ink(part).a / art.color.a));
             }
 
-            // Muted lights the waves as fully as the speaker.
+            // Muted is the loudest level struck through.
             function expected(index) {
                 if (index === 7)
                     return [4, 4, 4];
@@ -70,18 +72,18 @@ ShellRoot {
                                 'Identical geometry for ' + other.text + ' at size ' + icon.fontSize);
                         check(JSON.stringify(quarters(other)) === JSON.stringify(expected(index)),
                                 other.text + ' lights ' + expected(index) + ', not ' + quarters(other));
-                        check(mark(other).item.pieces.length === (index === 7 ? 7 : 3),
-                                'Only muted cuts each part in two and adds the slash: ' + other.text);
+                        check(other.struck === (index === 7) && other.strike === (index === 7 ? 1 : 0),
+                                'Only muted is struck through, and drawn at once when made: ' + other.text);
                     }
                     for (let index of [6, 0, 7, 3, 1, 5]) {
-                        icon.text = index === 7 ? Theme.glyph.muted : Theme.glyph.vol[index];
+                        icon.text = index === 7 ? Theme.slashed(Theme.glyph.vol[6]) : Theme.glyph.vol[index];
                         check(icon.shown === icon.text, 'New level shown at once');
                         check(JSON.stringify(geometry(icon)) === JSON.stringify(box), 'Level changes preserve geometry');
                         check(JSON.stringify(quarters(icon)) === JSON.stringify(expected(index)), 'Level changes relight the waves');
                     }
                 }
                 check(geometry(icons.itemAt(0))[4] === 12, 'Twelve pixels of ink at the bar size, as the font drew it');
-                check(Theme.glyph.audioOff === Theme.glyph.muted, 'No output is the muted speaker');
+                check(Theme.glyph.audioOff === Theme.slashed(Theme.glyph.vol[6]), 'No output is the loudest speaker struck through');
             }
         }
     }

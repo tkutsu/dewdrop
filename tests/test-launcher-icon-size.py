@@ -107,6 +107,8 @@ QtObject {
     property var dotUnderWhole: []
     function barInk(item, color, glyph) { return color; }
     function panel(name) { return "file://" + Quickshell.shellPath("assets/icons/" + name + ".svg"); }
+    function slashed(face) { return "slash:" + face; }
+    function unslashed(glyph) { return glyph.startsWith("slash:") ? glyph.slice(6) : glyph; }
     property var glyph: ({ENTRIES})
 }
 '''.replace("ENTRIES", ",\n".join(entries)))

@@ -50,7 +50,9 @@ Item {
     readonly property int inkWidth: span ? artwork.x + Math.round(root.drawn * span.right) - inkX : box
     // Across, the middle of the ink's foot (Ink), where a dot under it stands.
     readonly property real footX: span ? artwork.x + root.drawn * span.foot : box / 2
-    // The edge under the ink's last row, from the item's top.
+    // The edges over the ink's first row and under its last, from the
+    // item's top.
+    readonly property int inkTop: artwork.y + Math.round(root.drawn * (span?.top ?? 0))
     readonly property int inkBottom: artwork.y + Math.round(root.drawn * (span?.bottom ?? 1))
 
     // Shrink only. Ink cannot be taller than the box holding it, so the target

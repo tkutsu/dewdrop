@@ -250,9 +250,10 @@ Singleton {
     // touch.
     readonly property real focusDotClearance: 1.5
     // Glyphs whose dot stands under the middle of the whole ink rather than
-    // its lower half (Ink's foot): what a list or a struck-out mic ends on
-    // is a tick or the strike, off to one side, not what it stands on.
-    readonly property var dotUnderWhole: [glyph.tasks, glyph.micMuted]
+    // its lower half (Ink's foot): what a list ends on is a tick, off to one
+    // side, not what it stands on. A struck-out glyph does the same by
+    // itself (Glyph.footX), since its strike is off to one side too.
+    readonly property var dotUnderWhole: [glyph.tasks]
 
     // The pin mark on a pinned module's lower right corner, shown while the
     // drawer is open: the count badge's disc, with a pin in place of the
@@ -830,6 +831,18 @@ Singleton {
         return panel(name) + "#em";
     }
 
+    // A glyph struck through: the face it strikes, with Glyph drawing the
+    // slash over it and cutting a gap clear of the slash's upper side, as
+    // the font's *_off drawings have. Drawn rather than taken from the
+    // font, so switching it on draws the slash across the face in place
+    // (Glyph.strike) instead of trading one icon for another.
+    function slashed(face: string): string {
+        return "slash:" + face;
+    }
+    function unslashed(glyph: string): string {
+        return glyph.startsWith("slash:") ? glyph.slice(6) : glyph;
+    }
+
     readonly property var glyph: ({
         warning: "\u{f002a}",         // nf-md-alert_outline
         // Drawn in code (SearchMark) rather than nf-md-magnify:
@@ -884,11 +897,10 @@ Singleton {
         window: "\u{f4c3}",           // workspace taskbar fallback
 
         // Caffeine: the outlined cup, struck through while the screen may
-        // sleep (nf-md-coffee_outline, nf-md-coffee_off_outline). The
-        // solid cup is the same drawing filled, cut at the coffee's level
-        // over the outline (nf-md-coffee).
+        // sleep (nf-md-coffee_outline). The solid cup is the same drawing
+        // filled, cut at the coffee's level over the outline (nf-md-coffee).
         idleOn: "\u{f06ca}",
-        idleOff: "\u{f0fab}",
+        idleOff: slashed("\u{f06ca}"),
         idleFull: "\u{f0176}",
 
         nightOn: "\u{f0336}",         // nf-md-lightbulb_outline (dim)
@@ -940,10 +952,9 @@ Singleton {
         // rune in the theme's own blue, narrow enough to read a size down once
         // scaled to the row. Struck through when disabled, and with a dot
         // either side while a device is connected, as the menu bar's rune
-        // once had (nf-md-bluetooth, nf-md-bluetooth_off,
-        // nf-md-bluetooth_connect).
+        // once had (nf-md-bluetooth, nf-md-bluetooth_connect).
         bluetooth: "\u{f00af}",
-        bluetoothOff: "\u{f00b2}",
+        bluetoothOff: slashed("\u{f00af}"),
         bluetoothConnected: "\u{f00b1}",
         // The drives module: a simple USB symbol and an outlined eject
         // for safe removal (nf-md-usb, nf-md-eject_outline).
@@ -1028,16 +1039,15 @@ Singleton {
         // One speaker for every output (see services/Audio.qml), drawn in
         // code (VolumeMark) after nf-md-volume_high so each wave can take its
         // own opacity: empty is both waves at .25, then the inner one comes up
-        // through .5 and .75 to full, then the outer one. Muted lights both
-        // waves and strikes it all through, after nf-md-volume_off.
-        muted: "volume:muted",
+        // through .5 and .75 to full, then the outer one. Muted strikes the
+        // level through (Audio.level), so muting draws only the slash.
         vol: [0, 1, 2, 3, 4, 5, 6].map(n => "volume:" + n),
-        // No output to play through reads as the same struck-out speaker as
-        // muted, not the struck-out note it used to be.
-        audioOff: "volume:muted",
+        // No output to play through reads as a struck-out speaker too, not
+        // the struck-out note it used to be.
+        audioOff: slashed("volume:6"),
         // The input's row in the sound popup, and its mute.
         mic: "\u{f036e}",            // nf-md-microphone_outline
-        micMuted: "\u{f036d}",       // nf-md-microphone_off
+        micMuted: slashed("\u{f036e}"),
         screenShare: "\u{f1483}",    // nf-md-monitor_share
 
         playing: "\u{f040a}",
@@ -1050,10 +1060,10 @@ Singleton {
         // the bar is the difference between the two.
         mediaPrev: "\u{f04ae}",
         mediaNext: "\u{f04ad}",
-        // One control cycling off → all → one, so the three states are three
-        // drawings from one family (nf-md-repeat_off, _repeat, _repeat_once).
+        // One control cycling off → all → one, so the three states are one
+        // family (nf-md-repeat, _repeat_once), off being all struck through.
         // Their white outlines keep the thin strokes bright at popup size.
-        repeatOff: fontCut("repeat-off"),
+        repeatOff: slashed(fontCut("repeat-all")),
         repeatAll: fontCut("repeat-all"),
         repeatOne: fontCut("repeat-one"),
         // Separate shuffle shapes keep its state readable at the same brightness.

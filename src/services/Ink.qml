@@ -54,13 +54,13 @@ Singleton {
         return root.icons[source]?.extent ?? 0;
     }
 
-    // The first and last inked column, the edge under the last inked row and
-    // the foot's middle, as fractions of the box, or null until measured,
-    // which callers read as "the whole box".
+    // The first and last inked column, the edges over the first inked row
+    // and under the last, and the foot's middle, as fractions of the box, or
+    // null until measured, which callers read as "the whole box".
     function spanOf(source: string): var {
         root.revision;
         const icon = root.icons[source];
-        return icon ? {left: icon.left, right: icon.right, bottom: icon.bottom, foot: icon.foot ?? (icon.left + icon.right) / 2} : null;
+        return icon ? {left: icon.left, right: icon.right, top: icon.bottom - icon.extent, bottom: icon.bottom, foot: icon.foot ?? (icon.left + icon.right) / 2} : null;
     }
 
     function keyOf(family: string, weight: int, size: int, text: string): string {

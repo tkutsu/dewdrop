@@ -8,6 +8,8 @@ import "RollingSpring.js" as Spring
 // On the bar it is the symbol's Replace: given a `kind`, only a change of
 // kind rolls (muted, plugged in, switched on), and a change within one (the
 // next volume step, a battery tenth) swaps in place, so a roll stays news.
+// Striking the icon through, or lifting the slash off it, never rolls: the
+// slash draws across it instead (Glyph.strike).
 Item {
     id: root
 
@@ -68,6 +70,13 @@ Item {
         }
         if (root.text === root.shown)
             return;
+        // The same face struck through, or its slash lifted, says only
+        // that: the slash draws across the face where it stands
+        // (Glyph.strike) rather than the icon rolling for another.
+        if (Theme.unslashed(root.text) === Theme.unslashed(root.shown)) {
+            root.settle();
+            return;
+        }
         root.was = root.shown;
         root.shown = root.text;
         root.shownKind = root.kind;

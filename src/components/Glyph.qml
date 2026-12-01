@@ -9,9 +9,9 @@ import qs.src.services
 // Or a drawing, when Theme.glyph holds a file rather than a codepoint (see
 // Theme.panel), or a mark drawn in code, when it holds "wifi:<bars>" (see
 // WifiMark), "volume:<level>" (see VolumeMark) or "search:" (see
-// SearchMark). Every caller passes
-// whatever the table holds, so which a slot shows is decided there once
-// rather than at each of them.
+// SearchMark); and any of them struck through, when it holds "slash:" and
+// the face (Theme.slashed). Every caller passes whatever the table holds,
+// so which a slot shows is decided there once rather than at each of them.
 Item {
     id: root
     transform: ModuleIconScale { icon: root }
@@ -53,10 +53,13 @@ Item {
     property var alternates: []
     readonly property bool slotted: inkSize > 0 || alternates.length > 0
 
-    readonly property bool drawing: text.startsWith("file:")
-    readonly property bool fontCut: shown.endsWith("#em")
-    readonly property bool shownDrawing: shown.startsWith("file:")
-    readonly property bool shownMark: /^(wifi|volume|search):/.test(shown)
+    readonly property bool drawing: Theme.unslashed(text).startsWith("file:")
+    // What is drawn under the slash, or without one.
+    readonly property string face: Theme.unslashed(shown)
+    readonly property bool struck: shown !== face
+    readonly property bool fontCut: face.endsWith("#em")
+    readonly property bool shownDrawing: face.startsWith("file:")
+    readonly property bool shownMark: /^(wifi|volume|search):/.test(face)
 
     // What is on screen, which is `text` except while a drawing the bar has
     // never measured is being measured. Shown straight away, it came in at
@@ -69,11 +72,12 @@ Item {
     // Off `text` itself rather than `drawing`: this runs from onTextChanged,
     // which can come before that binding has heard of the new text.
     function settle() {
-        const source = root.layoutSource || root.text;
-        if (!root.text.startsWith("file:") || Ink.extentOf(source) > 0)
+        const face = Theme.unslashed(root.text);
+        const source = root.layoutSource || face;
+        if (!face.startsWith("file:") || Ink.extentOf(source) > 0)
             root.shown = root.text;
         else
-            Ink.measureIcon(source, root.text.endsWith("#em") ? root.fontSize : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize));
+            Ink.measureIcon(source, face.endsWith("#em") ? root.fontSize : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize));
     }
 
     onTextChanged: settle()
@@ -93,16 +97,23 @@ Item {
     // than on the square box it is drawn in: the launcher's 12px magnifier
     // sat in 18px of box and stood three pixels further from its neighbours
     // than the glyphs between them stood from each other.
-    readonly property real inkWidth: shownMark ? mark.width
+    readonly property real faceWidth: shownMark ? mark.width
         : !shownDrawing ? label.implicitWidth : tightWidth ? (art.item?.inkWidth ?? 0) : art.implicitWidth
+    readonly property real inkWidth: struck ? Math.max(faceWidth, slashSide) : faceWidth
     implicitWidth: Math.max(inkWidth, rulers.implicitWidth)
+    // Where a face narrower than its slash stands, so the slash spans the
+    // glyph's width; a slot centres it by itself.
+    readonly property int _inset: slotted ? 0 : Math.floor((inkWidth - faceWidth) / 2)
     implicitHeight: Theme.barHeight
 
     // Across, the middle of the ink's foot, where a dot under the icon
     // stands (BarItem's focus dot). A mark keeps the middle of its box: the
     // speaker's waves are part of what it says, not something beside it;
     // and so do the glyphs in Theme.dotUnderWhole.
-    readonly property real footX: shownMark ? mark.x + mark.width / 2
+    // A struck glyph ends on its slash, off to one side, so its dot stands
+    // under the middle of the slash.
+    readonly property real footX: struck ? slashCentre.x
+        : shownMark ? mark.x + mark.width / 2
         : shownDrawing ? art.x + (art.item?.footX ?? 0)
         : label.x + (Theme.dotUnderWhole.includes(root.shown) ? label.inkCentre.x : label.footX)
     baselineOffset: label.baselineOffset
@@ -110,88 +121,171 @@ Item {
 
     TextMetrics {
         id: fontBounds
-        text: root.inkSize > 0 && !root.shownDrawing ? root.shown : ""
+        text: root.inkSize > 0 && !root.shownDrawing ? root.face : ""
         font.family: Theme.glyphFont
         font.weight: Font.Normal
         font.pixelSize: root.fontSize
     }
 
-    BarText {
-        id: label
-        visible: !root.shownDrawing && !root.shownMark
-        x: root.slotted ? Math.floor((root.width - width) / 2) : 0
-        width: implicitWidth
-        height: parent.height
-        text: root.shownDrawing || root.shownMark ? "" : root.shown
-        family: Theme.glyphFont
-        weight: Font.Normal
-        opticalCentre: true
-        tightWidth: root.tightWidth
-        fontSize: {
-            const bounds = fontBounds.tightBoundingRect;
-            const extent = Math.max(bounds.width, bounds.height);
-            return root.inkSize > 0 && extent > 0
-                ? Math.max(1, Math.round(root.fontSize * root.inkSize / extent)) : root.fontSize;
-        }
-        color: root.color
-        inkColor: root.inkColor
-        nudge: root.nudge + root._lift
-        transform: Rotation {
-            origin.x: label.inkCentre.x
-            origin.y: label.inkCentre.y
-            angle: root.turn
+    // The slash: as long as the face's ink is wide or tall, at 45° corner to
+    // corner of that square about the ink's middle, its square ends just
+    // inside the square's corners. As heavy as the font's own *_off strikes
+    // (2 of Material's 24 units), with VolumeMark's gap clear of its upper
+    // side. Sizes only here and the middle below, since where the face
+    // stands depends on how wide the slash is.
+    readonly property size faceInk: {
+        if (shownMark)
+            return Qt.size(mark.width, mark.height);
+        if (shownDrawing)
+            return art.item ? Qt.size(art.item.inkWidth, art.item.inkBottom - art.item.inkTop) : Qt.size(0, 0);
+        const inked = label.inked;
+        return inked ? Qt.size(inked.right - inked.left + 1, inked.bottom - inked.top + 1) : Qt.size(0, 0);
+    }
+    readonly property real slashSide: Math.max(faceInk.width, faceInk.height)
+    readonly property real slashStroke: fontSize / 12
+    readonly property real slashGap: fontSize * 3 / 40
+    readonly property point slashCentre: shownMark ? Qt.point(mark.x + mark.width / 2, mark.y + mark.height / 2)
+        : shownDrawing ? Qt.point(art.x + (art.item?.inkX ?? 0) + faceInk.width / 2,
+            art.y + _lift + (art.item?.inkTop ?? 0) + faceInk.height / 2)
+        : Qt.point(label.x + label.inkCentre.x, label.inkCentre.y)
+
+    // How far the slash has drawn across, 0 to 1. Striking the face on show,
+    // or lifting the slash off it, draws it in from the upper left or back
+    // there on the smooth spring, as SF Symbols' slash draws on; a new face
+    // comes with its slash already there or gone, as a different icon would.
+    property real strike: 0
+    property string _strikeFace: ""
+    property bool _drawsStrike: false
+    Behavior on strike {
+        enabled: root._drawsStrike
+        SpringAnimation {
+            spring: Theme.smooth.spring
+            damping: Theme.smooth.damping
+            epsilon: 0.002
         }
     }
+    // Off `shown` itself: `face` has not heard of it yet when this runs.
+    onShownChanged: {
+        const face = Theme.unslashed(root.shown);
+        root._drawsStrike = face === root._strikeFace && root.visible && !Theme.reduceMotion;
+        root._strikeFace = face;
+        root.strike = face !== root.shown ? 1 : 0;
+    }
 
-    // Scaled with the font size it stands in for, so a popup's smaller glyphs
-    // get smaller drawings. An SVG cannot take the colour, but every colour a
-    // glyph is given is white at some alpha, so the alpha is what carries over.
-    Loader {
-        id: art
-        active: root.shownDrawing
-        x: root.slotted
-            ? Math.floor((root.width - (item?.inkWidth ?? 0)) / 2) - (item?.inkX ?? 0)
-            : root.tightWidth ? -(item?.inkX ?? 0) : 0
-        readonly property int restY: Math.floor((root.height - height) / 2)
-
-        y: restY + root.nudge
+    // Everything on show is drawn in solid ink and faded as one, so the
+    // slash can lie over the face without the two adding up where they
+    // cross. Padded past the glyph on every side, since the layer the slash
+    // is drawn in keeps only what is inside it: the slash still drawing back
+    // off a face that has already given its room back, ink hanging past the
+    // box.
+    readonly property color _solid: Qt.rgba(inkColor.r, inkColor.g, inkColor.b, 1)
+    Item {
+        id: canvas
+        readonly property int pad: Math.ceil(root.slashSide / 2) + 2
+        x: -pad
+        y: -pad
+        width: root.width + 2 * pad
+        height: root.height + 2 * pad
         opacity: root.inkColor.a
 
-        sourceComponent: FittedIcon {
-            transform: Translate { y: root._lift }
-            source: root.shownDrawing ? root.shown : ""
-            layoutSource: root.layoutSource || source
-            // A visible target overrides source margins; otherwise keep the usual sizing.
-            size: {
-                if (root.inkSize > 0) {
-                    const span = Ink.spanOf(layoutSource);
-                    const extent = Math.max(Ink.extentOf(layoutSource), span ? span.right - span.left : 0);
-                    if (extent > 0)
-                        return Math.max(1, Math.round(root.inkSize / extent));
+        layer.enabled: root.strike > 0 && root.slashSide > 0
+        layer.smooth: true
+        layer.effect: ShaderEffect {
+            readonly property point span: Qt.point(width, height)
+            readonly property real half: root.slashStroke * Math.SQRT1_2 / 2
+            readonly property point start: Qt.point(canvas.pad + root.slashCentre.x - root.slashSide / 2 + half,
+                canvas.pad + root.slashCentre.y - root.slashSide / 2 + half)
+            readonly property real reach: (root.slashSide - 2 * half) * Math.SQRT2 * root.strike
+            readonly property real stroke: root.slashStroke
+            readonly property real gap: root.slashGap
+            readonly property color ink: root._solid
+            fragmentShader: Qt.resolvedUrl("../../assets/shaders/slash.frag.qsb")
+        }
+
+        Item {
+            x: canvas.pad
+            y: canvas.pad
+            width: root.width
+            height: root.height
+
+            BarText {
+                id: label
+                visible: !root.shownDrawing && !root.shownMark
+                x: root.slotted ? Math.floor((root.width - width) / 2) : root._inset
+                width: implicitWidth
+                height: parent.height
+                text: root.shownDrawing || root.shownMark ? "" : root.face
+                family: Theme.glyphFont
+                weight: Font.Normal
+                opticalCentre: true
+                tightWidth: root.tightWidth
+                fontSize: {
+                    const bounds = fontBounds.tightBoundingRect;
+                    const extent = Math.max(bounds.width, bounds.height);
+                    return root.inkSize > 0 && extent > 0
+                        ? Math.max(1, Math.round(root.fontSize * root.inkSize / extent)) : root.fontSize;
                 }
-                return root.fontCut ? root.fontSize : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize);
+                color: root.color
+                inkColor: root._solid
+                nudge: root.nudge + root._lift
+                transform: Rotation {
+                    origin.x: label.inkCentre.x
+                    origin.y: label.inkCentre.y
+                    angle: root.turn
+                }
             }
-            box: size
-            ink: root.inkSize > 0 ? 0 : Theme.glyphInk
-            fitsInk: !root.fontCut
+
+            // Scaled with the font size it stands in for, so a popup's smaller
+            // glyphs get smaller drawings. An SVG cannot take the colour, but
+            // every colour a glyph is given is white at some alpha, so the
+            // alpha is what carries over, on the canvas.
+            Loader {
+                id: art
+                active: root.shownDrawing
+                x: root.slotted
+                    ? Math.floor((root.width - (item?.inkWidth ?? 0)) / 2) - (item?.inkX ?? 0)
+                    : root._inset + (root.tightWidth ? -(item?.inkX ?? 0) : 0)
+                readonly property int restY: Math.floor((root.height - height) / 2)
+
+                y: restY + root.nudge
+
+                sourceComponent: FittedIcon {
+                    transform: Translate { y: root._lift }
+                    source: root.shownDrawing ? root.face : ""
+                    layoutSource: root.layoutSource || source
+                    // A visible target overrides source margins; otherwise keep the usual sizing.
+                    size: {
+                        if (root.inkSize > 0) {
+                            const span = Ink.spanOf(layoutSource);
+                            const extent = Math.max(Ink.extentOf(layoutSource), span ? span.right - span.left : 0);
+                            if (extent > 0)
+                                return Math.max(1, Math.round(root.inkSize / extent));
+                        }
+                        return root.fontCut ? root.fontSize : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize);
+                    }
+                    box: size
+                    ink: root.inkSize > 0 ? 0 : Theme.glyphInk
+                    fitsInk: !root.fontCut
+                }
+            }
+
+            // A mark's box is its ink, and every state of it has the same box,
+            // so nothing needs measuring.
+            Loader {
+                id: mark
+                active: root.shownMark
+                x: root.slotted ? Math.floor((root.width - width) / 2) : root._inset
+                readonly property int restY: Math.floor((root.height - height) / 2)
+
+                y: restY + root.nudge + root._lift
+                sourceComponent: root.face.startsWith("volume:") ? volumeMark
+                    : root.face.startsWith("search:") ? searchMark : wifiMark
+            }
         }
     }
 
     // The mark on show, for a caller that animates it (SearchMark.bead).
     readonly property Item markItem: mark.item
-
-    // A mark's box is its ink, and every state of it has the same box, so
-    // nothing needs measuring.
-    Loader {
-        id: mark
-        active: root.shownMark
-        x: root.slotted ? Math.floor((root.width - width) / 2) : 0
-        readonly property int restY: Math.floor((root.height - height) / 2)
-
-        y: restY + root.nudge + root._lift
-        sourceComponent: root.shown.startsWith("volume:") ? volumeMark
-            : root.shown.startsWith("search:") ? searchMark : wifiMark
-    }
 
     // At the height a drawing's ink comes to at this font size, so it stands
     // as tall as the SVG it replaced.
@@ -199,10 +293,10 @@ Item {
         id: wifiMark
 
         WifiMark {
-            bars: root.shown === "wifi:off" ? -1 : Number(root.shown.slice(5))
+            bars: root.face === "wifi:off" ? -1 : Number(root.face.slice(5))
             size: root.inkSize > 0 ? root.inkSize
                 : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize * Theme.glyphInk)
-            color: root.inkColor
+            color: root._solid
         }
     }
 
@@ -212,9 +306,9 @@ Item {
         id: volumeMark
 
         VolumeMark {
-            level: root.shown === "volume:muted" ? -1 : Number(root.shown.slice(7))
+            level: Number(root.face.slice(7))
             size: root.inkSize > 0 ? root.inkSize : Math.round(root.fontSize * 1496 / 2048)
-            color: root.inkColor
+            color: root._solid
         }
     }
 
@@ -226,7 +320,7 @@ Item {
         SearchMark {
             size: root.inkSize > 0 ? root.inkSize
                 : Math.round(root.fontSize * Theme.iconSize / Theme.glyphSize * Theme.glyphInk)
-            color: root.inkColor
+            color: root._solid
         }
     }
 
