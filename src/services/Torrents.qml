@@ -128,7 +128,7 @@ Singleton {
     Timer {
         interval: root.downloading ? 2000 : 30000
         repeat: true
-        running: root.item !== null && root.webUi && !root.refused && (root.downloading || root.progress >= 0)
+        running: root.item !== null && root.webUi && !root.refused
         onTriggered: root.fetch()
     }
 
