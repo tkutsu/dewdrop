@@ -20,11 +20,8 @@
 # file and a format with no picture in it are all the same event to the box,
 # which draws the same glyph for all three.
 #
-# Renders are kept in ~/.cache/thumbnails/x-large, the size tier a 512px long
-# edge belongs to. They are not spec entries — keyed by path, mtime and size
-# rather than by the md5 of a URI, and carrying no Thumb::URI — so nothing
-# else will read them. clear-thumbcache.sh sweeps whatever in there has gone
-# a month unread, and that sweep is the reason they are there.
+# Renders are kept in ~/.cache/quickshell/previews, keyed by path, mtime and
+# size. A render goes once it has gone thirty days without being shown.
 
 set -uo pipefail
 
@@ -32,7 +29,7 @@ src=${1:-}
 line=${2:-}
 [[ -n $src && -f $src && -r $src ]] || exit 0
 
-cache="${XDG_CACHE_HOME:-$HOME/.cache}/thumbnails/x-large"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/previews"
 mkdir -p "$cache" || exit 0
 
 # One call for both: "type; charset=…", where the charset is "binary" for
@@ -115,11 +112,16 @@ stamp=$(stat -Lc '%Y %s' -- "$src" 2>/dev/null) || exit 0
 key=$(printf '%s\n%s' "$src" "$stamp" | sha1sum | cut -d' ' -f1)
 out="$cache/$key.png"
 
-# Already drawn, by this run of the launcher or by one last week.
+# Already drawn, by this run of the launcher or by one last week. Touched, so
+# the sweep below counts from the last time it was shown.
 [[ -s $out ]] && {
+    touch -c -- "$out"
     printf 'image\n%s\n' "$out"
     exit 0
 }
+
+# A miss is rare enough to pay for the sweep.
+find "$cache" -maxdepth 1 -name '*.png' -mtime +30 -delete 2>/dev/null
 
 # Rendered beside the real name and moved into place, so a reader can never
 # catch a half-written PNG: the launcher hands this path to an Image, and a
@@ -159,7 +161,7 @@ case $mime in
         # otherwise, so it gets a directory to itself to write into.
         #
         # The profile is a private one, kept between runs and kept out of the
-        # thumbnail cache, which is swept: a headless convert sharing the
+        # preview cache, which is swept: a headless convert sharing the
         # normal profile attaches to a LibreOffice that happens to be open and
         # then either does nothing or drags a window in front of the launcher.
         # Building it costs about a second, which is why it is built once here
