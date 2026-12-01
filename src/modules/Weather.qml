@@ -7,6 +7,7 @@ import qs.src.services as Services
 // A formatted weather readout, sharing the popup's forecast and temperature units.
 BarItem {
     id: root
+    textual: root.showTemperature
     name: "Weather"
     present: Tools.has("python3")
     settingsKey: "weather"

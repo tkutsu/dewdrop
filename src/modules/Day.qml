@@ -8,6 +8,7 @@ import qs.src.services
 // The date opens the calendar.
 BarItem {
     id: root
+    textual: true
     name: "Calendar"
     shows: dateText.text
     settingsKey: "date"

@@ -328,7 +328,8 @@ Singleton {
     // pointer; now it is always up, and the glass answers the pointer instead.
     // Glyphs use full opacity; text keeps its label hierarchy. A held press
     // takes the pressed item's ink the rest of the way, to plain white, for
-    // as long as its glass is lit (GlassPress writes the two below).
+    // as long as its glass is lit (GlassPress writes the two below), and a
+    // text module's for as long as its popup is open.
     property Item pressedInk: null
     property real pressedLift: 0
     function barInk(item, color, opaque = false) {
@@ -342,6 +343,8 @@ Singleton {
                 continue;
             if (color.a === 0)
                 return color;
+            // A text module keeps it while its popup is open (BarItem.openLift).
+            lift = Math.max(lift, p.openLift ?? 0);
             const k = 0.65 + 0.35 * lift;
             return Qt.rgba(color.r + (1 - color.r) * k,
                 color.g + (1 - color.g) * k,

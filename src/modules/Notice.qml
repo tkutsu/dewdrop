@@ -14,6 +14,7 @@ import qs.src.services
 // is the moment of arrival and nothing after it (see services/Notifications.qml).
 BarItem {
     id: root
+    textual: true
     name: root.kept.line || "Notification"
     shows: root.kept.line
 

@@ -32,6 +32,12 @@ ShellRoot {
                 popup: Component { Item {} }
                 Text { text: "M" }
             }
+            BarItem {
+                id: words
+                textual: true
+                popup: Component { Item {} }
+                Text { text: "Tue 01 Dec" }
+            }
         }
 
         Pill {
@@ -76,6 +82,17 @@ ShellRoot {
             OpenPopup.set(null);
             tryVerify(() => dot.opacity === 0, 1000);
             check(true, "and it fades when the popup closes");
+
+            const label = words.children[0];
+            const restInk = Theme.barInk(label, Qt.rgba(0.5, 0.5, 0.5, 1));
+            OpenPopup.set(words);
+            const wordDot = words.children.find(item => item.color !== undefined && item.width === Theme.focusDotSize && item.radius === Theme.focusDotSize / 2);
+            tryVerify(() => words.openLift === 1, 1000);
+            check(!wordDot.visible, "a text module wears no dot under its words");
+            check(Theme.barInk(label, Qt.rgba(0.5, 0.5, 0.5, 1)).r === 1 && restInk.r < 1, "its text stays lit white while its popup is open");
+            OpenPopup.set(null);
+            tryVerify(() => words.openLift === 0, 1500);
+            check(Theme.barInk(label, Qt.rgba(0.5, 0.5, 0.5, 1)).r === restInk.r, "and settles back once it closes");
 
             check(Theme.barInk(one, Qt.rgba(0.5, 0.5, 0.5, 1)) === Qt.rgba(0.5, 0.5, 0.5, 1), "barInk leaves unlit items alone");
             const rest = Theme.barInk(module.children[0], Qt.rgba(0.5, 0.5, 0.5, 1));

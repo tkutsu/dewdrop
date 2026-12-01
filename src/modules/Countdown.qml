@@ -19,6 +19,7 @@ import qs.src.services
 // is the clock's (ClockPopup).
 BarItem {
     id: root
+    textual: true
 
     // Timers.timerSide or Timers.alarmSide.
     property TimerSide side: Timers.timerSide

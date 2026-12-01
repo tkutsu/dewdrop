@@ -35,7 +35,7 @@ ClickArea {
     signal scrollUp
     signal scrollDown
     property bool stowed: false; property bool exitHeld: false; property bool folds: false; property bool dips: false
-    property bool textPress: false; property string tooltip: ""
+    property bool textual: false; property string tooltip: ""
     property bool contentAnimating: false; property real reveal: 1
     property Component popup: null; property int popupButton: Qt.NoButton
     property bool popupOpen: false; property int popupOpens: 0; function togglePopup() { popupOpens++; }

@@ -8,6 +8,7 @@ import qs.src.services
 // The time opens the clock: timers and alarms, and the world map.
 BarItem {
     id: root
+    textual: true
     name: "Clock"
     shows: timeText.text
     settingsKey: "time"

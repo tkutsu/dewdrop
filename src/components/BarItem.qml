@@ -464,10 +464,24 @@ ClickArea {
     }
 
     // The module whose popup is open wears the workspaces' focus dot under
-    // its contents, cutting the same gap in them.
+    // its contents, cutting the same gap in them. A dot under a word lands
+    // between two letters and reads as a stray full stop, so a module that
+    // shows text (`textual`) keeps its ink lit white instead, the press's
+    // brightening held for as long as the popup is open (Theme.barInk).
+    property bool textual: false
+    readonly property bool _litOpen: root.textual && root.popupOpen && root.present
+    // Up as fast as a press lights, and down as slowly (GlassPress.lit).
+    property real openLift: root._litOpen ? 1 : 0
+    Behavior on openLift {
+        NumberAnimation {
+            duration: root._litOpen ? 80 : 450
+            easing.type: root._litOpen ? Easing.OutQuad : Easing.OutCubic
+        }
+    }
+
     FocusDot {
         id: focusDot
-        shown: root.popupOpen && root.present
+        shown: !root.textual && root.popupOpen && root.present
         centreX: layout.x + layout.width / 2
     }
 

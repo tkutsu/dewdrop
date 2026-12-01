@@ -9,6 +9,7 @@ import "../components/RollingSpring.js" as Spring
 // step through them.
 BarItem {
     id: root
+    textual: true
     name: "Keyboard layout"
     shows: Keyboard.short
     tooltip: Keyboard.layout
