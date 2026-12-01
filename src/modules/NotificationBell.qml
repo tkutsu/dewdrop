@@ -51,7 +51,7 @@ BarItem {
             if (toggle)
                 root.togglePopup();
             else
-                OpenPopup.owner = root;
+                OpenPopup.set(root);
         }
     }
 
