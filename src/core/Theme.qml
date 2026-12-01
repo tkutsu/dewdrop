@@ -229,8 +229,10 @@ Singleton {
     // Drawings in glyph slots share the artwork's visible target (see Glyph).
     readonly property real glyphInk: 13 / 20
 
-    // Corner indicators on module glyphs: a count badge or a small dot.
-    readonly property int badgeSize: 12
+    // Corner indicators on module glyphs: a count badge or a small dot. The
+    // disc holds an eight-row figure with a row over and under it; kept even
+    // so the figure lands on whole pixels.
+    readonly property int badgeSize: 10
     readonly property int badgeDotSize: 5
     // 10 rather than 9: at 9 a figure's ink came out half a pixel right of
     // the disc's middle (a 3 by 0.4px), at 10 it lands within a fifth of one.
@@ -256,19 +258,19 @@ Singleton {
     readonly property var dotUnderWhole: [glyph.tasks]
 
     // The pin mark on a pinned module's lower right corner, shown while the
-    // drawer is open: the count badge's disc, with a pin in place of the
-    // number.
-    readonly property int pinMarkSize: badgeSize
+    // drawer is open: a disc like the count badge's, with a pin in place of
+    // the number, and roomier, since the pin is wider than a figure.
+    readonly property int pinMarkSize: 12
     readonly property int pinGlyphSize: 9
 
-    // How far every count is lifted off badgeLine: its top a pixel inside the
-    // pill's top edge, wholly inside the pill and well clear of the icon
+    // How far every count is lifted off badgeLine: its top two pixels inside
+    // the pill's top edge, wholly inside the pill and well clear of the icon
     // beneath. Its own number rather than barInset, so widening the air
     // around the bar leaves the badges where they sit.
     readonly property int badgeRise: 1
     // How far a dot stands above the foot of the count's disc, in the
     // middle of where the count would be.
-    readonly property int badgeDotLift: 2
+    readonly property int badgeDotLift: 1
 
     // One size for everything hung under the bar: tooltips, the popups and the
     // tray menus. style.css asked for 1rem, which came out at 14, and at that

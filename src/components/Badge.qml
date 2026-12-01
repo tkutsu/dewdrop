@@ -80,7 +80,7 @@ Item {
     }
     // A single digit fills the disc. Past that the badge becomes a capsule
     // with the same air at its ends.
-    readonly property int pad: 3
+    readonly property int pad: 2
 
     // What the count last was, for which way the next one rolls.
     property real was: 0
@@ -242,13 +242,13 @@ Item {
                 width: measure.implicitWidth
                 x: root.settle.x + (root.countWidth - width) / 2
                 y: root.settle.y
-                // An eight-row figure centred on its capitals in the twelve-row disc:
-                // two rows over it and two under.
+                // An eight-row figure centred on its capitals in the ten-row disc:
+                // a row over it and a row under.
                 height: Theme.badgeSize
                 color: Theme.badgeFg
                 fontSize: Theme.badgeTextSize
                 weight: Font.Bold
-                // Measured on the ink, so the padding is the same 3px each side.
+                // Measured on the ink, so the padding is the same 2px each side.
                 tightWidth: true
             }
         }
