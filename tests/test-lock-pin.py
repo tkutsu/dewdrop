@@ -25,6 +25,9 @@ QtObject {
     function start() { active = true; message = "Password: "; messageIsError = false; responseRequired = true; pamMessage(); return true; }
     function respond(text) {
         tries.push(text);
+        // A module that never answers.
+        if (text === "hang")
+            return;
         Qt.callLater(() => {
             // faillock reports a lockout as information, then fails.
             if (text === "faillock")
@@ -122,6 +125,18 @@ ShellRoot {
         id: late; interval: 1000
         onTriggered: {
             check(Lock.phase === "locked" && Lock.held, "a cover that never finishes still locks");
+            Settings.set("lockAsTyped", false);
+            Lock.clear(); typeAll("hang"); Lock.submit();
+            check(Lock.checking, "a hung check holds the field");
+            hung.start();
+        }
+    }
+    Timer {
+        id: hung; interval: 600
+        onTriggered: {
+            check(!Lock.checking && Lock.message === "The password check took too long.", "a hung check gives up: " + Lock.message);
+            Lock.type("x");
+            check(Lock.password === "x", "keys are taken again after it gives up");
             console.log("DONE");
             Qt.quit();
         }
@@ -139,6 +154,9 @@ def main():
         src = lock.read_text()
         assert src.count("    PamContext {") == 1
         src = src.replace("    PamContext {", "    function pamTries(): var { return pam.tries; }\n\n    FakePam {", 1)
+        # The give-up wait, short enough for a test.
+        assert src.count("interval: 30000\n        running: pam.active") == 1
+        src = src.replace("interval: 30000\n        running: pam.active", "interval: 300\n        running: pam.active", 1)
         lock.write_text(src)
         (target / "settings.json").write_text("{}")
         (target / "shell.qml").write_text(QML)

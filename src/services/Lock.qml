@@ -253,6 +253,17 @@ Singleton {
         onError: root.finish(false, "Could not check the password.")
     }
 
+    // A PAM module that never answers would hold `checking` and turn every
+    // key away until the bar restarts.
+    Timer {
+        interval: 30000
+        running: pam.active
+        onTriggered: {
+            pam.abort();
+            root.finish(false, "The password check took too long.");
+        }
+    }
+
     // The curtain's fade normally ends the cover (up to 400 ms waiting on
     // the picture, then 320 ms). This locks regardless, should it never
     // finish: no screen to draw it on, or no frames drawn.
