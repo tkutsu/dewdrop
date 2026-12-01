@@ -11,7 +11,7 @@ BarItem {
     name: "Display"
     present: NightMode.present
     tooltip: NightMode.tooltip
-    tooltipEnabled: !root.feedbackVisible
+    tooltipEnabled: !feedback.shown
     popup: DisplayPopup {}
     // Keep reduced brightness visible; full brightness can stay in the drawer.
     quiet: NightMode.brightness === 100
@@ -39,37 +39,16 @@ BarItem {
     onScrollUp: root.adjustBrightness(true)
     onScrollDown: root.adjustBrightness(false)
 
-    property bool feedbackVisible: false
-
-    // Extend the readout without closing and reopening its surface.
     function adjustBrightness(up: bool): void {
         NightMode.nudge(up);
-        if (OpenPopup.owner === null && !root.pillDragging) {
-            root.feedbackVisible = true;
-            feedback.restart();
-        }
+        feedback.show();
     }
 
-    Timer {
+    LevelFeedback {
         id: feedback
-        interval: 1200
-        onTriggered: root.feedbackVisible = false
-    }
-
-    Connections {
-        target: OpenPopup
-        function onOwnerChanged(): void {
-            if (OpenPopup.owner !== null) {
-                root.feedbackVisible = false;
-                feedback.stop();
-            }
-        }
-    }
-
-    HoverPopup {
         parent: root
         anchorItem: root
-        open: root.feedbackVisible && root.visible && !root.pillDragging && !Tooltips.blocked
+        held: root.pillDragging
         popup: BrightnessLevelPopup {}
     }
 }

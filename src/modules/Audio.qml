@@ -17,7 +17,7 @@ BarItem {
 
     // The level the waves only hint at; which device is the popup's to say.
     tooltip: !Audio.connected ? "No output" : Audio.muted ? "Muted" : `Volume ${Audio.volume}%`
-    tooltipEnabled: !root.feedbackVisible
+    tooltipEnabled: !feedback.shown
     popup: AudioPopup {}
     // Nothing to play through — no speaker, no headphones in the jack — is
     // nothing to set a volume on either, so it waits in the drawer until an
@@ -60,37 +60,17 @@ BarItem {
     onScrollUp: root.adjustVolume(true)
     onScrollDown: root.adjustVolume(false)
 
-    property bool feedbackVisible: false
-
-    // Keep visibility steady when restarting the hide timer for another notch.
     function adjustVolume(up: bool): void {
         Audio.step(up);
-        if (Audio.connected && OpenPopup.owner === null && !root.pillDragging) {
-            root.feedbackVisible = true;
-            feedback.restart();
-        }
+        if (Audio.connected)
+            feedback.show();
     }
 
-    Timer {
+    LevelFeedback {
         id: feedback
-        interval: 1200
-        onTriggered: root.feedbackVisible = false
-    }
-
-    Connections {
-        target: OpenPopup
-        function onOwnerChanged(): void {
-            if (OpenPopup.owner !== null) {
-                root.feedbackVisible = false;
-                feedback.stop();
-            }
-        }
-    }
-
-    HoverPopup {
         parent: root
         anchorItem: root
-        open: root.feedbackVisible && root.visible && !root.pillDragging && !Tooltips.blocked
+        held: root.pillDragging
         popup: AudioLevelPopup {}
     }
 }
