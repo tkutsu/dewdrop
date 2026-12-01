@@ -577,15 +577,12 @@ Singleton {
     // and the marketing in it is not worth a heading's width: "AMD Ryzen 7 7700
     // 8-Core Processor" is the same chip as "Ryzen 7 7700", and an Intel one
     // arrives with two (R)s and a clock speed attached.
-    Process {
-        id: model
-        running: true
-        command: ["sh", "-c", "grep -m1 '^model name' /proc/cpuinfo"]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.cpuModel = text.split(":").slice(1).join(":").replace(/\((R|TM|r|tm)\)/g, "").replace(/^\s*(AMD|Intel)\s+/, "").replace(/\s+\d+-Core Processor\s*$/, "").replace(/\s+CPU\s*@.*$/, "").replace(/\s+/g, " ").trim();
-            }
+    FileView {
+        path: "/proc/cpuinfo"
+        blockLoading: true
+        Component.onCompleted: {
+            const line = text().split("\n").find(l => l.startsWith("model name")) ?? "";
+            root.cpuModel = line.split(":").slice(1).join(":").replace(/\((R|TM|r|tm)\)/g, "").replace(/^\s*(AMD|Intel)\s+/, "").replace(/\s+\d+-Core Processor\s*$/, "").replace(/\s+CPU\s*@.*$/, "").replace(/\s+/g, " ").trim();
         }
     }
 
@@ -676,6 +673,8 @@ Singleton {
     Process {
         id: gpuPoll
         running: root.gpuWanted
+        // A hot reload destroys this object but not the subprocess (see Audio).
+        Component.onDestruction: running = false
         command: ["setpriv", "--pdeathsig", "TERM", "--", "nvidia-smi", "-i", "0", "--query-gpu=name,temperature.gpu,utilization.gpu,clocks.current.graphics,clocks.max.graphics,clocks.current.memory,memory.used,memory.total,power.draw,power.limit,fan.speed", "--format=csv,noheader,nounits", "-lms", "2000"]
 
         stdout: SplitParser {

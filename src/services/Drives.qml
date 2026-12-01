@@ -156,6 +156,8 @@ Singleton {
         running: true
         command: ["setpriv", "--pdeathsig", "TERM", "--", "udevadm", "monitor", "--udev", "--subsystem-match=block"]
         onExited: monitorRetry.restart()
+        // A hot reload destroys this object but not the subprocess (see Audio).
+        Component.onDestruction: running = false
         stdout: SplitParser {
             onRead: settle.restart()
         }
