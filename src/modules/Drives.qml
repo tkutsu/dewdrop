@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.src.core
 import qs.src.components
 import qs.src.services
@@ -37,12 +36,6 @@ BarItem {
     // Left is the popup (BarItem.popupButton); right is disksCommand, or the
     // popup again when that is missing, where it says so.
     actions: ({
-            [Qt.RightButton]: () => {
-                const command = Settings.helper(Settings.disksCommand, false);
-                if (command.length === 0)
-                    return root.togglePopup();
-                OpenPopup.dismiss();
-                Quickshell.execDetached(command);
-            }
+            [Qt.RightButton]: () => root.openHelper(Settings.helper(Settings.disksCommand, false))
         })
 }

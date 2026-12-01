@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.src.core
 import qs.src.components
 import qs.src.services
@@ -32,12 +31,6 @@ BarItem {
     }
 
     actions: ({
-            [Qt.RightButton]: () => {
-                const command = Energy.battery ? Settings.helper(Settings.batteryCommand, false) : [];
-                if (command.length === 0)
-                    return root.togglePopup();
-                OpenPopup.dismiss();
-                Quickshell.execDetached(command);
-            }
+            [Qt.RightButton]: () => root.openHelper(Energy.battery ? Settings.helper(Settings.batteryCommand, false) : [])
         })
 }

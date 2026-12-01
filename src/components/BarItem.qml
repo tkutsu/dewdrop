@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.src.core
 
 // The per-module shell: pointer handling, scroll accumulation and the hover
@@ -62,6 +63,15 @@ ClickArea {
 
     function togglePopup(): void {
         OpenPopup.toggle(root);
+    }
+
+    // A right click's fuller app: `command` runs with the popup put away, or
+    // the popup opens when there is none, where it says what is missing.
+    function openHelper(command: var): void {
+        if (command.length === 0)
+            return root.togglePopup();
+        OpenPopup.dismiss();
+        Quickshell.execDetached(command);
     }
 
     // A stop in the bar's selection mode (OpenPopup.selected): the popup

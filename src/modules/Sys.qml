@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.src.core
 import qs.src.components
 import qs.src.services
@@ -176,12 +175,6 @@ BarItem {
     // so. "(floating)" is a window rule in hypr/dewdrop.lua, not part
     // of the name: it floats the window, centred.
     actions: ({
-            [Qt.RightButton]: () => {
-                const command = Settings.helper(Settings.monitorCommand, true);
-                if (command.length === 0)
-                    return root.togglePopup();
-                OpenPopup.dismiss();
-                Quickshell.execDetached(command);
-            }
+            [Qt.RightButton]: () => root.openHelper(Settings.helper(Settings.monitorCommand, true))
         })
 }
