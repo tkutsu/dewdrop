@@ -57,9 +57,9 @@ Dewdrop turns the display off and puts the machine to sleep on its own timers, s
 
 ## Icons
 
-Dewdrop does not require Themis. The SVGs used for its own controls are bundled in `icons/`; other interface glyphs use Symbols Nerd Font. Application icons in the left bar, the launcher and notifications come from an icon theme, and missing icons fall back to a generic glyph.
+Dewdrop does not require Themis. The SVGs used for its own controls are bundled in `assets/icons/`; other interface glyphs use Symbols Nerd Font. Application icons in the left bar, the launcher and notifications come from an icon theme, and missing icons fall back to a generic glyph.
 
-The bar asks for [Themis Icons](https://github.com/tkutsu/themis-icons) by name, whatever your system's icon theme is, because its monochrome icons are what the bar is drawn around. Install it into `~/.local/share/assets/icons/themis` or `/usr/share/assets/icons/themis`. Until you do, the bar uses plain hicolor icons and Settings > Appearance links to it. To use another theme in the bar, change `//@ pragma IconTheme themis` at the top of `shell.qml` to that theme's name.
+The bar asks for [Themis Icons](https://github.com/tkutsu/themis-icons) by name, whatever your system's icon theme is, because its monochrome icons are what the bar is drawn around. Install it into `~/.local/share/icons/themis` or `/usr/share/icons/themis`. Until you do, the bar uses plain hicolor icons and Settings > Appearance links to it. To use another theme in the bar, change `//@ pragma IconTheme themis` at the top of `shell.qml` to that theme's name.
 
 ## Optional features
 
