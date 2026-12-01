@@ -87,7 +87,7 @@ OverlayWindow {
     property Item keyItem: null
 
     // What a date and time format takes: the clock's, and the lock's.
-    readonly property string dateTokens: "Date and time tokens can be combined.\nH/HH: 24h hour. h/hh: 12h hour with AP/ap.\nm/mm: minutes. s/ss: seconds.\nAP/ap: upper/lowercase AM/PM.\nd/dd: day. ddd/dddd: short/full weekday.\nM/MM: month. MMM/MMMM: short/full month name.\nyy/yyyy: year. Names use your locale.\nz/zzz: fractional seconds. t: time zone.\ntt/ttt: UTC offset without/with colon.\ntttt: full time zone name.\nPut literal text in single quotes.\n^[…] and _[…] draw small, the size of a small AM/PM:\n^[…] raised to the capitals' tops, _[…] on the baseline.\nHour Format rewrites the hours here."
+    readonly property string dateTokens: "Date and time tokens can be combined.\nH/HH: 24h hour. h/hh: 12h hour with AP/ap.\nm/mm: minutes. s/ss: seconds.\nAP/ap: upper/lowercase AM/PM.\nd/dd: day. ddd/dddd: short/full weekday.\nM/MM: month. MMM/MMMM: short/full month name.\nyy/yyyy: year. Names use your locale.\nz/zzz: fractional seconds. t: time zone.\ntt/ttt: UTC offset without/with colon.\ntttt: full time zone name.\nPut literal text in single quotes.\nHour Format rewrites the hours here."
     // Why a weather format is refused: a braced word that is none of `tokens`
     // (a typo would show as typed), or no token at all unless they are
     // `optional`.
@@ -773,7 +773,7 @@ OverlayWindow {
                         { type: "choice", id: "weatherDisplay", title: "Bar Forecast", tooltip: "Average weights the next six hours by duration. Worst shows the conditions and temperature at the worst hour. Today uses a daylight icon and the day's average temperature. Temperatures follow Feels Like.",
                             options: [{ value: "hour", label: "Current Weather" }, { value: "average", label: "Next 6 Hours Average" }, { value: "worst", label: "Next 6 Hours Worst" }, { value: "day", label: "Today" }],
                             get: () => Settings.weatherDisplay, set: v => Settings.set("weatherDisplay", v) },
-                        { type: "text", id: "weatherFormat", title: "Custom Format", tooltip: "{icon}: weather icon. {temp}: temperature.\nUse either token on its own, or both in either order. Other text appears as typed.\n{temp} is the bare number; add ° or a unit as you like.\n^[…] and _[…] draw text or {temp} small, as a small AM/PM:\n^[…] raised to the capitals' tops, _[…] on the baseline.\nExamples: {icon} {temp}°, {temp}^[°C] {icon}.",
+                        { type: "text", id: "weatherFormat", title: "Custom Format", tooltip: "{icon}: weather icon. {temp}: temperature.\nUse either token on its own, or both in either order. Other text appears as typed.\n{temp} is the bare number; add ° or a unit as you like.\nExamples: {icon} {temp}°, {temp}°C {icon}.",
                             placeholder: "{icon}{temp}°", validate: v => root.formatProblem(v, ["icon", "temp"]),
                             get: () => Settings.weatherFormat, set: v => Settings.set("weatherFormat", v) },
                         { type: "choice", id: "weatherUnit", title: "Temperature Unit",

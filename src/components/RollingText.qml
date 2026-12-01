@@ -43,9 +43,8 @@ Row {
     property int weight: Theme.bodyWeight
     // Trim only the run's outer edges; keep the internal character advances.
     property bool tightWidth: false
-    // Character ranges drawn two-thirds size: on the full-size text's
-    // baseline, or raised to its capitals' tops where a range says
-    // `shift: "sup"` (ScriptMetrics).
+    // Character ranges drawn two-thirds size, on the full-size text's
+    // baseline (ScriptMetrics).
     property var smallRanges: []
     // Their size against the full text's.
     property alias smallRatio: scripts.smallRatio
@@ -95,12 +94,11 @@ Row {
             required property int index
             // Empty past the start of the string (charAt of a negative index).
             readonly property string ch: root.text.charAt(root.text.length - 1 - index)
-            readonly property var range: root.smallRanges.find(range => {
+            readonly property bool small: root.smallRanges.some(range => {
                 const position = root.text.length - 1 - index;
                 return position >= range.start && position < range.end;
-            }) ?? null
-            readonly property bool small: range !== null
-            readonly property int nudge: small ? scripts.nudge(range.shift ?? "") : 0
+            })
+            readonly property int nudge: small ? scripts.onBaseline : 0
             // What the column shows and what it last showed, set here rather
             // than bound: the change handler needs the old one.
             property string shown: ""

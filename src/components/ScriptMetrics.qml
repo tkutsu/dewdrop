@@ -2,10 +2,8 @@ import QtQuick
 import qs.src.core
 
 // Where small text (two-thirds size, or `smallRatio`) goes beside full-size
-// text in a box `height` tall.
-// A subscript is a small AM/PM: it stands on the full text's baseline. A
-// superscript is the same run raised until its capitals' tops meet the full
-// text's. Whole pixels, because BarText draws on whole pixels.
+// text in a box `height` tall: on the full text's baseline, as a small AM/PM
+// stands. Whole pixels, because BarText draws on whole pixels.
 QtObject {
     id: root
 
@@ -35,11 +33,6 @@ QtObject {
         return Math.round((root.height + metrics.capitalHeight) / 2 - metrics.ascent);
     }
 
+    // The small text's nudge.
     readonly property int onBaseline: Math.round(root.top(root.full) + root.full.ascent - (root.top(root.small) + root.small.ascent))
-    readonly property int lift: Math.round(root.full.capitalHeight - root.small.capitalHeight)
-
-    // `shift` is "sup", or anything else ("sub", an AM/PM) for the baseline.
-    function nudge(shift: string): int {
-        return root.onBaseline - (shift === "sup" ? root.lift : 0);
-    }
 }

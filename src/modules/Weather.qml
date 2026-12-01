@@ -23,12 +23,6 @@ BarItem {
     readonly property var temperature: root.forecast?.[Services.Weather.temperatureKey]
     readonly property var parts: Settings.weatherParts
 
-    // ^[…] and _[…] parts: a small AM/PM's size, raised or on its baseline.
-    ScriptMetrics {
-        id: scripts
-        height: root.height
-    }
-
     Repeater {
         model: root.parts
         delegate: Loader {
@@ -37,7 +31,7 @@ BarItem {
             // A little air either side of the sky, so it does not crowd the figures.
             Layout.leftMargin: modelData.token === "{icon}" ? 1 : 0
             Layout.rightMargin: modelData.token === "{icon}" ? 2 : 0
-            sourceComponent: modelData.token === "{icon}" ? sky : modelData.token === "{temp}" && !modelData.shift ? figure : readout
+            sourceComponent: modelData.token === "{icon}" ? sky : modelData.token === "{temp}" ? figure : readout
             // The sky rolls over when the weather turns, once there is a
             // forecast to turn from; the temperature's figures roll as the
             // clock's do.
@@ -57,20 +51,16 @@ BarItem {
             Component {
                 id: figure
                 RollingText {
+                    // The bare figure: a degree sign or unit is the format's to add.
                     text: Services.Weather.temperatureFigure(root.temperature) + (modelData.unit ?? "")
                     tightWidth: true
-                    fontSize: scripts.fontSize
                     opacity: root.temperature != null && !Services.Weather.stale ? 1 : Theme.dimOpacity
                 }
             }
             Component {
                 id: readout
                 BarText {
-                    // The bare figure: a degree sign or unit is the format's to add.
-                    text: modelData.token === "{temp}" ? Services.Weather.temperatureFigure(root.temperature) + (modelData.unit ?? "") : modelData.token
-                    tightWidth: modelData.token === "{temp}"
-                    fontSize: modelData.shift ? scripts.smallFontSize : scripts.fontSize
-                    nudge: modelData.shift ? scripts.nudge(modelData.shift) : 0
+                    text: modelData.token
                     opacity: root.temperature != null && !Services.Weather.stale ? 1 : Theme.dimOpacity
                 }
             }

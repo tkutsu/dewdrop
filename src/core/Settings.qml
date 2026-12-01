@@ -32,32 +32,21 @@ Singleton {
     readonly property string weatherDisplay: ["hour", "average", "worst", "day"].includes(root.values.weatherDisplay)
         ? root.values.weatherDisplay : "hour"
     readonly property string weatherFormat: root.values.weatherFormat || "{icon}{temp}°"
-    // The weather format cut at its tokens and at ^[…] and _[…]: each part is
-    // a token or literal text, with a shift of "sup", "sub" or "" for the
-    // baseline. The icon stays on the line whatever its shift. Text typed
-    // straight after {temp} at its size (the ° in {temp}°) is its `unit`, drawn
-    // in one piece with the figures so they keep the font's own spacing.
+    // The weather format cut at its tokens: each part is a token or literal
+    // text. Text typed straight after {temp} (the ° in {temp}°) is its `unit`,
+    // drawn in one piece with the figures so they keep the font's own spacing.
     readonly property var weatherParts: {
         const parts = [];
-        let shift = "";
-        for (const token of root.weatherFormat.split(/(\{icon\}|\{temp\}|\^\[|_\[|\])/)) {
-            if ((token === "^[" || token === "_[") && !shift) {
-                shift = token === "^[" ? "sup" : "sub";
-                continue;
-            }
-            if (token === "]" && shift) {
-                shift = "";
-                continue;
-            }
+        for (const token of root.weatherFormat.split(/(\{icon\}|\{temp\})/)) {
             if (token === "")
                 continue;
             const last = parts[parts.length - 1];
             const literal = token !== "{icon}" && token !== "{temp}";
-            const unit = literal && last?.token === "{temp}" && last.shift === shift && !last.unit ? token.match(/^\S+/)?.[0] ?? "" : "";
+            const unit = literal && last?.token === "{temp}" ? token.match(/^\S+/)?.[0] ?? "" : "";
             if (unit)
                 last.unit = unit;
             if (token.length > unit.length)
-                parts.push({ token: token.slice(unit.length), shift });
+                parts.push({ token: token.slice(unit.length) });
         }
         return parts;
     }
@@ -249,55 +238,34 @@ Singleton {
         return root.timeDisplay(date, root.dateFormat, undefined, root.dateCase);
     }
 
-    // The formatted time, with the ranges RollingText draws two-thirds size:
-    // ^[...] raised to the capitals' tops, _[...] on the baseline as a small
-    // AM/PM is, and with Smaller AM/PM the AM/PM tokens, closed up to the time. Quoted literals stay as typed, so
-    // '^[' shows the characters. Each run is marked with a private-use
-    // character before formatting and found again after it.
+    // The formatted time, with the ranges RollingText draws two-thirds size on
+    // the baseline: with Smaller AM/PM, the AM/PM tokens, closed up to the
+    // time. Quoted literals stay as typed. Each AM/PM is marked with
+    // private-use characters before formatting and found again after it.
     function timeDisplay(date: date, timeFormat: string, small: var, textCase: var): var {
         const smallAmPm = small ?? root.smallAmPm;
         const mode = textCase ?? root.timeCase;
-        let open = "";
-        const format = timeFormat.replace(/'(?:[^']|'')*'|\^\[|_\[|\]|AP|ap/g, token => {
-            if (token[0] === "'")
-                return token;
-            if (token === "^[" || token === "_[") {
-                if (open)
-                    return token;
-                open = token;
-                return token === "^[" ? "\uE002" : "\uE003";
-            }
-            if (token === "]") {
-                if (!open)
-                    return token;
-                open = "";
-                return "\uE001";
-            }
-            return smallAmPm && !open ? "\uE000" + token + "\uE001" : token;
-        });
-        // An unclosed run goes to the end.
-        const marked = Qt.formatDateTime(date, format) + (open ? "\uE001" : "");
-        const markers = /[\uE000-\uE003]/g;
+        const format = !smallAmPm ? timeFormat
+            : timeFormat.replace(/'(?:[^']|'')*'|AP|ap/g, token => token[0] === "'" ? token : "\uE000" + token + "\uE001");
+        const marked = Qt.formatDateTime(date, format);
+        const markers = /[\uE000\uE001]/g;
         const cased = root.applyCase(marked.replace(markers, ""), mode);
 
         let text = "";
         let offset = 0;
         const smallRanges = [];
-        const runs = /([\uE000\uE002\uE003])([^\uE001]*)\uE001/g;
+        const runs = /\uE000([^\uE001]*)\uE001/g;
         let match;
         while ((match = runs.exec(marked)) !== null) {
             // Casing can change a string's length (\u00DF to SS), so a run's place
             // is counted in the cased text.
             const before = marked.slice(0, match.index).replace(markers, "");
             const start = root.applyCase(before, mode).length;
-            const end = root.applyCase(before + match[2], mode).length;
-            const amPm = match[1] === "\uE000";
-            const between = cased.slice(offset, start);
-            text += amPm ? between.replace(/\s+$/, "") : between;
+            const end = root.applyCase(before + match[1], mode).length;
+            text += cased.slice(offset, start).replace(/\s+$/, "");
             const at = text.length;
             text += cased.slice(start, end);
-            smallRanges.push(amPm ? { start: at, end: text.length }
-                : { start: at, end: text.length, shift: match[1] === "\uE002" ? "sup" : "sub" });
+            smallRanges.push({ start: at, end: text.length });
             offset = end;
         }
         text += cased.slice(offset);
@@ -323,16 +291,15 @@ Singleton {
     }
 
     // A timeDisplay as rich text for a line `pixelSize` tall, its small runs
-    // at the bar's two-thirds size: on the baseline, or raised.
+    // at the bar's two-thirds size, on the baseline.
     function timeMarkup(display: var, pixelSize: int, ratio: var): string {
         const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const small = Math.max(1, Math.round(pixelSize * (ratio ?? 2 / 3)));
         let markup = "";
         let offset = 0;
         for (const range of display.smallRanges) {
-            const align = range.shift === "sup" ? "; vertical-align: super" : "";
             markup += escape(display.text.slice(offset, range.start))
-                + `<span style="font-size: ${small}px${align}">${escape(display.text.slice(range.start, range.end))}</span>`;
+                + `<span style="font-size: ${small}px">${escape(display.text.slice(range.start, range.end))}</span>`;
             offset = range.end;
         }
         return markup + escape(display.text.slice(offset));
