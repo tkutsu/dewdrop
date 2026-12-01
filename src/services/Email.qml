@@ -272,6 +272,9 @@ GoogleService {
     // A card about several mails was clicked: the bar opens the popup.
     signal summoned
 
+    // The first poll on another sign-in is a first poll too.
+    onForget: root.newestSeen = -1
+
     function announce(rows: var): void {
         const before = root.newestSeen;
         root.newestSeen = Math.max(0, before, ...rows.map(r => r.at));

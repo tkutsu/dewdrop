@@ -22,6 +22,9 @@ Singleton {
     // When a check last came back whole, in seconds (RefreshStamp).
     property double updatedAt: 0
     readonly property bool loading: requests > 0
+    // A sign-in landed while a check was in the air: that check was asked
+    // with the old token, so another runs as soon as it lands.
+    property bool again: false
     readonly property bool retryable: trouble !== "" && !Google.needsConsent
     readonly property bool stale: !loaded || trouble !== "" || Google.needsConsent
 
@@ -36,6 +39,9 @@ Singleton {
 
     // What a refresh does once a token is in hand.
     signal fetch
+    // A sign-in was read, maybe another account's: drop whatever was kept
+    // from the last one.
+    signal forget
 
     function dayString(date: var): string {
         return Google.dayString(date);
@@ -74,6 +80,10 @@ Singleton {
                         base.updatedAt = Date.now() / 1000;
                         recovery.reset();
                     }
+                }
+                if (base.requests === 0 && base.again) {
+                    base.again = false;
+                    Qt.callLater(base.refresh);
                 }
             }
         };
@@ -168,7 +178,15 @@ Singleton {
         target: Google
 
         function onReady(): void {
-            if (base.polling)
+            // Every gather in the air is for the old sign-in: stale.
+            for (const key of Object.keys(base.generations))
+                base.generations[key]++;
+            base.forget();
+            if (!base.polling)
+                return;
+            if (base.loading)
+                base.again = true;
+            else
                 base.refresh();
         }
     }

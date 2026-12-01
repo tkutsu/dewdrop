@@ -119,8 +119,15 @@ Singleton {
         // waiting for the next poll, the token is dropped and the request goes
         // again once behind a fresh one. Once, because a second 401 with a
         // token Google just issued is not going to be cured by a third.
+        // A reply that lands after another sign-in was read answers the
+        // account before it, and must neither publish nor retry as this one.
+        const generation = root.generation;
         const attempt = function (retry) {
             Http.send(method, url, body, {Authorization: "Bearer " + root.accessToken}, root.requestTimeoutMs, function (xhr) {
+                if (generation !== root.generation) {
+                    fail("Signed in again", 0);
+                    return;
+                }
                 if (xhr.status === 401) {
                     root.accessToken = "";
                     root.tokenExpiry = 0;

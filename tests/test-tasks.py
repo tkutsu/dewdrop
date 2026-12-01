@@ -22,6 +22,7 @@ Singleton {
     property var generations: ({})
     property var calls: []
     signal fetch()
+    signal forget()
     function dayString(d) { return Qt.formatDate(d, "yyyy-MM-dd"); }
     function send(method, url, body, done, failed) {
         calls = calls.concat([{method: method, url: url, body: body, done: done, failed: failed}]);

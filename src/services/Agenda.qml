@@ -61,6 +61,17 @@ GoogleService {
     // month being looked at, every five minutes.
     property string lastShown: ""
 
+    // Another sign-in may be another account: its calendars and their dots
+    // are not this one's.
+    onForget: {
+        root.calendars = [];
+        root.haveCalendars = false;
+        root.calendarsAt = 0;
+        root.months = {};
+        root.snapshot = "";
+        root.inflight = {};
+    }
+
     // --- days ----------------------------------------------------------------
     function monthKey(date: var): string {
         return root.dayString(date).slice(0, 7);
