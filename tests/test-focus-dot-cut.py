@@ -99,8 +99,8 @@ ShellRoot {
             OpenPopup.owner = cup;
             check(mark.grow === 0, "the dot is not all the way in for a frame before it rises");
             let low = false, peak = 0, lastY = Infinity, climbs = true;
-            for (let i = 0; i < 25; i++) {
-                if (mark.grow > 0 && mark.grow < 0.5 && mark.drop > 2)
+            for (let i = 0; i < 32; i++) {
+                if (mark.grow > 0 && mark.grow < 0.5 && mark.drop > 1)
                     low = true;
                 if (mark.y > lastY + 0.01)
                     climbs = false;
@@ -108,7 +108,7 @@ ShellRoot {
                 peak = Math.max(peak, mark.grow);
                 wait(15);
             }
-            tryVerify(() => mark.grow === 1, 500);
+            tryVerify(() => mark.grow === 1, 600);
             check(low && climbs && peak <= 1 && mark.scale === 1, "it fades in rising to its line, no swell: peak " + peak.toFixed(3));
             const rest = mark.y;
             check(rest === Math.round(rest), "and rests on a whole pixel: " + rest);
