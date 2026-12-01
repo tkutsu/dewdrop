@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 from test_support import fixture_root
-from test_support import copy_shell, shell_env
+from test_support import copy_shell, require_live, shell_env
 
 BASE = '''import QtQuick
 import Quickshell
@@ -361,6 +361,8 @@ ShellRoot {
 
 
 def main():
+    if "--live" in sys.argv:
+        require_live()
     with tempfile.TemporaryDirectory(prefix="qs-tasks-") as folder:
         target = fixture_root(folder)
         copy_shell(target)

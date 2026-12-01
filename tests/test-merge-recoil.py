@@ -5,7 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import re
 import runpy
 import subprocess
@@ -16,6 +16,7 @@ from test_support import ROOT, copy_shell, shell_env
 
 
 def main():
+    require_live()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", type=Path)
     args = parser.parse_args()

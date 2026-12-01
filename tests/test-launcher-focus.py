@@ -2,7 +2,7 @@
 """Check on a live Hyprland session that the launcher keeps the keyboard through its power veil."""
 
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import os
 import subprocess
 import tempfile
@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    require_live()
     with tempfile.TemporaryDirectory(prefix='qs-native-focus-') as folder:
         target = fixture_root(folder)
         for name in ['src/components/OverlayWindow.qml', 'src/components/OutsideClick.qml', 'src/modules/PowerVeil.qml']:

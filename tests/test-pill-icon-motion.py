@@ -4,7 +4,7 @@
 import argparse
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import runpy
 import subprocess
 import tempfile
@@ -254,6 +254,7 @@ QtObject {
 
 
 def main():
+    require_live()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", type=Path)
     args = parser.parse_args()

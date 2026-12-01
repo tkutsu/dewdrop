@@ -6,7 +6,7 @@ import os
 import subprocess
 import tempfile
 
-from test_support import ROOT, copy_shell, shell_env
+from test_support import ROOT, copy_shell, shell_env, require_live
 
 
 QML = '''ShellRoot {
@@ -26,10 +26,8 @@ QML = '''ShellRoot {
 
 
 def main():
-    display = os.environ.get("WAYLAND_DISPLAY")
-    if not display:
-        print("SKIP: a Wayland connection is needed to compile PanelWindow")
-        return
+    require_live()
+    display = os.environ["WAYLAND_DISPLAY"]
     with tempfile.TemporaryDirectory(prefix="dewdrop-load-") as folder:
         target = Path(folder)
         copy_shell(target)

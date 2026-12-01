@@ -9,7 +9,7 @@ QtTest's synthetic mouse events do not reproduce Wayland's lost pointer grab.
 import json
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import subprocess
 import sys
 import tempfile
@@ -94,6 +94,7 @@ def move(x, y):
 
 
 def main():
+    require_live()
     with tempfile.TemporaryDirectory(prefix="qs-module-drag-") as folder:
         target = fixture_root(folder)
         copy_shell(target)

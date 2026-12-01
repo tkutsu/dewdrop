@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from test_support import fixture_root
 
-from test_support import ROOT, copy_shell, shell_env
+from test_support import ROOT, copy_shell, require_live, shell_env
 
 
 def block(source, marker, opening):
@@ -316,6 +316,8 @@ ShellRoot {
 
 
 def main():
+    if "--wayland" in sys.argv:
+        require_live()
     bar = (ROOT / "src/bar/Bar.qml").read_text()
     placement = re.search(r"^    function placeModules\(\): void \{.*?^    \}", bar, re.M | re.S)
     qml = QML.replace("PLACE_MODULES", placement[0]).replace("PLACEMENT_ONLY", "true" if "--placement" in sys.argv else "false")

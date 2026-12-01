@@ -4,7 +4,7 @@
 import os
 import json
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import subprocess
 import tempfile
 from PIL import Image, ImageChops
@@ -149,6 +149,7 @@ ShellRoot {
 
 
 def main():
+    require_live()
     with tempfile.TemporaryDirectory(prefix="quickshell-mark-render-") as folder:
         target = fixture_root(folder)
         for source in ROOT.iterdir():

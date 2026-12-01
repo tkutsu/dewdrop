@@ -3,7 +3,7 @@
 
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import re
 import subprocess
 import tempfile
@@ -58,6 +58,7 @@ ShellRoot {
 
 
 def main():
+    require_live()
     source = (ROOT / "src/bar/Bar.qml").read_text()
     morph = "    readonly property var drops: Drops.geometry(Theme)\n    function morph(box, s) { return bar.drops.morph(box, s); }"
     overflow = re.search(r"        overflow: ([^\n]+)", source)

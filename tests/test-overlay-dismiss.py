@@ -4,7 +4,7 @@
 import json
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import subprocess
 import tempfile
 import time
@@ -29,6 +29,7 @@ def overlay_up():
 
 
 def main():
+    require_live()
     assert not overlay_up(), "Close the existing launcher/settings window first"
     original = json.loads(command("hyprctl", "-j", "cursorpos"))
     with tempfile.TemporaryDirectory(prefix="qs-overlay-dismiss-") as folder:

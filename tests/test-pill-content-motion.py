@@ -5,7 +5,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 from PIL import Image
 
 from test_support import copy_shell, shell_env
@@ -79,6 +79,7 @@ ShellRoot {
 '''
 
 def main():
+    require_live()
     runtime = os.environ.get("XDG_RUNTIME_DIR", "/run/user/" + str(os.getuid()))
     display = os.environ.get("WAYLAND_DISPLAY", "wayland-0")
     display = str(Path(runtime) / display)

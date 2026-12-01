@@ -5,8 +5,20 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def require_live():
+    """Skip a test that drives the real session unless asked for by name.
+
+    These map windows on the desktop or move the real pointer and keyboard,
+    so a bulk run must not start them by accident.
+    """
+    if os.environ.get("DEWDROP_LIVE") != "1" or not os.environ.get("WAYLAND_DISPLAY"):
+        print("SKIP: drives the live session; run with DEWDROP_LIVE=1 in a Wayland session")
+        sys.exit(0)
 
 
 def read_settings(target):

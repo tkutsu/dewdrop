@@ -8,7 +8,7 @@ temporary windows. The receiver is a separate application process.
 import json
 import os
 from pathlib import Path
-from test_support import fixture_root
+from test_support import fixture_root, require_live
 import re
 import subprocess
 import tempfile
@@ -30,6 +30,7 @@ def move(x, y):
 
 
 def main():
+    require_live()
     source = (ROOT / "src/bar/Bar.qml").read_text()
     start = source.index("    readonly property bool keyed:")
     end = source.index("\n    // Selection mode", start)

@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from test_support import require_live
+
 spec = importlib.util.spec_from_file_location('task_harness', Path(__file__).with_name('test-tasks.py'))
 harness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harness)
@@ -36,6 +38,7 @@ harness.SHELL = harness.SHELL[:start] + CASE + harness.SHELL[end:]
 
 
 def main():
+    require_live()
     devices = json.loads(subprocess.check_output(['hyprctl', 'devices', '-j'], text=True))
     keyboard = next(k for k in devices['keyboards'] if k['name'] == 'ydotoold-virtual-device')
     greek = keyboard['layout'].split(',').index('gr')
