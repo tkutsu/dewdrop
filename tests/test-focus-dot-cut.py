@@ -99,19 +99,19 @@ ShellRoot {
             OpenPopup.owner = cup;
             check(mark.grow === 0, "the dot is not all the way in for a frame before it springs");
             let peak = 0, small = false;
-            for (let i = 0; i < 25; i++) {
+            for (let i = 0; i < 30; i++) {
                 if (mark.grow > 0 && mark.scale < 0.5)
                     small = true;
                 peak = Math.max(peak, mark.grow);
                 wait(15);
             }
-            check(small && peak > 1 && peak < 1.1, "it springs in from nothing, a touch past its size: peak " + peak.toFixed(3));
-            tryVerify(() => mark.grow === 1, 500);
+            check(small && peak > 1.25 && peak < 1.4, "it pops in from nothing, a pixel past its size: peak " + peak.toFixed(3));
+            tryVerify(() => mark.grow === 1, 600);
             const dot = dotColumns(closed, grabImage(window.contentItem));
             // Within half a pixel: the saucer's antialiased ends can add a
             // faint column here that Ink's own drawing of it leaves out.
             check(Math.abs(dot.middle - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.middle + ", foot " + foot);
-            check(dot.width === 4, "four pixels across under the saucer, which is even: " + dot.width);
+            check(dot.width === 3, "three pixels across under even ink too, as everywhere: " + dot.width);
             OpenPopup.owner = null;
             wait(60);
             check(mark.visible && mark.grow > 0 && mark.grow < 1, "it shrinks out rather than blinking off: " + mark.grow.toFixed(2));

@@ -4,14 +4,15 @@ import qs.src.core
 // The dot under an icon that says it is the one in front: the focused
 // window's app in the workspaces, the module whose popup is open in the
 // other pills. On one line from the pill's top in every pill, the way a
-// dock marks the running app, and one size but for a pixel: see `even`.
+// dock marks the running app, and one size everywhere.
 //
 // It comes and goes where it stands rather than travelling: it says what is
-// in front, and nothing comes from anywhere. In, it springs from nothing
-// with the badge dot's slight overshoot (Badge), since a fade from a little
-// smaller, on three pixels, was over before it could be seen; out, it
-// shrinks and fades. Under Reduce motion it only fades. `grow` is how far
-// in it is, for the gap it cuts in the icon (DotCut).
+// in front, and nothing comes from anywhere. In, it pops: grows from
+// nothing, swells a third past its size and settles. Three pixels hide any
+// gentler motion; the badge's few percent of overshoot, an eighth of a
+// pixel here, read as no motion at all. Out, it shrinks and fades. Under
+// Reduce motion it only fades. `grow` is how far in it is, for the gap it
+// cuts in the icon (DotCut).
 Rectangle {
     id: root
 
@@ -41,9 +42,10 @@ Rectangle {
         target: root
         property: "grow"
         to: 1
-        duration: Theme.reduceMotion ? 150 : 300
+        duration: Theme.reduceMotion ? 150 : 450
         easing.type: Theme.reduceMotion ? Easing.Linear : Easing.OutBack
-        easing.overshoot: 1.1
+        // Peaks at 1.33, a pixel wider, a fifth of the way in.
+        easing.overshoot: 3.6
     }
     NumberAnimation {
         id: leave
@@ -55,15 +57,13 @@ Rectangle {
     }
 
     // Under ink an even number of pixels across, the middle falls between
-    // two pixels, and a three-pixel dot stood half a pixel to one side of
-    // it; there it is four across, and grows up from the same foot.
-    readonly property bool even: Math.abs(root.centreX - Math.round(root.centreX)) < 0.25
-
-    width: Theme.focusDotSize + (root.even ? 1 : 0)
+    // two pixels and the dot leans half a pixel right of it. A four-pixel
+    // dot there was centred, but two sizes side by side read as two marks.
+    width: Theme.focusDotSize
     height: width
     radius: width / 2
     x: Math.round(root.centreX - width / 2)
-    y: Math.round(Theme.pillTop(parent ? parent.height : 0) + Theme.focusDotLine - Theme.focusDotSize / 2) + Theme.focusDotSize - height
+    y: Math.round(Theme.pillTop(parent ? parent.height : 0) + Theme.focusDotLine - height / 2)
     color: Theme.fg
     opacity: Math.max(0, Math.min(1, root.grow))
     scale: Theme.reduceMotion ? 1 : Math.max(0, root.grow)
