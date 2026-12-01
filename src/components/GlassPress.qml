@@ -22,9 +22,10 @@ Singleton {
     property bool down: false
     // Whether the button is still held. A quick click lets go before the
     // glass has lit or the spring has run, so the glass stays down for at
-    // least `minHold` and lets go after that if the button is up by then.
+    // least `minHold`, until the bouncy spring first reaches the press
+    // (Theme.foldLandMs), and lets go after that if the button is up by then.
     property bool held: false
-    readonly property int minHold: 150
+    readonly property int minHold: Theme.foldLandMs
 
     // The icon went while held (a tray app quit mid-press): its release
     // never comes, and the glass would glow there until the next press.

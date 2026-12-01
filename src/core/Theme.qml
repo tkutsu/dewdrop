@@ -712,8 +712,9 @@ Singleton {
 
     // The drawer folds on the bouncy spring: its modules land first, then
     // the glass settles (Pill.stretch). When the spring first reaches its
-    // target, which the chevron's turn waits for.
-    readonly property int foldLandMs: 144
+    // target, which the chevron's turn waits for, and which a quick press on
+    // the glass is held down for (GlassPress.minHold).
+    readonly property int foldLandMs: 192
     // Before the drawer folds, the glass winds up the other way by this
     // much, in pixels, and lets go into the spring (Drawer.windup): drawn in
     // past shut before opening, out before shutting. Small beside the
@@ -746,25 +747,29 @@ Singleton {
     // presets, in the terms Qt's SpringAnimation takes. Figures are for Qt's
     // 16 ms step from rest:
     //
-    //   smooth  never runs past; 90% of the way at 144 ms. Selections that
+    //   smooth  never runs past; 90% of the way at 176 ms. Selections that
     //           slide or step (the workspace and key marks, switch knobs,
     //           segments), gaps opening in place, a popup's width.
-    //   snappy  5.6% past, 90% at 96 ms: something pressed or held letting
+    //   snappy  2.9% past, 90% at 112 ms: something pressed or held letting
     //           go, a popup's height running a touch past its width, a
     //           slider's bead.
-    //   bouncy  the liquid's: 17% past, 90% at 128 ms, on its target first
-    //           at 144 ms (foldLandMs). The drawer, the left pill's bubble,
-    //           a workspace going away, a press on the glass, a swiped row
-    //           springing back.
+    //   bouncy  the liquid's: 10.5% past, 90% at 160 ms, on its target
+    //           first at 192 ms (foldLandMs). The drawer, the left pill's
+    //           bubble, a workspace going away, a press on the glass, a
+    //           swiped row springing back.
+    //
+    // Calmed 2026-12-02 from 144 ms, 5.6% at 96 ms and 17% at 128 ms: a
+    // quarter slower and about half the overshoot, nearer SwiftUI's own
+    // presets without going all the way to their half second.
     //
     // Reduce motion (Settings) makes every one of them smooth. The attention
     // hop, the drawer's wind-up and the wallpaper's parallax stop, and popups
     // and the launcher open where they stand rather than sliding or wiping
     // in. Fades stay.
     readonly property bool reduceMotion: Settings.reduceMotion
-    readonly property var smooth: ({ spring: 8, damping: 0.6 })
-    readonly property var snappy: reduceMotion ? smooth : ({ spring: 9, damping: 0.45 })
-    readonly property var bouncy: reduceMotion ? smooth : ({ spring: 3.5, damping: 0.22 })
+    readonly property var smooth: ({ spring: 5, damping: 0.46 })
+    readonly property var snappy: reduceMotion ? smooth : ({ spring: 7, damping: 0.44 })
+    readonly property var bouncy: reduceMotion ? smooth : ({ spring: 3, damping: 0.24 })
 
     // Figures rolling to their next value (RollingText): half a
     // second, which the roll runs 1.45 times over while its spring settles
