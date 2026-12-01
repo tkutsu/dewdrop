@@ -104,6 +104,7 @@ QtObject {
     property var bouncy: ({ spring: 3.5, damping: 0.22 })
     property color fg: "white"
     property var figures: ({})
+    property var dotUnderWhole: []
     function barInk(item, color, glyph) { return color; }
     function panel(name) { return "file://" + Quickshell.shellPath("assets/icons/" + name + ".svg"); }
     property var glyph: ({ENTRIES})

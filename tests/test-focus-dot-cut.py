@@ -58,9 +58,9 @@ ShellRoot {
             return dark;
         }
 
-        // The middle of the lowest eighth of the ink in the cup's box, weighed
-        // by brightness, as Ink measures it; and the middle of what an open
-        // popup brightens, which is the dot.
+        // The middle of the lower half of the ink in the cup's box, first
+        // column to last, as Ink measures it; and the columns an open popup
+        // brightens, which are the dot's.
         function cupFoot(image) {
             const box = cup.mapToItem(window.contentItem, 0, 0, cup.width, cup.height);
             let top = -1, bottom = -1;
@@ -70,24 +70,25 @@ ShellRoot {
                         if (top < 0) top = y;
                         bottom = y;
                     }
-            const depth = Math.max(1, Math.round((bottom - top + 1) / 8));
-            let mass = 0, moment = 0;
-            for (let y = bottom - depth + 1; y <= bottom; y++)
-                for (let x = box.x; x < box.x + box.width; x++) {
-                    const a = image.pixel(x, y).r;
-                    if (a > 0.1) { mass += a; moment += a * (x + 0.5); }
-                }
-            return moment / mass;
+            let left = Infinity, right = -1;
+            for (let y = top + Math.floor((bottom - top + 1) / 2); y <= bottom; y++)
+                for (let x = box.x; x < box.x + box.width; x++)
+                    if (image.pixel(x, y).r > 0.1) {
+                        left = Math.min(left, x);
+                        right = Math.max(right, x);
+                    }
+            return (left + right + 1) / 2;
         }
-        function dotMiddle(before, after) {
+        function dotColumns(before, after) {
             const box = cup.mapToItem(window.contentItem, 0, 0, cup.width, cup.height);
-            let mass = 0, moment = 0;
+            let left = Infinity, right = -1;
             for (let y = box.y; y < box.y + box.height; y++)
-                for (let x = box.x; x < box.x + box.width; x++) {
-                    const lift = after.pixel(x, y).r - before.pixel(x, y).r;
-                    if (lift > 0.3) { mass += lift; moment += lift * (x + 0.5); }
-                }
-            return mass > 0 ? moment / mass : NaN;
+                for (let x = box.x; x < box.x + box.width; x++)
+                    if (after.pixel(x, y).r - before.pixel(x, y).r > 0.3) {
+                        left = Math.min(left, x);
+                        right = Math.max(right, x);
+                    }
+            return {middle: (left + right + 1) / 2, width: right - left + 1};
         }
 
         function run() {
@@ -96,8 +97,11 @@ ShellRoot {
             const foot = cupFoot(closed);
             OpenPopup.owner = cup;
             wait(600);
-            const dot = dotMiddle(closed, grabImage(window.contentItem));
-            check(Math.abs(dot - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.toFixed(2) + ", foot " + foot.toFixed(2));
+            const dot = dotColumns(closed, grabImage(window.contentItem));
+            // Within half a pixel: the saucer's antialiased ends can add a
+            // faint column here that Ink's own drawing of it leaves out.
+            check(Math.abs(dot.middle - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.middle + ", foot " + foot);
+            check(dot.width === 4, "four pixels across under the saucer, which is even: " + dot.width);
             OpenPopup.owner = null;
             wait(600);
 

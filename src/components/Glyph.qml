@@ -100,10 +100,11 @@ Item {
 
     // Across, the middle of the ink's foot, where a dot under the icon
     // stands (BarItem's focus dot). A mark keeps the middle of its box: the
-    // speaker's waves are part of what it says, not something beside it.
+    // speaker's waves are part of what it says, not something beside it;
+    // and so do the glyphs in Theme.dotUnderWhole.
     readonly property real footX: shownMark ? mark.x + mark.width / 2
         : shownDrawing ? art.x + (art.item?.footX ?? 0)
-        : label.x + label.footX
+        : label.x + (Theme.dotUnderWhole.includes(root.shown) ? label.inkCentre.x : label.footX)
     baselineOffset: label.baselineOffset
 
 

@@ -249,6 +249,10 @@ Singleton {
     // The gap cut out of the icon's artwork round the dot, so the two never
     // touch.
     readonly property real focusDotClearance: 1.5
+    // Glyphs whose dot stands under the middle of the whole ink rather than
+    // its lower half (Ink's foot): what a list or a struck-out mic ends on
+    // is a tick or the strike, off to one side, not what it stands on.
+    readonly property var dotUnderWhole: [glyph.tasks, glyph.micMuted]
 
     // The pin mark on a pinned module's lower right corner, shown while the
     // drawer is open: the count badge's disc, with a pin in place of the

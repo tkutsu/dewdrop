@@ -43,7 +43,7 @@ Singleton {
     property int revision: 0
 
     // Icon source → {extent, left, right, bottom, foot}; glyph key → {top, bottom, left, right, foot}.
-    // `foot` is the middle of the ink's lowest rows (_read), what a dot under
+    // `foot` is the middle of the ink's lower half (_read), what a dot under
     // the icon stands beneath.
     property var icons: ({})
     property var glyphs: ({})
@@ -187,23 +187,20 @@ Singleton {
         if (bottom < 0)
             return;
 
-        // The foot: the middle of the lowest eighth of the ink, weighed by
-        // how much ink each column holds, so a cup stands on its base rather
-        // than between base and handle, and a battery's bolt hanging down
-        // beside it barely moves it. An eighth rather than the last row,
-        // which is often only the antialiased edge of a stroke.
-        const depth = Math.max(1, Math.round((bottom - top + 1) / 8));
-        let mass = 0, moment = 0;
-        for (let y = bottom - depth + 1; y <= bottom; y++) {
+        // The foot: the middle of the ink's lower half, from its first column
+        // to its last, so a cup stands under its body and saucer rather than
+        // between them and the handle. Not its lowest rows alone: the list's
+        // last tick or the muted mic's slash ends there, off to one side.
+        let footLeft = width, footRight = -1;
+        for (let y = top + Math.floor((bottom - top + 1) / 2); y <= bottom; y++) {
             for (let x = 0; x < width; x++) {
-                const a = data[(y * width + x) * 4 + 3];
-                if (a <= floor)
+                if (data[(y * width + x) * 4 + 3] <= floor)
                     continue;
-                mass += a;
-                moment += a * (x + 0.5);
+                footLeft = Math.min(footLeft, x);
+                footRight = Math.max(footRight, x);
             }
         }
-        const foot = mass > 0 ? moment / mass : (left + right + 1) / 2;
+        const foot = (footLeft + footRight + 1) / 2;
 
         if (job.source === undefined) {
             root.rememberGlyph(job.key, top, bottom, left, right, foot);
@@ -253,7 +250,7 @@ Singleton {
     }
 
     // Bump when the measuring changes, so answers from the old way are dropped.
-    readonly property int _version: 4
+    readonly property int _version: 5
 
     // A grab only fails to come back if its window stopped rendering, and one
     // lost job must not hold up every one behind it.
