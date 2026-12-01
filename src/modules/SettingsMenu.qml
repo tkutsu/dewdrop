@@ -1085,6 +1085,7 @@ OverlayWindow {
                 spacing: 2
 
                 Rectangle {
+                    id: filterBox
                     width: parent.width
                     height: 26
                     radius: Theme.selectionRadius
@@ -1120,7 +1121,9 @@ OverlayWindow {
                             root.setKey(null)
                         Component.onCompleted: forceActiveFocus()
 
-                        TextMenu {}
+                        TextMenu {
+                            frame: filterBox
+                        }
 
                         PopupText {
                             anchors.verticalCenter: parent.verticalCenter
