@@ -164,14 +164,20 @@ Singleton {
         }
 
         onExited: function (exitCode) {
-            if (exitCode !== 0 && exitCode !== 127 && (exitCode !== 1 || checkAur.err.trim() !== "")) {
-                root.aurTrouble = root.failedCheck("AUR update", exitCode, checkAur.err);
-            } else {
-                root.aurTrouble = "";
-                root.aurList = root.lines(checkAur.out);
-                root.aur = root.aurList.length;
-            }
+            // A check command set while yay ran owns the count now.
+            if (!root.checkCommand)
+                root.takeAur(exitCode);
             root.finishCheck();
+        }
+    }
+
+    function takeAur(exitCode: int): void {
+        if (exitCode !== 0 && exitCode !== 127 && (exitCode !== 1 || checkAur.err.trim() !== "")) {
+            root.aurTrouble = root.failedCheck("AUR update", exitCode, checkAur.err);
+        } else {
+            root.aurTrouble = "";
+            root.aurList = root.lines(checkAur.out);
+            root.aur = root.aurList.length;
         }
     }
 
