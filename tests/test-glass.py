@@ -152,9 +152,8 @@ ShellRoot {
             check(Math.abs(feedback.scale - 1) < 0.001, "text release returns to normal size");
             GlassPress.press(clockButton.keyBox, clockButton.mapToItem(null, clockButton.width / 2, 15));
             test.wait(600);
-            check(clockButton.keyBox.scale >= 0.98 && clockButton.keyBox.scale < 1
-                    && clockButton.keyBox.width * (1 - clockButton.keyBox.scale) <= 2.000001,
-                "the actual bar time uses the subtle text press");
+            check(clockButton.keyBox.scale === 1 && Theme.pressedInk === clockButton.keyBox && Theme.pressedLift > 0.9,
+                "the bar time brightens under a press instead of shrinking");
             GlassPress.release(clockButton.keyBox);
             console.log("RESULT: " + failures + " failures");
             Qt.quit();

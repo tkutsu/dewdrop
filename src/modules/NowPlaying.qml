@@ -191,7 +191,6 @@ BarItem {
             icon: titleRoom
             area: root
             down: root.acting
-            textPress: true
         }
 
         Behavior on implicitWidth {
@@ -252,7 +251,6 @@ BarItem {
             text: root.shownLabel
             maxWidth: Theme.mediaTitleWidth
             contentWidth: titleText.implicitWidth
-            scale: titlePress.scale
             hovered: root.containsMouse
             paused: root.contentAnimating || !root.settled
             // Reuse the marquee edge shader as the contracting edge overtakes text.
@@ -273,7 +271,6 @@ BarItem {
 
         Layout.fillHeight: true
         implicitWidth: play.implicitWidth + Theme.mediaGap
-        scale: playPress.scale
         opacity: root.sliding ? root.pill.geometry.contents(root.reveal) : 1
         transform: Translate { x: root.glassLeft + root.glassWidth - (root.pill?.width ?? root.width) }
 

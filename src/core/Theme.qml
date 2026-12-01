@@ -326,17 +326,27 @@ Singleton {
     // The ink of anything on the bar you can click (inkLit), lifted most of
     // the way to white. It used to rest a step dimmer and come up under the
     // pointer; now it is always up, and the glass answers the pointer instead.
-    // Glyphs use full opacity; text keeps its label hierarchy.
+    // Glyphs use full opacity; text keeps its label hierarchy. A held press
+    // takes the pressed item's ink the rest of the way, to plain white, for
+    // as long as its glass is lit (GlassPress writes the two below).
+    property Item pressedInk: null
+    property real pressedLift: 0
     function barInk(item, color, opaque = false) {
+        let lift = 0;
         for (let p = item; p; p = p.parent) {
+            // Read only on the pressed item's own path, so a press re-runs
+            // the colours it lifts and no others.
+            if (p === pressedInk)
+                lift = pressedLift;
             if (!p.inkLit)
                 continue;
             if (color.a === 0)
                 return color;
-            return Qt.rgba(color.r + (1 - color.r) * 0.65,
-                color.g + (1 - color.g) * 0.65,
-                color.b + (1 - color.b) * 0.65,
-                opaque ? 1 : color.a + (1 - color.a) * 0.8);
+            const k = 0.65 + 0.35 * lift;
+            return Qt.rgba(color.r + (1 - color.r) * k,
+                color.g + (1 - color.g) * k,
+                color.b + (1 - color.b) * k,
+                opaque ? 1 : color.a + (1 - color.a) * (0.8 + 0.2 * lift));
         }
         return color;
     }

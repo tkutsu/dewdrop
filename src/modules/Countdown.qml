@@ -141,7 +141,6 @@ BarItem {
     spacing: 0
     // While ringing, the whole pill is one dismissal target.
     dips: root.ringing
-    textPress: true
     contentAnimating: nameWidth.running || cancelWidth.running
 
     // Out only while the pill is pointed at.
@@ -153,7 +152,6 @@ BarItem {
         readonly property bool inkLit: true
         Layout.fillHeight: true
         implicitWidth: glyph.implicitWidth + Theme.mediaGap
-        scale: slotPress.scale
         transform: Translate { x: root.iconHandoff.sourceX }
         opacity: (root.mergedIcon ? 1 - root.iconHandoff.progress : 1)
             * (root.sliding && !root.mergedIcon ? root.pill.iconOpacity : 1)
@@ -206,14 +204,12 @@ BarItem {
 
         Layout.fillHeight: true
         implicitWidth: figures ? rolling.implicitWidth : words.implicitWidth
-        scale: labelPress.scale
         transform: Translate { x: root.sliding ? root.glassLeft + root.iconInset - root.padLeft : 0 }
 
         PressGlass {
             id: labelPress
             icon: labelBox
             area: labelTap
-            textPress: true
         }
 
         // A label named by the time it shows, as ClickArea's `shows`.
@@ -280,13 +276,11 @@ BarItem {
         implicitWidth: root.handsOut && root.shownName !== "" ? full : 0
         clip: width < full
         opacity: full > 0 ? width / full : 0
-        scale: namePress.scale
 
         PressGlass {
             id: namePress
             icon: nameBox
             area: nameTap
-            textPress: true
         }
 
         Behavior on implicitWidth {
@@ -338,7 +332,6 @@ BarItem {
             x: Theme.mediaGap
             height: parent.height
             text: Theme.glyph.close
-            scale: cancelPress.scale
 
             PressGlass {
                 id: cancelPress

@@ -13,7 +13,6 @@ BarItem {
     quiet: true
     tooltip: Services.Weather.tooltip
     popup: WeatherPopup {}
-    textPress: root.showTemperature
     shows: root.showTemperature ? Services.Weather.formatTemperature(root.temperature, false) : ""
     trimRight: root.parts[root.parts.length - 1]?.token === "{temp}" ? 3 : 1
     spacing: 0

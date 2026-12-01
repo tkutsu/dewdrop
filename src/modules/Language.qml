@@ -11,7 +11,6 @@ BarItem {
     id: root
     name: "Keyboard layout"
     shows: Keyboard.short
-    textPress: true
     tooltip: Keyboard.layout
     popup: LanguagePopup {}
     forceShown: showTimer.running || bounceDelay.running || bounce.running

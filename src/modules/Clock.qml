@@ -11,7 +11,6 @@ BarItem {
     name: "Clock"
     shows: timeText.text
     settingsKey: "time"
-    textPress: true
     trimLeft: 1
     trimRight: 1
 

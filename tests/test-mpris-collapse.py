@@ -222,7 +222,7 @@ ShellRoot {
                 first.toggles = 0;
                 const titleX = title.mapToItem(nowPlaying, title.width / 2, 0).x;
                 mousePress(nowPlaying, titleX, 0); wait(200);
-                check(title.scale < 1 && slot.scale === 1, "the title presses in by itself at the top edge");
+                check(title.scale === 1 && GlassPress.item === room && GlassPress.down && slot.scale === 1, "the title presses by itself at the top edge, without shrinking");
                 mouseRelease(nowPlaying, titleX, 0); wait(80);
                 check(first.toggles === 0 && first.isPlaying, "a held top-edge title click keeps playback running");
                 nowPlaying.toggle(); wait(80);

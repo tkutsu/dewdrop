@@ -11,7 +11,6 @@ BarItem {
     name: "Calendar"
     shows: dateText.text
     settingsKey: "date"
-    textPress: true
     trimLeft: 1
     trimRight: 1
 

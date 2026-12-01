@@ -250,7 +250,6 @@ BarItem {
 
             Layout.fillHeight: true
             implicitWidth: title.implicitWidth
-            scale: titlePress.scale
             transform: Translate {
                 x: root.sliding && !root.settled
                     ? root.glassLeft + root.iconInset - root.padLeft
@@ -261,7 +260,6 @@ BarItem {
                 id: titlePress
                 icon: titleRoom
                 area: popupTap
-                textPress: true
             }
 
             // A label named by the title it shows, as ClickArea's `shows`.
@@ -339,7 +337,6 @@ BarItem {
 
         Layout.fillHeight: true
         implicitWidth: play.implicitWidth + Theme.mediaGap
-        scale: playPress.scale
         opacity: root.sliding ? pill.geometry.contents(root.reveal) : 1
         transform: Translate { x: root.glassLeft + root.glassWidth - (root.pill?.width ?? root.width) }
 

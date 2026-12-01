@@ -115,7 +115,7 @@ BarItem {
                 x: root.shiftWithin(entry)
             }
 
-            // A click lights the glass under it and pops the icon.
+            // A click lights the glass under it.
             PressGlass {
                 id: press
                 icon: entry
@@ -190,7 +190,6 @@ BarItem {
                 // is measured now, so the guess and the exception both go: an
                 // icon that fills its box is drawn smaller whoever sent it.
                 ink: Theme.iconInk
-                scale: press.scale
                 // Shrinks with the module as it folds, like a Glyph does.
                 transform: [
                     ModuleIconScale { icon: icon },
@@ -290,7 +289,6 @@ BarItem {
                 alternates: entry.glyph ? [Theme.glyph.vpn, Theme.glyph.vpnOff] : []
                 fontSize: Theme.trayGlyphSize - (entry.glyph === Theme.glyph.vpn || entry.glyph === Theme.glyph.vpnOff ? 1 : 0)
                 nudge: entry.glyph === Theme.glyph.vpn || entry.glyph === Theme.glyph.vpnOff ? -1 : 0
-                scale: press.scale
                 transform: Translate {
                     y: entry.shift
                 }

@@ -222,6 +222,7 @@ PanelWindow {
             id: leftPill
 
             side: Pill.Side.Left
+            marksPresses: false
             backdrop: wallpaperImage
             glassBend: bar.materialBend
             contentZoom: bar.materialZoom
@@ -306,59 +307,65 @@ PanelWindow {
     readonly property real rightLip: Theme.reduceMotion ? 0 : (bar.drops.lip(countdownPill.dropReveal, countdown.stowed) + (countdown.reveal > 0 ? 0 : bar.drops.lip(alarmPill.dropReveal, alarm.stowed) + (alarm.reveal > 0 ? 0 : bar.drops.lip(noticePill.dropReveal, notice.stowed)))) * clockPill.recoilStrength
     readonly property vector4d clockGlass: Qt.vector4d(clockPill.x - leftLip, Theme.barInset, clockPill.width + leftLip + rightLip, Theme.barHeight)
 
+    // The centre glass, both halves, for the centre pill's mark to bend.
     Item {
-        width: bar.glassSplit
-        height: bar.height
-        clip: true
+        id: centreGlass
+        anchors.fill: parent
 
-        Liquid {
-            id: leftGlass
-            width: bar.width
+        Item {
+            width: bar.glassSplit
             height: bar.height
-            backdrop: wallpaperImage
-            bend: bar.materialBend
-            box0: bar.clockGlass
-            box1: bar.recordingDrop
-            box2: bar.musicDrop
-            box3: bar.nowPlayingDrop
-            overflow: Qt.vector4d(0, 1, 1, 0)
-            // The clock's end swells with whatever goes into it; bulge1 is
-            // for a drop going into another pill, which two would only want
-            // at once if both left together.
-            bulge0: bar.drops.bulge(bar.clockLeft - bar.leftLip, -1, bar.clockNeighbourReveal, bar.clockNeighbour.stowed)
-            bulge1: bar.leftOrder.slice(bar.leftOrder.indexOf(bar.clockNeighbour) + 1).map(bar.leftBulge).find(bulge => bulge.z > 0)
-                ?? Qt.vector4d(0, 0, 0, 0)
-            reaches: Qt.vector4d(0, bar.drops.dropReach(recording.reveal, recording.stowed), bar.drops.dropReach(musicPill.dropReveal, music.stowed), bar.drops.dropReach(nowPlaying.reveal, nowPlaying.stowed))
+            clip: true
+
+            Liquid {
+                id: leftGlass
+                width: bar.width
+                height: bar.height
+                backdrop: wallpaperImage
+                bend: bar.materialBend
+                box0: bar.clockGlass
+                box1: bar.recordingDrop
+                box2: bar.musicDrop
+                box3: bar.nowPlayingDrop
+                overflow: Qt.vector4d(0, 1, 1, 0)
+                // The clock's end swells with whatever goes into it; bulge1 is
+                // for a drop going into another pill, which two would only want
+                // at once if both left together.
+                bulge0: bar.drops.bulge(bar.clockLeft - bar.leftLip, -1, bar.clockNeighbourReveal, bar.clockNeighbour.stowed)
+                bulge1: bar.leftOrder.slice(bar.leftOrder.indexOf(bar.clockNeighbour) + 1).map(bar.leftBulge).find(bulge => bulge.z > 0)
+                    ?? Qt.vector4d(0, 0, 0, 0)
+                reaches: Qt.vector4d(0, bar.drops.dropReach(recording.reveal, recording.stowed), bar.drops.dropReach(musicPill.dropReveal, music.stowed), bar.drops.dropReach(nowPlaying.reveal, nowPlaying.stowed))
+            }
         }
-    }
 
-    Item {
-        x: bar.glassSplit
-        width: bar.width - x
-        height: bar.height
-        clip: true
-
-        Liquid {
-            id: rightGlass
-            x: -parent.x
-            width: bar.width
+        Item {
+            x: bar.glassSplit
+            width: bar.width - x
             height: bar.height
-            backdrop: wallpaperImage
-            bend: bar.materialBend
-            box0: bar.clockGlass
-            box1: bar.countdownDrop
-            box2: bar.alarmDrop
-            box3: bar.noticeDrop
-            overflow: Qt.vector4d(0, 1, 1, 0)
-            // The end the leaving pill goes into: the clock's (pushed out by
-            // its lip) when nothing is out between them.
-            bulge1: countdown.stowed && countdown.reveal > 0
-                ? bar.drops.bulge(bar.clockRight + bar.rightLip, 1, countdownPill.dropReveal, true)
-                : alarm.stowed && alarm.reveal > 0
-                ? bar.drops.bulge(bar.alarmEdge + (countdown.reveal > 0 ? 0 : bar.rightLip), 1, alarmPill.dropReveal, true)
-                : bar.drops.bulge(bar.noticeEdge + (countdown.reveal > 0 || alarm.reveal > 0 ? 0 : bar.rightLip), 1, noticePill.dropReveal, notice.stowed)
-            reaches: Qt.vector4d(0, bar.drops.dropReach(countdownPill.dropReveal, countdown.stowed),
-                bar.drops.dropReach(alarmPill.dropReveal, alarm.stowed), bar.drops.dropReach(noticePill.dropReveal, notice.stowed))
+            clip: true
+
+            Liquid {
+                id: rightGlass
+                x: -parent.x
+                width: bar.width
+                height: bar.height
+                backdrop: wallpaperImage
+                bend: bar.materialBend
+                box0: bar.clockGlass
+                box1: bar.countdownDrop
+                box2: bar.alarmDrop
+                box3: bar.noticeDrop
+                overflow: Qt.vector4d(0, 1, 1, 0)
+                // The end the leaving pill goes into: the clock's (pushed out by
+                // its lip) when nothing is out between them.
+                bulge1: countdown.stowed && countdown.reveal > 0
+                    ? bar.drops.bulge(bar.clockRight + bar.rightLip, 1, countdownPill.dropReveal, true)
+                    : alarm.stowed && alarm.reveal > 0
+                    ? bar.drops.bulge(bar.alarmEdge + (countdown.reveal > 0 ? 0 : bar.rightLip), 1, alarmPill.dropReveal, true)
+                    : bar.drops.bulge(bar.noticeEdge + (countdown.reveal > 0 || alarm.reveal > 0 ? 0 : bar.rightLip), 1, noticePill.dropReveal, notice.stowed)
+                reaches: Qt.vector4d(0, bar.drops.dropReach(countdownPill.dropReveal, countdown.stowed),
+                    bar.drops.dropReach(alarmPill.dropReveal, alarm.stowed), bar.drops.dropReach(noticePill.dropReveal, notice.stowed))
+            }
         }
     }
 
@@ -366,6 +373,7 @@ PanelWindow {
         id: clockPill
 
         drawsSlab: false
+        glassMarked: clockMark.active
         backdrop: wallpaperImage
         contentZoom: bar.materialZoom
         side: Pill.Side.Centre
@@ -854,6 +862,7 @@ PanelWindow {
         id: rightPill
 
         side: Pill.Side.Right
+        glassMarked: rightMark.active
         backdrop: wallpaperImage
         glassBend: bar.materialBend
         contentZoom: bar.materialZoom
@@ -989,6 +998,33 @@ PanelWindow {
         LauncherButton {
             trimLeft: 1
         }
+    }
+
+    // The centre and right pills' marks, drawn as the workspace mark's
+    // glass: they pop out of the middle of a pressed or open module and
+    // bend and zoom what they wrap while they move.
+    GlassMark {
+        id: clockMark
+        x: clockPill.x - swell
+        y: clockPill.y - swell
+        width: clockPill.width + 2 * swell
+        height: clockPill.height + 2 * swell
+        mark: clockPill.markItem
+        slabItem: centreGlass
+        inkItem: clockPill.moduleHost
+        wallpaperItem: wallpaperImage
+    }
+
+    GlassMark {
+        id: rightMark
+        x: rightPill.x - swell
+        y: rightPill.y - swell
+        width: rightPill.width + 2 * swell
+        height: rightPill.height + 2 * swell
+        mark: rightPill.markItem
+        slabItem: rightPill.slabItem
+        inkItem: rightPill.moduleHost
+        wallpaperItem: wallpaperImage
     }
 
     Connections {

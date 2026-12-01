@@ -28,6 +28,13 @@ Item {
     readonly property alias moduleHost: row
     // The glass alone, for the workspace mark to bend (GlassMark).
     readonly property Item slabItem: slab
+    // The pill's own mark (below), for a GlassMark to draw: while one does,
+    // the mark leaves its own fill out.
+    readonly property Item markItem: keyMark
+    property bool glassMarked: false
+    // Whether the mark also goes round the icon a press is held on and the
+    // module whose popup is open. The workspaces' pill has its own mark.
+    property bool marksPresses: true
 
     // Ordered pills keep unkeyed controls at their ends: leading ones before
     // the ordered modules, trailing ones after. Each end's order puts its
@@ -345,20 +352,31 @@ Item {
     FlowMark {
         id: keyMark
 
-        // The selected item, when it is in this pill and does not mark the
-        // selection itself (a workspace moves the workspace mark).
+        // What it goes round, if it is in this pill: the item the keys have
+        // selected, unless that marks the selection itself (a workspace
+        // moves the workspace mark); else the icon a press is held on; else
+        // the module whose popup is open, the way a menu bar title stays lit
+        // while its menu is down.
         readonly property Item target: {
-            if (OpenPopup.selected?.marksSelection)
+            const mine = item => {
+                for (let p = item; p; p = p.parent)
+                    if (p === root)
+                        return true;
+                return false;
+            };
+            const selected = OpenPopup.selected;
+            if (selected)
+                return selected.marksSelection || !mine(selected) ? null : selected;
+            if (!root.marksPresses)
                 return null;
-            for (let p = OpenPopup.selected; p; p = p.parent)
-                if (p === root)
-                    return OpenPopup.selected;
-            return null;
+            if (GlassPress.down && mine(GlassPress.item))
+                return GlassPress.item;
+            return mine(OpenPopup.owner) ? OpenPopup.owner : null;
         }
         readonly property Item box: target?.keyBox ?? target
-        // Where its box is along the pill, read through every parent so the
+        // Where a box is along the pill, read through every parent so the
         // mark follows the item as the pill's contents move (the drawer).
-        readonly property real boxMid: {
+        function middleOf(box: Item): real {
             if (!box)
                 return 0;
             let x = box.x + box.width / 2;
@@ -366,7 +384,11 @@ Item {
                 x += p.x;
             return x;
         }
-        readonly property real half: box ? Math.max(box.width + Theme.gap, Theme.keyMarkWidth) / 2 : 0
+        function halfOf(box: Item): real {
+            return box ? Math.max(box.width + Theme.gap, Theme.keyMarkWidth) / 2 : 0;
+        }
+        readonly property real boxMid: middleOf(box)
+        readonly property real half: halfOf(box)
         // The item the mark was last sent to: one that moves or changes
         // width under it is followed, not flowed to.
         property Item placedOn: null
@@ -380,10 +402,31 @@ Item {
             // the end and rounds with it, the way the workspace mark does on
             // the first and last workspace, rather than stopping short of
             // the pill's round end or pressing against it.
-            const left = keyMark.boxMid - keyMark.half;
-            const right = keyMark.boxMid + keyMark.half;
+            // Read from the target itself: in its change handler, `box` and
+            // the bindings on it can still be the last item's.
+            const box = keyMark.target.keyBox ?? keyMark.target;
+            const left = keyMark.middleOf(box) - keyMark.halfOf(box);
+            const right = keyMark.middleOf(box) + keyMark.halfOf(box);
             keyMark.wantLeft = left < slab.x + Theme.pillPad ? keyMark.wallLeft : left;
             keyMark.wantRight = right > slab.x + slab.width - Theme.pillPad ? keyMark.wallRight : right;
+        }
+
+        // It grows out of the middle of the first thing it marks, flows from
+        // one to the next, and draws back into its middle when nothing is
+        // left to mark. Coming back while it draws back, it grows again
+        // from where it is.
+        onTargetChanged: {
+            if (!keyMark.target) {
+                keyMark.sink();
+            } else if (keyMark.gone) {
+                keyMark.retarget();
+                keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
+                keyMark.pop();
+            } else if (keyMark.growX < 1) {
+                keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
+                keyMark.growX = 1;
+                keyMark.growY = 1;
+            }
         }
 
         onBoxMidChanged: Qt.callLater(keyMark.retarget)
@@ -402,14 +445,10 @@ Item {
         wallLeft: slab.x + Theme.pillBorder + Theme.markInset
         wallRight: slab.x + slab.width - Theme.pillBorder - Theme.markInset
         resetWhenHidden: true
-        opacity: target ? 1 : 0
-        visible: opacity > 0
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Theme.fadeMs
-            }
-        }
+        growX: 0
+        growY: 0
+        visible: target !== null || !gone
+        opacity: root.glassMarked ? 0 : 1
     }
 
     GridLayout {

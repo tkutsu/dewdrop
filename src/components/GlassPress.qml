@@ -81,6 +81,19 @@ Singleton {
             root.down = false;
     }
 
+    // The bar's ink brightens under the press while the glass is lit
+    // (Theme.barInk).
+    Binding {
+        target: Theme
+        property: "pressedInk"
+        value: root.lit > 0 ? root.item : null
+    }
+    Binding {
+        target: Theme
+        property: "pressedLift"
+        value: root.lit
+    }
+
     // How far `icon` is pressed in: the press's spring if it is the icon
     // pressed last, otherwise nothing.
     function popOf(icon: Item): real {

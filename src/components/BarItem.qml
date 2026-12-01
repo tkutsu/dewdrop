@@ -99,18 +99,17 @@ ClickArea {
     property int trimLeft: 0
     property int trimRight: 0
 
-    // The click's press-in: while a button with something to do is held, the
-    // glass under the contents lights and the contents shrink
-    // (PressGlass). A module that answers to several targets inside itself
-    // (Music) turns this off and presses each target on its own instead.
+    // The click's press: while a button with something to do is held, the
+    // glass under the contents lights and the contents brighten to white
+    // (PressGlass, Theme.barInk); in a pill, its mark also grows round them.
+    // A module that answers to several targets inside itself (Music) turns
+    // this off and presses each target on its own instead.
     property bool dips: true
-    property bool textPress: false
 
     PressGlass {
         id: press
         icon: layout
         area: root
-        textPress: root.textPress
         down: root.dips && (root.acting || pin.acting || opener.acting)
     }
 
@@ -418,7 +417,6 @@ ClickArea {
         width: implicitWidth
         opacity: (!root.folds ? 1 : root._centred ? Math.min(1, root._ink) : Theme.moduleOpacity(root._ink)) * (root.reordering ? 0.35 : 1)
         spacing: Theme.gap
-        scale: press.scale
         transform: Translate {
             y: root._sink
         }

@@ -6,7 +6,7 @@ Liquid {
     id: root
     property bool held: false
     property bool resetWhenHidden: false
-    readonly property bool animating: liftSpring.running || leftSpring.running || rightSpring.running
+    readonly property bool animating: liftSpring.running || leftSpring.running || rightSpring.running || growXSpring.running || growYSpring.running
     property real slabY: 0
     required property real slabHeight
 
@@ -33,8 +33,58 @@ Liquid {
     }
 
     readonly property real edge: verticalInset - lift
-    readonly property real slabTop: root.slabY + edge
-    readonly property real thickness: root.slabHeight - edge * 2
+    readonly property real baseTop: root.slabY + edge
+    readonly property real baseThickness: root.slabHeight - edge * 2
+
+    // How far the mark has come out of its middle, across and up, 1 at
+    // rest. A mark that appears grows out of the middle of what it marks
+    // and wraps round it, running a little wide on the liquid's spring
+    // while its height comes up on the snappy one; a mark that goes draws
+    // back into the middle. Both jump unless `grows` (see pop, sink).
+    property real growX: 1
+    property real growY: 1
+    property bool grows: false
+    readonly property bool growing: growXSpring.running || growYSpring.running
+
+    Behavior on growX {
+        enabled: root.grows
+        SpringAnimation {
+            id: growXSpring
+            spring: Theme.bouncy.spring
+            damping: Theme.bouncy.damping
+            epsilon: 0.002
+        }
+    }
+    Behavior on growY {
+        enabled: root.grows
+        SpringAnimation {
+            id: growYSpring
+            spring: Theme.snappy.spring
+            damping: Theme.snappy.damping
+            epsilon: 0.002
+        }
+    }
+
+    // Out of nothing in the middle of where the mark belongs.
+    function pop(): void {
+        root.grows = false;
+        root.growX = 0;
+        root.growY = 0;
+        root.grows = true;
+        root.growX = 1;
+        root.growY = 1;
+    }
+
+    // Back into its middle; `gone` once it is.
+    function sink(): void {
+        root.grows = true;
+        root.growX = 0;
+        root.growY = 0;
+    }
+    readonly property bool gone: root.growX <= 0.001 && root.growY <= 0.001 && !root.growing
+
+    readonly property real slabTop: root.baseTop + root.baseThickness * (1 - root.growY) / 2
+    readonly property real thickness: root.baseThickness * root.growY
     readonly property color tone: Theme.mix(Theme.selectionStrong, Theme.markLifted, lift)
 
     property real wantLeft: 0
@@ -90,8 +140,15 @@ Liquid {
     required property real wallRight
 
     // A long jump can overshoot by more than a narrow workspace's width.
-    readonly property real frontLeft: Math.min(atFirst ? Math.max(headLeft - lift, wallLeft) : headLeft - lift, atLast ? wallRight : Infinity)
-    readonly property real frontRight: Math.max(frontLeft, atLast ? Math.min(headRight + lift, wallRight) : headRight + lift)
+    readonly property real baseLeft: Math.min(atFirst ? Math.max(headLeft - lift, wallLeft) : headLeft - lift, atLast ? wallRight : Infinity)
+    readonly property real baseRight: Math.max(baseLeft, atLast ? Math.min(headRight + lift, wallRight) : headRight + lift)
+    // Where it grows from and draws back to: the middle of what it marks,
+    // which at the pill's round end is not the middle of the mark.
+    property real growFrom: NaN
+    readonly property real middle: isNaN(root.growFrom) ? (root.baseLeft + root.baseRight) / 2
+        : Math.max(root.baseLeft, Math.min(root.baseRight, root.growFrom))
+    readonly property real frontLeft: root.middle - (root.middle - root.baseLeft) * root.growX
+    readonly property real frontRight: root.middle + (root.baseRight - root.middle) * root.growX
 
     box0: Qt.vector4d(frontLeft, slabTop, frontRight - frontLeft, thickness)
     reach: 0

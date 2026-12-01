@@ -101,7 +101,7 @@ ShellRoot {
                 mouseMove(item, center.x, y); wait(500);
                 const x = target.mapToItem(item, target.width / 2, 0).x;
                 mousePress(item, x, y); wait(delay);
-                check(target.scale < 1, item.objectName + " target shrinks during press");
+                check(target.scale === 1 && GlassPress.down, item.objectName + " target presses without shrinking");
                 mouseRelease(item, x, y); wait(30);
                 if (item === countdown) {
                     // The timer has no popover: its label hides the pill.
