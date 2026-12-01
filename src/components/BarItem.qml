@@ -450,12 +450,15 @@ ClickArea {
         }
     }
 
+    // Layered from the start: the cut-out above takes this as its mask once,
+    // when it is made, and never notices a layer turned on later, so a mask
+    // switched on with the dot cut nothing.
     Item {
         id: cut
         width: layout.width + 2 * root.cutMargin
         height: layout.height
         visible: false
-        layer.enabled: focusDot.visible
+        layer.enabled: true
 
         DotCut {
             around: Qt.rect(focusDot.x - layout.x + root.cutMargin, focusDot.y - layout.y, focusDot.width, focusDot.height)
