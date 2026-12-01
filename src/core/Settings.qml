@@ -493,6 +493,12 @@ Singleton {
     property bool userBroken: false
 
     function loadUser(): void {
+        // An editor that truncates before it writes shows an empty file for
+        // a moment. Its write comes next; until then nothing is saved over it.
+        if (userFile.text().trim() === "") {
+            root.userBroken = true;
+            return;
+        }
         const user = root.load(userFile, "settings.json");
         root.userBroken = user === null;
         if (user)
