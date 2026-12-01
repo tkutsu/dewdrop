@@ -19,12 +19,14 @@ ShellRoot {
         visible: true
         implicitWidth: 400
         implicitHeight: 60
+        // As Bar.stops: what the wheel walks, left to right.
+        function stops() { return [one, two, three]; }
 
         Pill {
             id: pill
             side: Pill.Side.Right
-            Item { id: one; Layout.preferredWidth: 30; Layout.fillHeight: true }
-            Item { id: two; Layout.preferredWidth: 30; Layout.fillHeight: true }
+            Item { id: one; Layout.preferredWidth: 30; Layout.fillHeight: true; property bool keyOpens: true; property Item pill: pill }
+            Item { id: two; Layout.preferredWidth: 30; Layout.fillHeight: true; property bool keyOpens: true; property Item pill: pill }
         }
 
         Pill {
@@ -32,7 +34,7 @@ ShellRoot {
             x: 200
             side: Pill.Side.Left
             marksPresses: false
-            Item { id: three; Layout.preferredWidth: 30; Layout.fillHeight: true }
+            Item { id: three; Layout.preferredWidth: 30; Layout.fillHeight: true; property bool keyOpens: true; property Item pill: quiet }
         }
     }
 
@@ -48,25 +50,32 @@ ShellRoot {
             check(!mark.visible && mark.gone, "no mark while nothing is open or pressed");
 
             OpenPopup.set(one);
-            wait(40);
+            wait(50);
             const centre = (mark.frontLeft + mark.frontRight) / 2;
-            check(mark.visible && mark.growing && mark.frontRight - mark.frontLeft < 20
-                  && Math.abs(centre - middleOf(one)) < 2, "the mark starts small in the middle of the open module");
-            tryVerify(() => !mark.growing, 1500);
+            check(mark.visible && mark.surfacing && mark.slabTop > mark.baseTop + 2
+                  && mark.frontRight - mark.frontLeft <= mark.thickness + 0.5
+                  && Math.abs(centre - middleOf(one)) < 2, "the mark rises as a drop from below the open module");
+            let wide = 0;
+            for (let i = 0; i < 60 && mark.surfacing; i++) {
+                wait(10);
+                wide = Math.max(wide, mark.frontRight - mark.frontLeft);
+            }
+            check(wide > mark.baseRight - mark.baseLeft + 0.5, "it springs out a little past its width");
+            tryVerify(() => !mark.surfacing, 1500);
             check(Math.abs(mark.frontLeft - mark.baseLeft) < 0.5 && Math.abs(mark.frontRight - mark.baseRight) < 0.5
-                  && mark.baseLeft < middleOf(one) - 10 && mark.baseRight > middleOf(one) + 10 && Math.abs(mark.thickness - mark.baseThickness) < 0.5,
-                  "it grows to its full size round the module");
+                  && mark.slabTop === mark.baseTop && mark.baseLeft < middleOf(one) - 10 && mark.baseRight > middleOf(one) + 10,
+                  "it settles round the module");
 
             OpenPopup.set(two);
             tryVerify(() => !mark.animating, 1500);
-            check(mark.baseLeft < middleOf(two) && mark.baseRight > middleOf(two) && mark.growX === 1,
+            check(mark.baseLeft < middleOf(two) && mark.baseRight > middleOf(two) && mark.surface === 0,
                   "it flows to the next open module without shrinking");
 
             OpenPopup.set(null);
             wait(40);
-            check(mark.visible && mark.growing, "closing draws it back rather than cutting it");
+            check(mark.visible && mark.surfacing, "closing sinks it rather than cutting it");
             tryVerify(() => !mark.visible, 1500);
-            check(mark.gone, "it is gone once drawn back into its middle");
+            check(mark.gone && mark.slabTop >= mark.baseTop + mark.thickness, "it is gone once sunk below the pill");
 
             GlassPress.press(two, two.mapToItem(null, 15, 10));
             wait(40);
@@ -80,7 +89,30 @@ ShellRoot {
             check(!quiet.markItem.visible, "a pill that does not mark presses ignores its open module");
             OpenPopup.set(null);
 
+            OpenPopup.set(one);
+            mouseWheel(pill, 20, 20, 0, -120);
+            check(OpenPopup.owner === two && OpenPopup.browseHeld, "scrolling down steps to the next module's popover");
+            mouseWheel(pill, 20, 20, 0, -120);
+            check(OpenPopup.owner === two, "it stops at the last one, past which only the unmarked pill is");
+            OpenPopup.browse(one, true);
+            wait(OpenPopup.browseDelayMs + 100);
+            check(OpenPopup.owner === two, "resting on another module does not take the popover back after a scroll");
+            mouseWheel(pill, 20, 20, 0, 60);
+            check(OpenPopup.owner === two, "half a notch does nothing");
+            mouseWheel(pill, 20, 20, 0, 60);
+            check(OpenPopup.owner === one, "a whole notch up steps back");
+            OpenPopup.set(null);
+            check(!OpenPopup.browseHeld, "closing the popover lets browsing go again");
+            mouseWheel(pill, 20, 20, 0, -120);
+            check(OpenPopup.owner === null, "with nothing open the wheel opens nothing");
+
             check(Theme.barInk(one, Qt.rgba(0.5, 0.5, 0.5, 1)) === Qt.rgba(0.5, 0.5, 0.5, 1), "barInk leaves unlit items alone");
+            const dark = Qt.rgba(0.1, 0.1, 0.12, 1);
+            const luma = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+            const overLight = Theme.markGlass(dark, Qt.rgba(0.95, 0.9, 0.85, 1));
+            check(luma(overLight) <= luma(dark) + Theme.markLift + 0.05, "the mark's glass stays a step over the pill on a light wallpaper");
+            const overDark = Theme.markGlass(dark, Qt.rgba(0.15, 0.12, 0.14, 1));
+            check(luma(overDark) > luma(dark), "and is still lighter than the pill on a dark one");
             console.log("DONE");
             Qt.quit();
         }

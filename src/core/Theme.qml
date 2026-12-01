@@ -553,8 +553,11 @@ Singleton {
     // pin. A pin mark takes the workspace mark's rim; a count has none.
     // A count badge samples the wallpaper under its icon's area. Pin marks
     // keep the pill's surface; outside a pill, use the wallpaper's average.
+    // On a module the pill's mark is round (BarItem.marked), the disc is
+    // the mark's glass instead, so it does not sit dark on a light mark.
     function badgeBg(item, area) {
         let ground = mix(backdrop, tint, barBg.a);
+        let marked = 0;
         let x = area?.x ?? 0, y = area?.y ?? 0;
         for (let p = item; p; p = p.parent) {
             // Read the layout positions and BarItem's spring translation:
@@ -563,14 +566,36 @@ Singleton {
                 x += p.x + (p.shift ?? 0);
                 y += p.y;
             }
-            if (p.surface !== undefined) {
-                ground = area && p.backdrop?.sampled
-                    ? glassOver(p.backdrop.averageRegion(Qt.rect(x - p.backdrop.x, y - p.backdrop.y, area.width, area.height)))
-                    : p.surface;
+            if (!marked && p.marked !== undefined)
+                marked = p.marked;
+            if (p.surface !== undefined && p.backdrop !== undefined) {
+                const wall = area && p.backdrop?.sampled
+                    ? p.backdrop.averageRegion(Qt.rect(x - p.backdrop.x, y - p.backdrop.y, area.width, area.height))
+                    : null;
+                ground = wall ? glassOver(wall) : p.surface;
+                if (marked > 0 && !reduceTransparency)
+                    ground = mix(ground, markGlass(ground, wall), marked);
                 break;
             }
         }
         return mix(saturate(ground, badgeSaturation), Qt.rgba(1, 1, 1, 1), badgeLift);
+    }
+
+    // The pills' clear marks (GlassMark, glassmark.frag) at rest over `glass`,
+    // the pill's own glass, with `wall` behind both: mostly the wallpaper
+    // itself, held to markLift over the pill in luminance, then a touch of
+    // grey. Without the wallpaper, the pill lifted by the step.
+    readonly property real markLift: 0.12
+    function markGlass(glass, wall) {
+        const luma = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+        let c = wall ? mix(glass, Qt.rgba(wall.r, wall.g, wall.b, 1), 0.7) : glass;
+        const ceiling = luma(glass) + markLift;
+        const bright = luma(c);
+        if (bright > ceiling)
+            c = Qt.rgba(c.r * ceiling / bright, c.g * ceiling / bright, c.b * ceiling / bright, 1);
+        else if (!wall)
+            c = Qt.rgba(Math.min(1, c.r + markLift), Math.min(1, c.g + markLift), Math.min(1, c.b + markLift), 1);
+        return mix(c, Qt.rgba(0.62, 0.62, 0.64, 1), 0.08);
     }
     // A badge over a red wallpaper went red, and red on a count reads as an
     // alert. Taking some of the colour out keeps it the wallpaper's without

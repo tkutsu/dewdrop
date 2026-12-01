@@ -411,10 +411,9 @@ Item {
             keyMark.wantRight = right > slab.x + slab.width - Theme.pillPad ? keyMark.wallRight : right;
         }
 
-        // It grows out of the middle of the first thing it marks, flows from
-        // one to the next, and draws back into its middle when nothing is
-        // left to mark. Coming back while it draws back, it grows again
-        // from where it is.
+        // It rises out of the pill under the first thing it marks, flows from
+        // one to the next, and sinks back when nothing is left to mark.
+        // Called back while it sinks, it rises again from where it is.
         onTargetChanged: {
             if (!keyMark.target) {
                 keyMark.sink();
@@ -422,10 +421,9 @@ Item {
                 keyMark.retarget();
                 keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
                 keyMark.pop();
-            } else if (keyMark.growX < 1) {
+            } else if (keyMark.surface > 0) {
                 keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
-                keyMark.growX = 1;
-                keyMark.growY = 1;
+                keyMark.pop();
             }
         }
 
@@ -445,8 +443,7 @@ Item {
         wallLeft: slab.x + Theme.pillBorder + Theme.markInset
         wallRight: slab.x + slab.width - Theme.pillBorder - Theme.markInset
         resetWhenHidden: true
-        growX: 0
-        growY: 0
+        surface: 2
         visible: target !== null || !gone
         opacity: root.glassMarked ? 0 : 1
     }
@@ -477,6 +474,49 @@ Item {
     }
 
     PillReorder { id: reorder; pill: root }
+
+    // With a popover open from the centre or right pill, the wheel anywhere
+    // on either steps to the next or previous module's popover along the
+    // bar, stopping at the ends, as the arrow keys do in selection mode. It
+    // goes over the modules' own scrolling while a popover is up. The
+    // pointer then stops browsing until it leaves the pill, so the module
+    // it rests on does not take the popover straight back.
+    property real _wheel: 0
+
+    function step(by: int): void {
+        const stops = (root.QsWindow.window?.stops?.() ?? []).filter(item => item.keyOpens === true && item.pill?.marksPresses);
+        const at = stops.indexOf(OpenPopup.owner);
+        const next = at < 0 ? null : stops[at + by];
+        if (!next)
+            return;
+        OpenPopup.browseHeld = true;
+        OpenPopup.set(next);
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        z: 2
+        enabled: root.marksPresses && (OpenPopup.owner?.pill?.marksPresses ?? false) && OpenPopup.selected === null
+        onEnabledChanged: root._wheel = 0
+        acceptedButtons: Qt.NoButton
+        onWheel: function (wheel) {
+            // Down or right is onwards, as a list scrolls.
+            root._wheel -= wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+            while (root._wheel >= 120) {
+                root._wheel -= 120;
+                root.step(1);
+            }
+            while (root._wheel <= -120) {
+                root._wheel += 120;
+                root.step(-1);
+            }
+        }
+    }
+
+    HoverHandler {
+        onHoveredChanged: if (!hovered)
+            OpenPopup.browseHeld = false
+    }
 
     // The first and last modules have no neighbour on their outer side.
     Binding {
