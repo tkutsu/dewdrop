@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Badges spring in, shrink out, and the gap round a dot follows it; the open module's dot settles in."""
+
+import subprocess
+import tempfile
+
+from test_support import copy_shell, fixture_root, shell_env
+
+SHELL = r'''import QtQuick
+import QtTest
+import Quickshell
+import qs.src.core
+import qs.src.components
+
+ShellRoot {
+    FloatingWindow {
+        visible: true
+        implicitWidth: 200
+        implicitHeight: 60
+
+        Badge { id: count; x: 20; y: 10; text: "3"; shown: false }
+        Badge { id: dot; x: 60; y: 10; dot: true; shown: false }
+        BadgedGlyph { id: glyph; x: 100; glyph: "x"; dot: true; badge: "" }
+    }
+
+    TestCase {
+        when: windowShown
+        function check(ok, message) { console.log((ok ? "PASS: " : "FAIL: ") + message); }
+        function peak(badge) {
+            let most = 0;
+            for (let i = 0; i < 60; i++) {
+                most = Math.max(most, badge.grow);
+                wait(10);
+            }
+            return most;
+        }
+
+        function run() {
+            check(!count.visible && !dot.visible, "a badge that is not shown is not there");
+            count.shown = true;
+            check(count.grow === 1, "in the first seconds after a start it comes in still");
+            count.shown = false;
+            wait(3100);
+
+            count.shown = true;
+            const countPeak = peak(count);
+            dot.shown = true;
+            const dotPeak = peak(dot);
+            check(countPeak > 1.1, "a count springs in past its size: " + countPeak.toFixed(3));
+            check(dotPeak > 1 && dotPeak < countPeak - 0.03, "a dot springs in with less overshoot: " + dotPeak.toFixed(3));
+            check(count.grow === 1 && dot.grow === 1, "both settle at full size");
+
+            dot.shown = false;
+            wait(60);
+            check(dot.visible && dot.grow > 0 && dot.grow < 1, "a dot shrinks out rather than blinking off");
+            tryVerify(() => !dot.visible, 1000);
+            check(dot.grow === 0, "and is gone once it has");
+
+            glyph.badge = "2";
+            wait(40);
+            const badge = glyph.children.find(item => item.grow !== undefined);
+            const hole = glyph.children.find(item => item.visible === false && item.children.length === 1 && item.children[0].radius !== undefined);
+            const full = badge.width + Theme.focusDotClearance * 2;
+            check(hole.children[0].width < full, "the gap round a dot grows with it");
+            tryVerify(() => badge.grow === 1, 1000);
+            check(Math.abs(hole.children[0].width - full) < 0.01, "and is whole once the dot is");
+            glyph.badge = "";
+            wait(60);
+            check(badge.visible && hole.children[0].width < full && hole.children[0].width > 0, "the gap shrinks out with the dot");
+            tryVerify(() => !badge.visible, 1000);
+            check(!glyph.children[0].layer.enabled, "and the icon is whole again after");
+
+            Settings.user = {reduceMotion: true};
+            count.shown = false;
+            wait(60);
+            check(count.children[0].scale === 1 && count.children[0].opacity < 1, "under Reduce motion a badge only fades");
+            console.log("DONE");
+            Qt.quit();
+        }
+
+        Component.onCompleted: Qt.callLater(run)
+    }
+}
+'''
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="qs-badge-motion-") as folder:
+        target = fixture_root(folder)
+        copy_shell(target)
+        (target / "shell.qml").write_text(SHELL)
+        result = subprocess.run(["qs", "-p", str(target), "--no-color"], env=shell_env(target),
+                                capture_output=True, text=True, timeout=40)
+        output = result.stdout + result.stderr
+        errors = ("FAIL:", "ReferenceError:", "TypeError:", "Failed to load configuration", "Unable to assign")
+        print("\n".join(line for line in output.splitlines() if "PASS:" in line or "DONE" in line or any(e in line for e in errors)))
+        return 0 if "DONE" in output and not any(e in output for e in errors) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

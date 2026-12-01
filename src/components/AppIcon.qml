@@ -37,6 +37,9 @@ Item {
     property bool tightWidth: false
     // A corner dot's bounds in this icon, supplied by the workspace badge.
     property rect cornerDot: Qt.rect(0, 0, 0, 0)
+    // How far in the corner dot is (Badge.grow): the gap round it grows and
+    // shrinks with it.
+    property real cornerDotGrow: 1
 
     // Clear workspace glass magnifies what it passes over, so it needs the
     // pixels to do that with.
@@ -179,11 +182,11 @@ Item {
 
         Rectangle {
             visible: root.cornerDot.width > 0
-            width: root.cornerDot.width + Theme.focusDotClearance * 2
+            width: (root.cornerDot.width + Theme.focusDotClearance * 2) * Math.max(0, Math.min(1, root.cornerDotGrow))
             height: width
             radius: width / 2
-            x: root.cornerDot.x - Theme.focusDotClearance
-            y: root.cornerDot.y - Theme.focusDotClearance
+            x: root.cornerDot.x + root.cornerDot.width / 2 - width / 2
+            y: root.cornerDot.y + root.cornerDot.height / 2 - height / 2
         }
     }
 

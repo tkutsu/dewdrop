@@ -424,6 +424,8 @@ ClickArea {
 
     // The module whose popup is open wears the left pill's focus dot under
     // its contents, on the same line, the way a dock marks the running app.
+    // It fades in place, settling up from a little smaller, rather than
+    // travelling: it says what is open, and nothing comes from anywhere.
     Rectangle {
         readonly property int size: Theme.focusDotSize
 
@@ -434,6 +436,7 @@ ClickArea {
         radius: size / 2
         color: Theme.fg
         opacity: root.popupOpen && root.present ? 1 : 0
+        scale: Theme.reduceMotion ? 1 : 0.6 + 0.4 * opacity
         visible: opacity > 0
 
         Behavior on opacity {

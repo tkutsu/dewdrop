@@ -111,7 +111,7 @@ ShellRoot {
                     && hole.children[0].x + hole.children[0].width / 2 === badge().x + badge().width / 2
                     && hole.children[0].y + hole.children[0].height / 2 === badge().y + badge().height / 2,
                     'the cutout follows the dot with the left pill clearance');
-                const disc = badge().children[0];
+                const disc = badge().children[0].children[0];
                 check(same(disc.color, Qt.rgba(1, 1, 1, 1)) && Math.abs(disc.color.a - 0.7) < 0.002,
                     'dots use white at 70 percent opacity');
                 let before = snapshot();

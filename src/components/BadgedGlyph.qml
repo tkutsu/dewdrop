@@ -36,7 +36,7 @@ Item {
         animate: root.kind !== ""
         fontSize: root.glyphSize
         nudge: root.nudge
-        layer.enabled: root.dot && root.badged
+        layer.enabled: root.dot && count.visible
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             maskEnabled: true
@@ -47,37 +47,20 @@ Item {
         }
     }
 
-    // A count turning up from nothing springs in, once: something is here
-    // that was not. The next one along only rolls its figure (Badge), and
-    // the first answers after a start come in still, or every badge on the
-    // bar would pop at once on a restart. Not gated on being seen: a module
-    // that waits in the drawer at nought unfolds in the same moment, and the
-    // badge springs in as it does.
-    property bool _settled: false
-    Timer {
-        interval: 3000
-        running: true
-        onTriggered: root._settled = true
-    }
-    onBadgedChanged: if (badged && _settled && !Theme.reduceMotion)
-        arrival.restart()
-
-    NumberAnimation {
-        id: arrival
-        target: count
-        property: "scale"
-        from: 0
-        to: 1
-        duration: 420
-        easing.type: Easing.OutBack
-        easing.overshoot: 2.2
-    }
+    // A count turning up from nothing springs in, and one going away
+    // shrinks out (Badge.shown). Not gated on being seen: a module that
+    // waits in the drawer at nought unfolds in the same moment, and the
+    // badge springs in as it does. The last count stays on the disc while
+    // it goes.
+    property string _lastBadge: badge
+    onBadgeChanged: if (badge !== "")
+        _lastBadge = badge
 
     Badge {
         id: count
 
-        visible: root.badged
-        text: root.badge
+        shown: root.badged
+        text: root._lastBadge
         dot: root.dot
         // Sample the icon's box, centred vertically, rather than the pill.
         fill: Theme.badgeBg(icon, Qt.rect(0, Math.floor((icon.height - root.glyphSize) / 2) + root.nudge, icon.width, root.glyphSize))
@@ -90,7 +73,7 @@ Item {
         // A dot sits in the count's disc, at its middle and foot, as the
         // workspace group dot does.
         x: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
-            + (root.dot ? (Theme.badgeSize - width) / 2 : root.badge.length > 1 ? -2 : 0)
+            + (root.dot ? (Theme.badgeSize - width) / 2 : root._lastBadge.length > 1 ? -2 : 0)
         // A fixed line rather than the icon's own top, so every badge on the
         // bar sits at the same height whatever size its icon is — measured
         // from the top of the pill, since this box reaches up into the margin
@@ -105,10 +88,12 @@ Item {
         width: root.width
         height: root.height
         visible: false
-        layer.enabled: root.dot && root.badged
+        layer.enabled: root.dot && count.visible
 
+        // It grows and shrinks with the dot, so the icon never shows a gap
+        // with nothing in it.
         Rectangle {
-            width: count.width + Theme.focusDotClearance * 2
+            width: (count.width + Theme.focusDotClearance * 2) * Math.max(0, Math.min(1, count.grow))
             height: width
             radius: width / 2
             x: count.x + count.width / 2 - width / 2

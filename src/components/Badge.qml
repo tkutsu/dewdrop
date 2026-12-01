@@ -12,8 +12,58 @@ import qs.src.core
 //
 // The count rolls to its next value the way the timer's figures do
 // (RollingText): up when it grows, down when it shrinks.
+//
+// Set `shown` rather than `visible` to have it come and go: it springs in
+// from nothing, a count with a strong overshoot and a dot with half of it,
+// since on five pixels a big one reads as a twitch; it scales down and fades
+// out on the way, so its going reads as an answer rather than a blink. Not
+// in the first seconds after a start, when every badge on the bar would pop
+// at once. Under Reduce motion it only fades. `grow` is how far in it is,
+// for a gap cut round it to follow.
 Item {
     id: root
+
+    property bool shown: true
+    property real grow: shown ? 1 : 0
+    visible: root.shown || root.grow > 0
+
+    property bool _settled: false
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: root._settled = true
+    }
+
+    onShownChanged: {
+        enter.stop();
+        leave.stop();
+        if (!root._settled) {
+            root.grow = root.shown ? 1 : 0;
+        } else if (root.shown) {
+            enter.from = Theme.reduceMotion ? root.grow : 0;
+            enter.start();
+        } else {
+            leave.start();
+        }
+    }
+
+    NumberAnimation {
+        id: enter
+        target: root
+        property: "grow"
+        to: 1
+        duration: Theme.reduceMotion ? 150 : root.dot ? 300 : 420
+        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.OutBack
+        easing.overshoot: root.dot ? 1.1 : 2.2
+    }
+    NumberAnimation {
+        id: leave
+        target: root
+        property: "grow"
+        to: 0
+        duration: 160
+        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InQuad
+    }
 
     property alias text: label.text
     property bool dot: false
@@ -34,24 +84,31 @@ Item {
     implicitWidth: dot ? dotSize : Math.max(Theme.badgeSize, Math.ceil(label.implicitWidth) + pad * 2)
     implicitHeight: dot ? dotSize : Theme.badgeSize
 
-    Rectangle {
+    Item {
+        id: body
         anchors.fill: parent
-        radius: height / 2
-        color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : root.fill
-    }
+        scale: Theme.reduceMotion ? 1 : Math.max(0, root.grow)
+        opacity: Math.max(0, Math.min(1, root.grow))
 
-    RollingText {
-        id: label
-        visible: !root.dot
-        columns: 3
-        anchors.horizontalCenter: parent.horizontalCenter
-        // An eight-row figure centred on its capitals in the twelve-row disc:
-        // two rows over it and two under.
-        height: parent.height
-        color: Theme.badgeFg
-        fontSize: Theme.badgeTextSize
-        weight: Font.Bold
-        // Measured on the ink, so the padding is the same 3px each side.
-        tightWidth: true
+        Rectangle {
+            anchors.fill: parent
+            radius: height / 2
+            color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : root.fill
+        }
+
+        RollingText {
+            id: label
+            visible: !root.dot
+            columns: 3
+            anchors.horizontalCenter: parent.horizontalCenter
+            // An eight-row figure centred on its capitals in the twelve-row disc:
+            // two rows over it and two under.
+            height: parent.height
+            color: Theme.badgeFg
+            fontSize: Theme.badgeTextSize
+            weight: Font.Bold
+            // Measured on the ink, so the padding is the same 3px each side.
+            tightWidth: true
+        }
     }
 }

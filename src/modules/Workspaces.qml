@@ -928,13 +928,16 @@ BarItem {
                                 cornerDot: groupCount.visible && groupCount.dot
                                     ? Qt.rect(groupCount.localAt.x, groupCount.localAt.y, groupCount.width, groupCount.height)
                                     : Qt.rect(0, 0, 0, 0)
+                                cornerDotGrow: groupCount.grow
 
                                 Badge {
                                     id: groupCount
                                     parent: root.badgeLayer ?? app
-                                    visible: app.visible && Settings.groupWindowBadgeStyle !== "hide" && app.icon.addresses.length > 1
+                                    shown: app.visible && Settings.groupWindowBadgeStyle !== "hide" && app.icon.addresses.length > 1
                                     dot: Settings.groupWindowBadgeStyle === "dot"
-                                    text: String(app.icon.addresses.length)
+                                    // Shown only past one, so a count leaving as the
+                                    // group goes down to one keeps its last figure.
+                                    text: String(Math.max(2, app.icon.addresses.length))
                                     fill: Theme.badgeBg(app, Qt.rect(0, Math.floor((app.height - Theme.iconSize) / 2), app.width, Theme.iconSize))
                                     readonly property point localAt: Qt.point(
                                         Math.round(app.width - Theme.badgeSize / 2)

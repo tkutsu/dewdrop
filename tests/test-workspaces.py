@@ -45,12 +45,12 @@ RowLayout { id: layout; height: root.height }
 }''')
 (target/'src/components/AppIcon.qml').write_text('''import QtQuick
 Item { property string windowClass; property bool focused; property bool urgent; property bool pressed
-property real inkOpacity; property rect cornerDot: Qt.rect(0, 0, 0, 0); readonly property real shift: 0
+property real inkOpacity; property rect cornerDot: Qt.rect(0, 0, 0, 0); property real cornerDotGrow: 1; readonly property real shift: 0
 readonly property real inkLeft: 0; readonly property real inkWidth: width
 property var entry: null; property real token: Math.random()
 implicitWidth: 16; implicitHeight: 30 }
 ''')
-(target/'src/components/Badge.qml').write_text('import QtQuick\nItem { property string text; property bool dot; property color fill; implicitWidth: 13; implicitHeight: 13 }')
+(target/'src/components/Badge.qml').write_text('import QtQuick\nItem { property string text; property bool dot; property color fill; property bool shown: true; visible: shown; property real grow: shown ? 1 : 0; implicitWidth: 13; implicitHeight: 13 }')
 (target/'src/components/HoverPopup.qml').write_text('import QtQuick\nItem { property Item anchorItem; property bool hovered; property bool pressed; property bool open; property Component popup; property var item: null; property string text }')
 (target/'src/core/OpenPopup.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property var selected: null; property var owner: null; function toggle(owner) {} function browse(owner, hovered) {} }')
 (target/'src/components/FlowMark.qml').write_text('''import QtQuick
