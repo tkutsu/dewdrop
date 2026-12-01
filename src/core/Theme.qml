@@ -669,6 +669,14 @@ Singleton {
         return reduceMotion ? 1 : 0.7 + 0.3 * progress;
     }
     readonly property int fadeMs: 200         // transition: 0.2s ease-in-out
+    // A slash drawing across a glyph, or back off it (Glyph.strike), on
+    // UIKit's ease-in-out: it leaves the corner gently and settles the
+    // same way, where a spring shot across in a tenth of a second and read
+    // as a snap rather than a stroke. SF Symbols' draws run about this long.
+    readonly property int slashMs: 400
+    // UIKit's .easeInOut, cubic-bezier(0.42, 0, 0.58, 1), as
+    // Easing.BezierSpline takes it.
+    readonly property var easeInOut: [0.42, 0, 0.58, 1, 1, 1]
 
     // The bar materializing as the shell starts (Bar.materialized). Longer
     // than a fade: the glass's refraction comes up behind the fade, and at

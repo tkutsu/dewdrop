@@ -115,17 +115,17 @@ ShellRoot {
                 sheet.grabToImage(result => result.saveToFile(Quickshell.env('SLASH_SHOTS') + '/rest.png'));
             });
             step(200, () => { drawn.text = Theme.glyph.micMuted; });
-            step(60, () => {
+            step(200, () => {
                 test.check(drawn.strike > 0.05 && drawn.strike < 0.98, 'The slash draws across, not at once: ' + drawn.strike);
             });
-            step(700, () => {
+            step(500, () => {
                 test.check(drawn.strike === 1, 'The slash settles drawn: ' + drawn.strike);
                 drawn.text = Theme.glyph.mic;
             });
-            step(60, () => {
+            step(200, () => {
                 test.check(drawn.strike > 0.02 && drawn.strike < 0.95, 'The slash draws back off: ' + drawn.strike);
             });
-            step(700, () => {
+            step(500, () => {
                 test.check(drawn.strike === 0, 'The slash is gone: ' + drawn.strike);
                 drawn.text = Theme.glyph.idleOff;
             });
@@ -133,7 +133,7 @@ ShellRoot {
                 test.check(drawn.strike === 1, 'A new face comes struck, not drawn: ' + drawn.strike);
                 rolled.text = Theme.glyph.bluetoothOff;
             });
-            step(60, () => {
+            step(200, () => {
                 test.check(!rolled.rolling, 'Striking a keyed icon does not roll it');
                 const now = rolled.children.find(child => child.text === Theme.glyph.bluetoothOff);
                 test.check(now && now.strike > 0.05 && now.strike < 0.98, 'The keyed icon draws its slash: ' + (now && now.strike));

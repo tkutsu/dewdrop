@@ -151,17 +151,17 @@ Item {
 
     // How far the slash has drawn across, 0 to 1. Striking the face on show,
     // or lifting the slash off it, draws it in from the upper left or back
-    // there on the smooth spring, as SF Symbols' slash draws on; a new face
+    // there, as SF Symbols' slash draws on (Theme.slashMs); a new face
     // comes with its slash already there or gone, as a different icon would.
     property real strike: 0
     property string _strikeFace: ""
     property bool _drawsStrike: false
     Behavior on strike {
         enabled: root._drawsStrike
-        SpringAnimation {
-            spring: Theme.smooth.spring
-            damping: Theme.smooth.damping
-            epsilon: 0.002
+        NumberAnimation {
+            duration: Theme.slashMs
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.easeInOut
         }
     }
     // Off `shown` itself: `face` has not heard of it yet when this runs.
