@@ -69,6 +69,12 @@ Item {
     property bool dot: false
     property int dotSize: Theme.badgeDotSize
     property color fill: Theme.badgeBg(root)
+    // A dot is drawn in its icon's ink (Glyph.inkColor), so it lifts and
+    // fades with the icon on press and while the popup is open.
+    property color dotColor: Theme.barInk(root, Theme.fg, true)
+    Behavior on dotColor {
+        ColorAnimation { duration: Theme.fadeMs; easing.type: Easing.InOutQuad }
+    }
     // A single digit fills the disc. Past that the badge becomes a capsule
     // with the same air at its ends.
     readonly property int pad: 3
@@ -93,7 +99,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: root.dot ? Qt.rgba(1, 1, 1, 0.7) : root.fill
+            color: root.dot ? root.dotColor : root.fill
         }
 
         RollingText {
