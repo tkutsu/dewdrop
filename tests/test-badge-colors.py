@@ -104,7 +104,7 @@ ShellRoot {
                 check(strip.sampled, 'wallpaper colour grid is ready');
                 check(same(badge().fill, expected()), 'badge uses the wallpaper under its own icon');
                 const iconWidth = glyph.implicitWidth;
-                glyph.underdot = true; wait(20);
+                glyph.dot = true; wait(20);
                 check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
                 const hole = glyph.children.find(item => item.visible === false && item.layer.enabled);
                 check(hole.children[0].width === badge().width + Theme.focusDotClearance * 2
@@ -140,15 +140,17 @@ ShellRoot {
                 before = snapshot();
                 picture.offsetY = 15; wait(40);
                 check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge refreshes during vertical wallpaper parallax');
-                check(badge().width === Theme.focusDotSize && badge().height === Theme.focusDotSize, 'underdot uses the left pill dot size');
-                check(Math.abs(badge().x + badge().width / 2 - glyph.implicitWidth / 2) < 0.01, 'underdot is centred below the icon');
-                check(badge().y === Math.round(Theme.pillTop(glyph.height) + Theme.focusDotLine - badge().height / 2), 'underdot shares the left pill baseline');
-                check(glyph.children[0].layer.enabled, 'underdot cuts a clear gap out of the icon');
+                check(badge().width === Theme.badgeDotSize && badge().height === Theme.badgeDotSize, 'the dot is the corner dot size');
+                const discLeft = Math.round(Math.floor((glyph.children[0].implicitWidth + glyph.children[0].inkWidth) / 2) - Theme.badgeSize / 2);
+                check(badge().x === discLeft + (Theme.badgeSize - badge().width) / 2, 'the dot sits in the middle of where the count would be');
+                check(badge().y === Math.round(Theme.pillTop(glyph.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2) + Theme.badgeSize - badge().height - 1,
+                    'the dot sits at the foot of the count, as the workspace group dot does');
+                check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
                 check(glyph.implicitWidth === iconWidth, 'changing indicator style preserves icon spacing');
                 const label = glyph.badge;
                 glyph.badge = ''; wait(20);
-                check(!badge().visible && !glyph.children[0].layer.enabled, 'empty count removes the underdot and its cutout');
-                glyph.badge = label; glyph.underdot = false; wait(20);
+                check(!badge().visible && !glyph.children[0].layer.enabled, 'empty count removes the dot and its cutout');
+                glyph.badge = label; glyph.dot = false; wait(20);
                 check(badge().visible && !badge().dot && badge().height === Theme.badgeSize, 'switching back restores the count badge');
                 check(!glyph.children[0].layer.enabled, 'count mode removes the dot cutout');
                 strip.stripFor(picture).children[0].grid = {nx: 0, cells: []}; wait(30);

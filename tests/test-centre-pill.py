@@ -316,8 +316,6 @@ def main():
     qml = QML.replace('REGISTRY', registry)
     qml = qml.replace('CENTRAL', block(source, 'id: clockPill', 'Pill {'))
     qml = qml.replace('RIGHT', block(source, 'id: rightPill', 'Pill {'))
-    # The pills' glass marks live in Bar.qml beside them, not in the fixture.
-    qml = qml.replace('glassMarked: clockMark.active', '').replace('glassMarked: rightMark.active', '')
     qml = qml.replace('DISMISSAL', block(source, 'enabled: drawer.open || OpenPopup.owner', 'MouseArea {'))
     qml = qml.replace('PLACEMENT_CONNECTION', block(source, 'function onCentreKeysChanged', 'Connections {'))
     menu = (ROOT / 'src/modules/SettingsMenu.qml').read_text()

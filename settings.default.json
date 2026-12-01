@@ -69,8 +69,9 @@
     // Show the Now Playing pill for apps that report media through MPRIS.
     "showMpris": true,
 
-    // Module indicators: "badge" shows the count, "underdot" centers a dot
-    // below the icon, "hide" hides the indicator.
+    // Module indicators: "badge" shows the count, "dot" a dot where the
+    // count would be, "hide" hides the indicator. "underdot" still reads as
+    // "dot".
     // Module visibility stays the same.
     "emailBadgeStyle": "badge",
     "tasksBadgeStyle": "badge",

@@ -3,7 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.src.core
 
-// A module's icon with a count on its corner, or a small dot under it.
+// A module's icon with a count on its corner, or a dot in its place.
 Item {
     id: root
     transform: ModuleIconScale { icon: root }
@@ -13,7 +13,7 @@ Item {
     // Every glyph the icon can turn into, which it keeps room for (Glyph.alternates).
     property alias alternates: icon.alternates
     property string badge: ""
-    property bool underdot: false
+    property bool dot: false
     // Passed through for the handful of glyphs whose ink box misreports.
     property real nudge: 0
     // What the icon says, for one that rolls from face to face
@@ -36,7 +36,7 @@ Item {
         animate: root.kind !== ""
         fontSize: root.glyphSize
         nudge: root.nudge
-        layer.enabled: root.underdot && root.badged
+        layer.enabled: root.dot && root.badged
         layer.effect: MultiEffect {
             autoPaddingEnabled: false
             maskEnabled: true
@@ -78,8 +78,7 @@ Item {
 
         visible: root.badged
         text: root.badge
-        dot: root.underdot
-        dotSize: Theme.focusDotSize
+        dot: root.dot
         // Sample the icon's box, centred vertically, rather than the pill.
         fill: Theme.badgeBg(icon, Qt.rect(0, Math.floor((icon.height - root.glyphSize) / 2) + root.nudge, icon.width, root.glyphSize))
         // Overlapping the icon's right edge by half the badge keeps the icon
@@ -88,24 +87,25 @@ Item {
         // 2px to keep from crowding the next icon.
         // Off the ink's right edge, which in a slot kept for a wider icon
         // stands in from the box's.
-        x: root.underdot ? (icon.implicitWidth - width) / 2
-            : Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
-                + (root.badge.length > 1 ? -2 : 0)
+        // A dot sits in the count's disc, at its middle and foot, as the
+        // workspace group dot does.
+        x: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
+            + (root.dot ? (Theme.badgeSize - width) / 2 : root.badge.length > 1 ? -2 : 0)
         // A fixed line rather than the icon's own top, so every badge on the
         // bar sits at the same height whatever size its icon is — measured
         // from the top of the pill, since this box reaches up into the margin
         // the pill claims, and raised from there onto the pill's edge.
-        y: root.underdot ? Math.round(Theme.pillTop(root.height) + Theme.focusDotLine - height / 2)
-            : Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
+        y: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
+            + (root.dot ? Theme.badgeSize - height - 1 : 0)
     }
 
-    // Match the left pill's clearance around the dot.
+    // Cut a gap out of the icon round the dot, as the workspace group dot does.
     Item {
         id: hole
         width: root.width
         height: root.height
         visible: false
-        layer.enabled: root.underdot && root.badged
+        layer.enabled: root.dot && root.badged
 
         Rectangle {
             width: count.width + Theme.focusDotClearance * 2

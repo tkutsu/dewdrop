@@ -25,7 +25,7 @@ BarItem {
         alternates: [Theme.glyph.mailUnread, Theme.glyph.mailRead]
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeStyle("email") === "hide" ? "" : Email.label
-        underdot: Settings.badgeStyle("email") === "underdot"
+        dot: Settings.badgeStyle("email") === "dot"
     }
 
     // A card about several new mails was clicked: they are all here. One

@@ -28,13 +28,9 @@ Item {
     readonly property alias moduleHost: row
     // The glass alone, for the workspace mark to bend (GlassMark).
     readonly property Item slabItem: slab
-    // The pill's own mark (below), for a GlassMark to draw: while one does,
-    // the mark leaves its own fill out.
-    readonly property Item markItem: keyMark
-    property bool glassMarked: false
-    // Whether the mark also goes round the icon a press is held on and the
-    // module whose popup is open. The workspaces' pill has its own mark.
-    property bool marksPresses: true
+    // Whether the wheel steps through the popovers of this pill's modules
+    // while one is open (below). The workspaces' pill scrolls its strip.
+    property bool walksPopovers: true
 
     // Ordered pills keep unkeyed controls at their ends: leading ones before
     // the ordered modules, trailing ones after. Each end's order puts its
@@ -352,31 +348,20 @@ Item {
     FlowMark {
         id: keyMark
 
-        // What it goes round, if it is in this pill: the item the keys have
-        // selected, unless that marks the selection itself (a workspace
-        // moves the workspace mark); else the icon a press is held on; else
-        // the module whose popup is open, the way a menu bar title stays lit
-        // while its menu is down.
+        // The selected item, when it is in this pill and does not mark the
+        // selection itself (a workspace moves the workspace mark).
         readonly property Item target: {
-            const mine = item => {
-                for (let p = item; p; p = p.parent)
-                    if (p === root)
-                        return true;
-                return false;
-            };
-            const selected = OpenPopup.selected;
-            if (selected)
-                return selected.marksSelection || !mine(selected) ? null : selected;
-            if (!root.marksPresses)
+            if (OpenPopup.selected?.marksSelection)
                 return null;
-            if (GlassPress.down && mine(GlassPress.item))
-                return GlassPress.item;
-            return mine(OpenPopup.owner) ? OpenPopup.owner : null;
+            for (let p = OpenPopup.selected; p; p = p.parent)
+                if (p === root)
+                    return OpenPopup.selected;
+            return null;
         }
         readonly property Item box: target?.keyBox ?? target
-        // Where a box is along the pill, read through every parent so the
+        // Where its box is along the pill, read through every parent so the
         // mark follows the item as the pill's contents move (the drawer).
-        function middleOf(box: Item): real {
+        readonly property real boxMid: {
             if (!box)
                 return 0;
             let x = box.x + box.width / 2;
@@ -384,11 +369,7 @@ Item {
                 x += p.x;
             return x;
         }
-        function halfOf(box: Item): real {
-            return box ? Math.max(box.width + Theme.gap, Theme.keyMarkWidth) / 2 : 0;
-        }
-        readonly property real boxMid: middleOf(box)
-        readonly property real half: halfOf(box)
+        readonly property real half: box ? Math.max(box.width + Theme.gap, Theme.keyMarkWidth) / 2 : 0
         // The item the mark was last sent to: one that moves or changes
         // width under it is followed, not flowed to.
         property Item placedOn: null
@@ -402,29 +383,10 @@ Item {
             // the end and rounds with it, the way the workspace mark does on
             // the first and last workspace, rather than stopping short of
             // the pill's round end or pressing against it.
-            // Read from the target itself: in its change handler, `box` and
-            // the bindings on it can still be the last item's.
-            const box = keyMark.target.keyBox ?? keyMark.target;
-            const left = keyMark.middleOf(box) - keyMark.halfOf(box);
-            const right = keyMark.middleOf(box) + keyMark.halfOf(box);
+            const left = keyMark.boxMid - keyMark.half;
+            const right = keyMark.boxMid + keyMark.half;
             keyMark.wantLeft = left < slab.x + Theme.pillPad ? keyMark.wallLeft : left;
             keyMark.wantRight = right > slab.x + slab.width - Theme.pillPad ? keyMark.wallRight : right;
-        }
-
-        // It rises out of the pill under the first thing it marks, flows from
-        // one to the next, and sinks back when nothing is left to mark.
-        // Called back while it sinks, it rises again from where it is.
-        onTargetChanged: {
-            if (!keyMark.target) {
-                keyMark.sink();
-            } else if (keyMark.gone) {
-                keyMark.retarget();
-                keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
-                keyMark.pop();
-            } else if (keyMark.surface > 0) {
-                keyMark.growFrom = keyMark.middleOf(keyMark.target.keyBox ?? keyMark.target);
-                keyMark.pop();
-            }
         }
 
         onBoxMidChanged: Qt.callLater(keyMark.retarget)
@@ -443,9 +405,14 @@ Item {
         wallLeft: slab.x + Theme.pillBorder + Theme.markInset
         wallRight: slab.x + slab.width - Theme.pillBorder - Theme.markInset
         resetWhenHidden: true
-        surface: 2
-        visible: target !== null || !gone
-        opacity: root.glassMarked ? 0 : 1
+        opacity: target ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.fadeMs
+            }
+        }
     }
 
     GridLayout {
@@ -484,7 +451,7 @@ Item {
     property real _wheel: 0
 
     function step(by: int): void {
-        const stops = (root.QsWindow.window?.stops?.() ?? []).filter(item => item.keyOpens === true && item.pill?.marksPresses);
+        const stops = (root.QsWindow.window?.stops?.() ?? []).filter(item => item.keyOpens === true && item.pill?.walksPopovers);
         const at = stops.indexOf(OpenPopup.owner);
         const next = at < 0 ? null : stops[at + by];
         if (!next)
@@ -496,7 +463,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         z: 2
-        enabled: root.marksPresses && (OpenPopup.owner?.pill?.marksPresses ?? false) && OpenPopup.selected === null
+        enabled: root.walksPopovers && (OpenPopup.owner?.pill?.walksPopovers ?? false) && OpenPopup.selected === null
         onEnabledChanged: root._wheel = 0
         acceptedButtons: Qt.NoButton
         onWheel: function (wheel) {
@@ -517,6 +484,7 @@ Item {
         onHoveredChanged: if (!hovered)
             OpenPopup.browseHeld = false
     }
+
 
     // The first and last modules have no neighbour on their outer side.
     Binding {

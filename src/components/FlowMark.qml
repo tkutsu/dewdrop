@@ -6,7 +6,7 @@ Liquid {
     id: root
     property bool held: false
     property bool resetWhenHidden: false
-    readonly property bool animating: liftSpring.running || leftSpring.running || rightSpring.running || rise.running || dive.running
+    readonly property bool animating: liftSpring.running || leftSpring.running || rightSpring.running
     property real slabY: 0
     required property real slabHeight
 
@@ -33,63 +33,8 @@ Liquid {
     }
 
     readonly property real edge: verticalInset - lift
-    readonly property real baseTop: root.slabY + edge
-    readonly property real baseThickness: root.slabHeight - edge * 2
-
-    // How far the mark is from resting in the pill, the way a music pill
-    // comes back from its popover (Drops.morph): 0 at rest, 1 gathered
-    // into a drop as tall as the mark, 2 sunk through the pill's foot and
-    // gone. A mark that appears rises as a drop from below the pill under
-    // what it marks and springs out to its width, a little past it; one
-    // that goes gathers and sinks back the way it came.
-    property real surface: 0
-    readonly property bool surfacing: rise.running || dive.running
-    readonly property bool gone: root.surface >= 2 && !root.surfacing
-
-    function pop(): void {
-        dive.stop();
-        rise.stop();
-        if (Theme.reduceMotion) {
-            root.surface = 0;
-            return;
-        }
-        risePart.duration = root.surface > 1 ? 120 * (root.surface - 1) : 0;
-        rise.start();
-    }
-
-    function sink(): void {
-        rise.stop();
-        dive.stop();
-        if (Theme.reduceMotion) {
-            root.surface = 2;
-            return;
-        }
-        gatherPart.duration = root.surface < 1 ? Theme.morphGatherMs * (1 - Math.max(0, root.surface)) : 0;
-        dive.start();
-    }
-
-    SequentialAnimation {
-        id: rise
-        NumberAnimation { id: risePart; target: root; property: "surface"; to: 1; easing.type: Easing.OutQuad }
-        NumberAnimation {
-            target: root
-            property: "surface"
-            to: 0
-            duration: Theme.reduceMotion ? 0 : 300
-            easing.type: Easing.OutBack
-            easing.overshoot: 1.2
-        }
-    }
-    SequentialAnimation {
-        id: dive
-        NumberAnimation { id: gatherPart; target: root; property: "surface"; to: 1; easing.type: Easing.InOutCubic }
-        NumberAnimation { target: root; property: "surface"; to: 2; duration: 90; easing.type: Easing.InQuad }
-    }
-
-    readonly property real gathered: Math.min(1, root.surface)
-    readonly property real sunk: Math.max(0, (root.surface - 0.5) / 1.5)
-    readonly property real slabTop: root.baseTop + root.baseThickness * root.sunk
-    readonly property real thickness: root.baseThickness
+    readonly property real slabTop: root.slabY + edge
+    readonly property real thickness: root.slabHeight - edge * 2
     readonly property color tone: Theme.mix(Theme.selectionStrong, Theme.markLifted, lift)
 
     property real wantLeft: 0
@@ -145,21 +90,8 @@ Liquid {
     required property real wallRight
 
     // A long jump can overshoot by more than a narrow workspace's width.
-    readonly property real baseLeft: Math.min(atFirst ? Math.max(headLeft - lift, wallLeft) : headLeft - lift, atLast ? wallRight : Infinity)
-    readonly property real baseRight: Math.max(baseLeft, atLast ? Math.min(headRight + lift, wallRight) : headRight + lift)
-    // Where it rises from and sinks back to: the middle of what it marks,
-    // which at the pill's round end is not the middle of the mark.
-    property real growFrom: NaN
-    readonly property real middle: isNaN(root.growFrom) ? (root.baseLeft + root.baseRight) / 2
-        : Math.max(root.baseLeft, Math.min(root.baseRight, root.growFrom))
-    // Gathered, it is a drop as wide as it is tall, round its middle and
-    // kept inside the pill's ends; it spreads from there to its own ends,
-    // and a little past them on the way out (OutBack).
-    readonly property real spread: root.surface >= 2 ? 0 : 1 - root.gathered
-    readonly property real dropLeft: Math.max(root.wallLeft, Math.min(root.middle - root.baseThickness / 2, root.wallRight - root.baseThickness))
-    readonly property real dropRight: Math.min(root.wallRight, root.dropLeft + root.baseThickness)
-    readonly property real frontLeft: root.surface === 0 ? root.baseLeft : root.surface >= 2 ? root.middle : root.dropLeft + (root.baseLeft - root.dropLeft) * root.spread
-    readonly property real frontRight: root.surface === 0 ? root.baseRight : root.surface >= 2 ? root.middle : root.dropRight + (root.baseRight - root.dropRight) * root.spread
+    readonly property real frontLeft: Math.min(atFirst ? Math.max(headLeft - lift, wallLeft) : headLeft - lift, atLast ? wallRight : Infinity)
+    readonly property real frontRight: Math.max(frontLeft, atLast ? Math.min(headRight + lift, wallRight) : headRight + lift)
 
     box0: Qt.vector4d(frontLeft, slabTop, frontRight - frontLeft, thickness)
     reach: 0

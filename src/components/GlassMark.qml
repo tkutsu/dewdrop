@@ -22,11 +22,10 @@ ShaderEffect {
 
     visible: active && mark.visible
 
-    // Movement, growing in or out, and a held press strengthen the lens,
-    // then ease it back.
+    // Movement and a held press strengthen the lens, then ease it back.
     property real motion: 0
     property real idleFor: 0
-    readonly property bool moving: !Theme.reduceMotion && root.mark !== null && (root.mark.held || root.mark.surfacing || Math.abs(root.mark.headLeft - root.mark.wantLeft) > 1 || Math.abs(root.mark.headRight - root.mark.wantRight) > 1)
+    readonly property bool moving: !Theme.reduceMotion && root.mark !== null && (root.mark.held || Math.abs(root.mark.headLeft - root.mark.wantLeft) > 1 || Math.abs(root.mark.headRight - root.mark.wantRight) > 1)
     FrameAnimation {
         running: root.visible && (root.moving || root.motion > 0.001)
         onTriggered: {
@@ -69,9 +68,6 @@ ShaderEffect {
     readonly property real steep: 1.7
     readonly property real dispersion: Theme.glassDispersion
     readonly property real tint: 0.08
-    // At most this much brighter than the pill's glass beneath it, in
-    // luminance (glassmark.frag). Theme.markGlass works out the same.
-    readonly property real lift: Theme.markLift
     readonly property vector3d tintColor: Qt.vector3d(0.62, 0.62, 0.64)
     readonly property real lineWidth: Theme.pillBorder
     readonly property vector4d rimTop: Qt.vector4d(Theme.pillRimTop.r, Theme.pillRimTop.g, Theme.pillRimTop.b, Theme.pillRimTop.a)

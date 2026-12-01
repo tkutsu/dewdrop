@@ -181,7 +181,7 @@ BarItem {
             alternates: root.side.glyphs
             glyphSize: Theme.glyphSizeLarge
             badge: root.runningCount > 0 && Settings.badgeStyle("countdown") !== "hide" ? String(root.runningCount) : ""
-            underdot: Settings.badgeStyle("countdown") === "underdot"
+            dot: Settings.badgeStyle("countdown") === "dot"
             transform: Translate { y: bounce.offset }
         }
     }

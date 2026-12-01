@@ -57,14 +57,6 @@ ClickArea {
     // The pill whose row this module sits in, if it does: while the pill
     // drags a module to a new place, tooltips and popups keep still.
     readonly property Item pill: parent?.parent instanceof Pill ? parent.parent : null
-    // How far the pill's glass mark is round this module, 0..1, for its
-    // badge to take the mark's colour (Theme.badgeBg).
-    readonly property real marked: {
-        const mark = root.pill?.glassMarked ? root.pill.markItem : null;
-        if (!mark || !mark.visible || (mark.placedOn !== root && mark.placedOn !== layout))
-            return 0;
-        return Math.max(0, Math.min(1, 1 - mark.surface));
-    }
     readonly property bool pillDragging: (pill?.dragging ?? false) || (pill?.reorderPeer?.dragging ?? false)
     readonly property bool reordering: pillDragging && pill.dragSource === root
     readonly property bool inkLit: true
@@ -109,7 +101,7 @@ ClickArea {
 
     // The click's press: while a button with something to do is held, the
     // glass under the contents lights and the contents brighten to white
-    // (PressGlass, Theme.barInk); in a pill, its mark also rises round them.
+    // (PressGlass, Theme.barInk).
     // A module that answers to several targets inside itself (Music) turns
     // this off and presses each target on its own instead.
     property bool dips: true
@@ -427,6 +419,28 @@ ClickArea {
         spacing: Theme.gap
         transform: Translate {
             y: root._sink
+        }
+    }
+
+    // The module whose popup is open wears the left pill's focus dot under
+    // its contents, on the same line, the way a dock marks the running app.
+    Rectangle {
+        readonly property int size: Theme.focusDotSize
+
+        x: Math.round(layout.x + layout.width / 2 - size / 2)
+        y: Math.round(Theme.pillTop(root.height) + Theme.focusDotLine - size / 2)
+        width: size
+        height: size
+        radius: size / 2
+        color: Theme.fg
+        opacity: root.popupOpen && root.present ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.markMs * 0.6
+                easing.type: Easing.OutCubic
+            }
         }
     }
 

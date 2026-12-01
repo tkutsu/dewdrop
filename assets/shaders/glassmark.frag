@@ -32,12 +32,6 @@ layout(std140, binding = 0) uniform buf {
     float magnify;
     // Grey tint, cleared a little by movement and held presses.
     float tint;
-    // How much brighter than the pill's own glass under it the clear glass
-    // may get. Over a light patch of wallpaper it would otherwise turn into
-    // a bright window the icons sink into; held to a step over the pill, it
-    // reads the same over dark and light, as Liquid Glass adapts to what is
-    // behind it.
-    float lift;
     vec3 tintColor;
     float lineWidth;
     vec4 rimTop;
@@ -59,10 +53,6 @@ float capsule(vec2 p) {
     float r = min(h.x, h.y);
     vec2 q = abs(p - (box.xy + h)) - h + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-float luma(vec3 c) {
-    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
 vec3 wall(vec2 p) {
@@ -114,11 +104,6 @@ void main() {
     vec3 bent = vec3(behind(seen - shift * (1.0 - dispersion)).r,
                      behind(seen - shift).g,
                      behind(seen - shift * (1.0 + dispersion)).b);
-    // Held to the ceiling before the movement's glow, which still shows.
-    float ceiling = luma(under(p)) + lift;
-    float bright = luma(bent);
-    if (bright > ceiling)
-        bent *= ceiling / bright;
     bent = min(bent * (1.0 + glow * lens), 1.0);
     vec2 inkAt = mix(p, centre + (p - centre) / (1.0 + magnify) - vec2(n.x * pull * 0.1, 0.0), wholeRim);
     vec3 glass = mix(inked(bent, inkAt), tintColor, tint);

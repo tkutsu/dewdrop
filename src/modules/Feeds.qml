@@ -27,7 +27,7 @@ BarItem {
         glyph: Feeds.icon
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeStyle("feeds") === "hide" ? "" : Feeds.label
-        underdot: Settings.badgeStyle("feeds") === "underdot"
+        dot: Settings.badgeStyle("feeds") === "dot"
     }
 
     // Left is the popup (BarItem.popupButton).

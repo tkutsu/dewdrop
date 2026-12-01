@@ -223,6 +223,8 @@ QtObject {
     property bool reduceMotion: false
     property real glassBend: 1
     property int markInset: 3; property int keyMarkWidth: 24
+    property int focusDotSize: 3; property real focusDotLine: 22.5; property int markMs: 200
+    property Item pressedInk: null; property real pressedLift: 0
     property color selectionStrong: 'grey'; property color markLifted: 'white'
     property int glyphSize: 16
     property string bodyFont: 'sans'; property int bodyWeight: 400; property int rollMs: 300

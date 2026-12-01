@@ -214,7 +214,8 @@ Singleton {
 
     function badgeStyle(key: string): string {
         const style = root.values[key + "BadgeStyle"];
-        return ["underdot", "hide"].includes(style) ? style : "badge";
+        // "underdot" is what the dot was called when it sat under the icon.
+        return style === "underdot" ? "dot" : ["dot", "hide"].includes(style) ? style : "badge";
     }
 
     // Apply casing to the complete label before it is drawn in character columns.

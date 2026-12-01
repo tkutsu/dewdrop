@@ -365,7 +365,7 @@ OverlayWindow {
     function badgeStyle(key: string): var {
         const m = root.modules[key];
         return { type: "choice", id: key + "BadgeStyle", title: m.title, glyph: m.glyph,
-            options: [{ value: "badge", label: "Badge" }, { value: "underdot", label: "Underdot" }, { value: "hide", label: "Hide" }],
+            options: [{ value: "badge", label: "Badge" }, { value: "dot", label: "Dot" }, { value: "hide", label: "Hide" }],
             get: () => Settings.badgeStyle(key), set: v => Settings.set(key + "BadgeStyle", v) };
     }
 
