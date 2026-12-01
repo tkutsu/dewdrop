@@ -97,6 +97,13 @@ Item {
         : !shownDrawing ? label.implicitWidth : tightWidth ? (art.item?.inkWidth ?? 0) : art.implicitWidth
     implicitWidth: Math.max(inkWidth, rulers.implicitWidth)
     implicitHeight: Theme.barHeight
+
+    // Across, the middle of the ink's foot, where a dot under the icon
+    // stands (BarItem's focus dot). A mark keeps the middle of its box: the
+    // speaker's waves are part of what it says, not something beside it.
+    readonly property real footX: shownMark ? mark.x + mark.width / 2
+        : shownDrawing ? art.x + (art.item?.footX ?? 0)
+        : label.x + label.footX
     baselineOffset: label.baselineOffset
 
 

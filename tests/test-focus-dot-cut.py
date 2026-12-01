@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The open module's focus dot cuts its gap in the icon, opened after the bar has loaded."""
+"""The open module's focus dot stands under its ink's foot and cuts its gap in the icon, opened after load."""
 
 import subprocess
 import tempfile
@@ -7,6 +7,7 @@ import tempfile
 from test_support import copy_shell, fixture_root, shell_env
 
 SHELL = r'''import QtQuick
+import QtQuick.Layouts
 import QtTest
 import Quickshell
 import qs.src.core
@@ -16,7 +17,7 @@ ShellRoot {
     FloatingWindow {
         id: window
         visible: true
-        implicitWidth: 120
+        implicitWidth: 200
         implicitHeight: 60
         color: "black"
 
@@ -26,6 +27,19 @@ ShellRoot {
             height: 60
             // White ink through the dot's line, so a gap shows as dark in it.
             Rectangle { id: ink; implicitWidth: 24; implicitHeight: 40; color: "white" }
+        }
+
+        // A cup, whose handle puts the middle of its box right of its base.
+        BarItem {
+            id: cup
+            x: 120
+            height: 60
+            RollingGlyph {
+                Layout.fillHeight: true
+                text: Theme.glyph.idleOn
+                alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]
+                fontSize: Theme.glyphSizeLarge
+            }
         }
     }
 
@@ -44,8 +58,49 @@ ShellRoot {
             return dark;
         }
 
+        // The middle of the lowest eighth of the ink in the cup's box, weighed
+        // by brightness, as Ink measures it; and the middle of what an open
+        // popup brightens, which is the dot.
+        function cupFoot(image) {
+            const box = cup.mapToItem(window.contentItem, 0, 0, cup.width, cup.height);
+            let top = -1, bottom = -1;
+            for (let y = box.y; y < box.y + box.height; y++)
+                for (let x = box.x; x < box.x + box.width; x++)
+                    if (image.pixel(x, y).r > 0.1) {
+                        if (top < 0) top = y;
+                        bottom = y;
+                    }
+            const depth = Math.max(1, Math.round((bottom - top + 1) / 8));
+            let mass = 0, moment = 0;
+            for (let y = bottom - depth + 1; y <= bottom; y++)
+                for (let x = box.x; x < box.x + box.width; x++) {
+                    const a = image.pixel(x, y).r;
+                    if (a > 0.1) { mass += a; moment += a * (x + 0.5); }
+                }
+            return moment / mass;
+        }
+        function dotMiddle(before, after) {
+            const box = cup.mapToItem(window.contentItem, 0, 0, cup.width, cup.height);
+            let mass = 0, moment = 0;
+            for (let y = box.y; y < box.y + box.height; y++)
+                for (let x = box.x; x < box.x + box.width; x++) {
+                    const lift = after.pixel(x, y).r - before.pixel(x, y).r;
+                    if (lift > 0.3) { mass += lift; moment += lift * (x + 0.5); }
+                }
+            return mass > 0 ? moment / mass : NaN;
+        }
+
         function run() {
-            wait(200);
+            wait(1000);
+            const closed = grabImage(window.contentItem);
+            const foot = cupFoot(closed);
+            OpenPopup.owner = cup;
+            wait(600);
+            const dot = dotMiddle(closed, grabImage(window.contentItem));
+            check(Math.abs(dot - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.toFixed(2) + ", foot " + foot.toFixed(2));
+            OpenPopup.owner = null;
+            wait(600);
+
             check(holes() === 0, "the icon is whole with no popup open");
             OpenPopup.owner = item;
             wait(600);

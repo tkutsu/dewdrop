@@ -37,6 +37,7 @@ Item {
 
     implicitWidth: now.implicitWidth
     readonly property real inkWidth: now.inkWidth
+    readonly property real footX: now.x + now.footX
     implicitHeight: Theme.barHeight
     clip: true
 

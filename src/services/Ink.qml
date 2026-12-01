@@ -42,7 +42,9 @@ Singleton {
     // not notify, so a binding that reads through the functions re-runs.
     property int revision: 0
 
-    // Icon source → {extent, left, right, bottom}; glyph key → {top, bottom, left, right}.
+    // Icon source → {extent, left, right, bottom, foot}; glyph key → {top, bottom, left, right, foot}.
+    // `foot` is the middle of the ink's lowest rows (_read), what a dot under
+    // the icon stands beneath.
     property var icons: ({})
     property var glyphs: ({})
 
@@ -52,13 +54,13 @@ Singleton {
         return root.icons[source]?.extent ?? 0;
     }
 
-    // The first and last inked column, and the edge under the last inked row,
-    // as fractions of the box, or null until measured, which callers read as
-    // "the whole box".
+    // The first and last inked column, the edge under the last inked row and
+    // the foot's middle, as fractions of the box, or null until measured,
+    // which callers read as "the whole box".
     function spanOf(source: string): var {
         root.revision;
         const icon = root.icons[source];
-        return icon ? {left: icon.left, right: icon.right, bottom: icon.bottom} : null;
+        return icon ? {left: icon.left, right: icon.right, bottom: icon.bottom, foot: icon.foot ?? (icon.left + icon.right) / 2} : null;
     }
 
     function keyOf(family: string, weight: int, size: int, text: string): string {
@@ -82,14 +84,15 @@ Singleton {
             root._ask("glyph:" + key, {key, family, weight, size, text});
     }
 
-    // `bottom` may be left out: the ink then reaches the box's foot.
-    function remember(source: string, extent: real, left: real, right: real, bottom): void {
-        root.icons[source] = {extent, left, right, bottom: bottom ?? 1};
+    // `bottom` may be left out: the ink then reaches the box's foot; and
+    // `foot`, which then is the middle of the ink.
+    function remember(source: string, extent: real, left: real, right: real, bottom, foot): void {
+        root.icons[source] = {extent, left, right, bottom: bottom ?? 1, foot: foot ?? (left + right) / 2};
         root._answered();
     }
 
-    function rememberGlyph(key: string, top: int, bottom: int, left: int, right: int): void {
-        root.glyphs[key] = {top, bottom, left, right};
+    function rememberGlyph(key: string, top: int, bottom: int, left: int, right: int, foot: real): void {
+        root.glyphs[key] = {top, bottom, left, right, foot};
         root._answered();
     }
 
@@ -184,8 +187,26 @@ Singleton {
         if (bottom < 0)
             return;
 
+        // The foot: the middle of the lowest eighth of the ink, weighed by
+        // how much ink each column holds, so a cup stands on its base rather
+        // than between base and handle, and a battery's bolt hanging down
+        // beside it barely moves it. An eighth rather than the last row,
+        // which is often only the antialiased edge of a stroke.
+        const depth = Math.max(1, Math.round((bottom - top + 1) / 8));
+        let mass = 0, moment = 0;
+        for (let y = bottom - depth + 1; y <= bottom; y++) {
+            for (let x = 0; x < width; x++) {
+                const a = data[(y * width + x) * 4 + 3];
+                if (a <= floor)
+                    continue;
+                mass += a;
+                moment += a * (x + 0.5);
+            }
+        }
+        const foot = mass > 0 ? moment / mass : (left + right + 1) / 2;
+
         if (job.source === undefined) {
-            root.rememberGlyph(job.key, top, bottom, left, right);
+            root.rememberGlyph(job.key, top, bottom, left, right, foot);
             return;
         }
 
@@ -218,7 +239,7 @@ Singleton {
             edgeLeft = left;
             edgeRight = right;
         }
-        root.remember(job.source, (bottom - top + 1) / height, edgeLeft / width, (edgeRight + 1) / width, (bottom + 1) / height);
+        root.remember(job.source, (bottom - top + 1) / height, edgeLeft / width, (edgeRight + 1) / width, (bottom + 1) / height, foot / width);
     }
 
     // A source is worth keeping if it names the same picture next run: not
@@ -232,7 +253,7 @@ Singleton {
     }
 
     // Bump when the measuring changes, so answers from the old way are dropped.
-    readonly property int _version: 3
+    readonly property int _version: 4
 
     // A grab only fails to come back if its window stopped rendering, and one
     // lost job must not hold up every one behind it.

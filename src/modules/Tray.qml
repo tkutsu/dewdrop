@@ -37,6 +37,9 @@ BarItem {
     quiet: entries.every(item => DrawerPins.kept("tray:" + item.id))
     middlePins: false
 
+    // The focus dot stands under the icon whose menu is open.
+    dotUnder: OpenPopup.owner?.tray === root ? OpenPopup.owner : null
+
     // Where the theme's artwork is at odds with the bar, the bar draws its own
     // glyph in its place. (nm-applet and blueman were the first two; the bar
     // has its own Network and Bluetooth modules now.) Anything unmatched
@@ -88,6 +91,12 @@ BarItem {
             // a time, closed by a click elsewhere, handed over as the pointer
             // browses the bar (OpenPopup).
             readonly property bool menuOpen: OpenPopup.owner === entry
+            // Read off the open menu's owner: the module it belongs to, for
+            // the dot, and the pill, for the wheel stepping along the bar's
+            // popups (Pill.step), which stops at each icon as at a module.
+            readonly property Item tray: root
+            readonly property Item pill: root.pill
+            readonly property real footX: entry.glyph ? substitute.x + substitute.footX : icon.x + icon.footX
 
             // SNI has a status for this, but Telegram — the one app here that
             // ever asks — says it by swapping its icon for the attention

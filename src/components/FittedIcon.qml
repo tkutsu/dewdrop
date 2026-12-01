@@ -48,6 +48,8 @@ Item {
     readonly property var span: root.measureKey ? Ink.spanOf(root.measureKey) : null
     readonly property int inkX: span ? artwork.x + Math.round(root.drawn * span.left) : 0
     readonly property int inkWidth: span ? artwork.x + Math.round(root.drawn * span.right) - inkX : box
+    // Across, the middle of the ink's foot (Ink), where a dot under it stands.
+    readonly property real footX: span ? artwork.x + root.drawn * span.foot : box / 2
     // The edge under the ink's last row, from the item's top.
     readonly property int inkBottom: artwork.y + Math.round(root.drawn * (span?.bottom ?? 1))
 

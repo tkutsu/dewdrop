@@ -26,6 +26,7 @@ Item {
     // same distance from the next one whether it is counting something or not.
     implicitWidth: icon.implicitWidth
     implicitHeight: Theme.barHeight
+    readonly property real footX: icon.x + icon.footX
 
     RollingGlyph {
         id: icon

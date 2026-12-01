@@ -142,6 +142,11 @@ Item {
         ? Qt.point(root._x - inkPad + (inked.left + inked.right + 1) / 2, root._y - inkPad + (inked.top + inked.bottom + 1) / 2)
         : Qt.point(root.width / 2, root.height / 2)
 
+    // Across, the middle of the ink's foot (Ink): where a dot under it stands.
+    readonly property real footX: inked
+        ? root._x - inkPad + (inked.foot ?? (inked.left + inked.right + 1) / 2)
+        : inkCentre.x
+
     Text {
         id: drawn
 

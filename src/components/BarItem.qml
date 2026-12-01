@@ -482,10 +482,34 @@ ClickArea {
         }
     }
 
+    // What the dot stands under: the module's icon while its popup is open,
+    // or, in a module whose parts each open a popup of their own (the
+    // tray's icons), the part whose popup is open. Null while none is.
+    property Item dotUnder: root.popupOpen ? root._icon : null
+    readonly property Item _icon: {
+        for (const child of layout.children)
+            if (child.visible && child.footX !== undefined)
+                return child;
+        return layout;
+    }
+    // Kept once the popup closes, so the dot fades where it was.
+    property Item _dotAt: null
+    onDotUnderChanged: if (dotUnder)
+        _dotAt = dotUnder
+
+    // Under the foot of the ink (Ink), not the middle of its box: a cup
+    // stands on its base, not between the base and the handle.
+    function _footIn(item: Item): real {
+        let x = item.footX ?? item.width / 2;
+        for (let p = item; p && p !== root; p = p.parent)
+            x += p.x;
+        return x;
+    }
+
     FocusDot {
         id: focusDot
-        shown: !root.textual && root.popupOpen && root.present
-        centreX: layout.x + layout.width / 2
+        shown: !root.textual && root.dotUnder !== null && root.present
+        centreX: root._dotAt ? root._footIn(root._dotAt) : 0
     }
 
     // The pin mark: the badge's disc on the lower right corner, where the
