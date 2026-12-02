@@ -49,12 +49,6 @@ ShaderEffectSource {
         return root.mix(root.stripFor(root.renderer.front).average(from, to), root.stripFor(root.renderer.back).average(from, to));
     }
 
-    function averageRegion(area) {
-        if (!root.renderer)
-            return Theme.backdrop;
-        return root.mix(root.stripFor(root.renderer.front).averageRegion(area), root.stripFor(root.renderer.back).averageRegion(area));
-    }
-
     Component.onCompleted: Wallpaper.registerStrip(root.screen.name, root)
     Component.onDestruction: {
         if (Wallpaper.strips[root.screen.name] === root)
@@ -95,10 +89,6 @@ ShaderEffectSource {
             return strip.path ? image.average(from, to) : strip.presentation?.color ?? Theme.backdrop;
         }
 
-        function averageRegion(area) {
-            return strip.path ? image.averageRegion(area) : strip.presentation?.color ?? Theme.backdrop;
-        }
-
         Image {
             id: image
 
@@ -125,9 +115,8 @@ ShaderEffectSource {
             sourceSize: Qt.size(Math.ceil(root.screen.width * strip.zoom * root.dpr), Math.ceil(root.screen.height * strip.zoom * root.dpr))
             sourceClipRect: Qt.rect(Math.round(cropLeft * root.dpr), Math.round(cropTop * root.dpr), Math.ceil(width * root.dpr), Math.ceil(height * root.dpr))
 
-            // Cache a small colour grid once per wallpaper or screen geometry.
-            // Badges average their icon's region from it as the layout moves;
-            // the column averages keep Pill.surface cheap to read.
+            // Cache a small colour grid once per wallpaper or screen geometry;
+            // its column averages keep Pill.surface cheap to read.
             readonly property int columnWidth: 8
             readonly property int rowHeight: 4
             property var grid: ({ nx: 0, cells: [] })
@@ -172,29 +161,6 @@ ShaderEffectSource {
                 }
                 const n = Math.max(1, last - first);
                 return Qt.rgba(r / n, g / n, b / n, 1);
-            }
-
-            // Weight partial cells so a moving icon changes colour smoothly.
-            function averageRegion(area) {
-                const nx = grid.nx, ny = nx ? grid.cells.length / nx : 0;
-                if (!ny)
-                    return strip.presentation?.average ?? Theme.backdrop;
-                const dx = width / nx, dy = height / ny;
-                const left = Math.max(0, area.x - image.x), right = Math.min(width, area.x + area.width - image.x);
-                const top = Math.max(0, area.y - image.y), bottom = Math.min(height, area.y + area.height - image.y);
-                let r = 0, g = 0, b = 0, weight = 0;
-                for (let y = Math.max(0, Math.floor(top / dy)); y < Math.min(ny, Math.ceil(bottom / dy)); y++) {
-                    const h = Math.min(bottom, (y + 1) * dy) - Math.max(top, y * dy);
-                    for (let x = Math.max(0, Math.floor(left / dx)); x < Math.min(nx, Math.ceil(right / dx)); x++) {
-                        const w = h * (Math.min(right, (x + 1) * dx) - Math.max(left, x * dx));
-                        const c = grid.cells[y * nx + x];
-                        r += c.r * w;
-                        g += c.g * w;
-                        b += c.b * w;
-                        weight += w;
-                    }
-                }
-                return weight > 0 ? Qt.rgba(r / weight, g / weight, b / weight, 1) : Theme.backdrop;
             }
 
             readonly property string sampleRequest: {

@@ -1,19 +1,16 @@
 import QtQuick
 import qs.src.core
 
-// A count or attention dot on an icon's top right corner. Counts sit on a
-// solid disc of their pill's glass (Theme.badgeBg) with a white number. It
-// grows into a pill rather than staying round, because "20" and "99" have to
-// fit the same badge a "2" does.
+// A count or attention dot on an icon's top right corner, a white number on
+// a disc that grows into a capsule rather than staying round, because "20"
+// and "99" have to fit the same badge a "2" does.
 //
-// The disc is opaque unless its owner says otherwise. It spends half its area
-// over the icon's own white strokes, and anything it let through came up under
-// the digit and ate into its contrast.
-//
-// A `clear` count has no disc at all: its owner cuts the disc's shape out of
-// the icon beneath (BadgedGlyph), so the figure sits on the pill's own glass
-// like any other text on the bar, rather than on a colour worked out to look
-// like it, which read as a cloudy patch on the real thing.
+// On the bar the disc is `clear`: its owner cuts the disc's shape out of the
+// icon beneath (BadgedGlyph), so the figure sits on the pill's own glass like
+// any other text on the bar. A disc painted to look like the glass read as a
+// cloudy patch on the real thing. Off the bar (a notification card) the disc
+// is solid (Theme.badgeBg): over the icon's own white strokes anything it let
+// through came up under the digit and ate into its contrast.
 //
 // The count rolls to its next value the way the timer's figures do
 // (RollingText): up when it grows, down when it shrinks.
@@ -70,7 +67,7 @@ Item {
         easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InQuad
     }
 
-    property alias text: label.text
+    property string text: ""
     property bool dot: false
     property int dotSize: Theme.badgeDotSize
     property color fill: Theme.badgeBg(root)
@@ -93,31 +90,25 @@ Item {
         was = now;
     }
 
-    // A dot that shows its count on hover (Settings.badgeDot) opens in
-    // three steps, one after the other. The pointer has to rest on the
-    // module a moment first (Theme.badgePeekMs), so sweeping along the bar
-    // opens nothing. Then the dot takes the disc's colour where it sits,
-    // over fadeMs (a clear one empties into its gap); then it swells into the disc on the smooth spring, never
-    // running past; then, once the disc is nearly open, the figure fades in
-    // over fadeMs, still, on the whole pixels where it will rest. Closing
-    // runs the same steps backwards: the figure fades out quickly, the disc
-    // shrinks to the dot, and the dot takes its ink again. Under Reduce
-    // motion the size changes in place; the colour and the figure fade.
+    // A dot that shows its count on hover (Settings.badgeDot) opens in two
+    // steps. The pointer has to rest on the module a moment first
+    // (Theme.badgePeekMs), so sweeping along the bar opens nothing. Then the
+    // dot swells into the disc on the smooth spring, never running past,
+    // taking the disc's colour in its first third (a clear one empties into
+    // its gap), so it spends no time as a grey blob. Once the disc is nearly
+    // open the figures roll up into it one by one, as a changing count rolls,
+    // on the whole pixels where they will rest. Closing runs the other way:
+    // the figures fade out quickly, then the disc shrinks to the dot. Under
+    // Reduce motion the size changes in place and the figures fade in.
     //
-    // `tint` is how far the colour has gone, `morph` how far open it is:
-    // 0 a dot, 1 a count.
-    property bool _tinted: false
+    // Leaving always takes the figures away, whatever step it catches: one
+    // that only shut the disc left a figure that had just started standing
+    // on the dot.
+    //
+    // `morph` is how far open it is: 0 a dot, 1 a count.
     property bool _open: false
     property bool _legible: false
     property bool _ready: false
-    property real tint: _tinted ? 1 : 0
-    Behavior on tint {
-        enabled: root._ready
-        NumberAnimation {
-            duration: Theme.fadeMs
-            easing.type: Easing.InOutQuad
-        }
-    }
     property real morph: _open ? 1 : 0
     Behavior on morph {
         enabled: root._ready && !Theme.reduceMotion
@@ -127,28 +118,17 @@ Item {
             epsilon: 0.002
         }
     }
-    // How far open before the figure starts to show: late enough that a
-    // two-digit capsule has nearly its width, so no figure is seen cut by
-    // its own disc.
+    readonly property real tint: Math.max(0, Math.min(1, morph / 0.35))
+    // How far open before the figures come: late enough that a two-digit
+    // capsule has nearly its width.
     readonly property real roomy: 0.85
-
-    // Each step starts the next once it is done.
-    onTintChanged: if (root.tint === 1 && root._tinted && !root.dot)
-        root._open = true
-    onMorphChanged: {
-        if (root._open && root.morph >= root.roomy)
-            root._legible = true;
-        // A tenth of the way is under a pixel: it reads as a dot by then,
-        // and waiting out the spring's long tail read as a pause.
-        else if (!root._open && root.morph <= 0.1 && root.dot)
-            root._tinted = false;
-    }
-    // On the way back the figure goes first (label.onOpacityChanged).
+    onMorphChanged: if (root._open && !root._legible && root.morph >= root.roomy)
+        root._reveal()
 
     Component.onCompleted: {
-        root._tinted = !root.dot;
         root._open = !root.dot;
         root._legible = !root.dot;
+        label.opacity = root._legible ? 1 : 0;
         root._ready = true;
     }
 
@@ -157,20 +137,66 @@ Item {
             return;
         if (!root.dot) {
             // Caught on its way back, it turns round from where it is.
-            if (root._open)
-                root._legible = root.morph >= root.roomy;
-            else if (root._tinted && root.tint === 1)
+            if (root._open || root.morph > 0) {
                 root._open = true;
-            else if (!root._tinted)
+                if (root.morph >= root.roomy)
+                    root._reveal();
+            } else {
                 peek.restart();
+            }
         } else {
             peek.stop();
-            if (label.opacity > 0)
-                root._legible = false;
-            else if (root._open)
+            root._conceal();
+        }
+    }
+
+    // The figures roll up from nothing; under Reduce motion they fade in.
+    function _reveal(): void {
+        hide.stop();
+        if (root._legible && label.opacity > 0) {
+            label.opacity = 1;
+            return;
+        }
+        // Seen before the figures arrive, or they would swap in rather
+        // than roll (RollingText rolls only what is on screen).
+        label.countsDown = false;
+        if (Theme.reduceMotion)
+            show.start();
+        else
+            label.opacity = 1;
+        root._legible = true;
+    }
+    // The figures go first, and the disc shuts once they are gone.
+    function _conceal(): void {
+        show.stop();
+        if (label.opacity > 0) {
+            hide.start();
+        } else {
+            root._legible = false;
+            root._open = false;
+        }
+    }
+
+    NumberAnimation {
+        id: show
+        target: label
+        property: "opacity"
+        from: 0
+        to: 1
+        duration: Theme.fadeMs
+        easing.type: Easing.OutQuad
+    }
+    NumberAnimation {
+        id: hide
+        target: label
+        property: "opacity"
+        to: 0
+        duration: Theme.fadeMs / 2
+        easing.type: Easing.InQuad
+        onFinished: {
+            root._legible = false;
+            if (root.dot)
                 root._open = false;
-            else
-                root._tinted = false;
         }
     }
 
@@ -178,15 +204,15 @@ Item {
     Timer {
         id: peek
         interval: Theme.badgePeekMs
-        onTriggered: root._tinted = true
+        onTriggered: root._open = true
     }
 
     // Where the count's own box will be, in this box's terms, while it is
     // opening or closing; its owner says, since it is the one moving it
-    // (BadgedGlyph). The figure waits there rather than riding the disc.
+    // (BadgedGlyph). The figures wait there rather than riding the disc.
     property point settle: Qt.point(0, 0)
 
-    readonly property real countWidth: Math.max(Theme.badgeSize, Math.ceil(label.implicitWidth) + pad * 2)
+    readonly property real countWidth: Math.max(Theme.badgeSize, Math.ceil(measure.implicitWidth) + pad * 2)
     implicitWidth: dotSize + (countWidth - dotSize) * morph
     implicitHeight: dotSize + (Theme.badgeSize - dotSize) * morph
 
@@ -206,17 +232,14 @@ Item {
             RollingText {
                 id: label
                 visible: opacity > 0
-                opacity: root._legible ? 1 : 0
-                onOpacityChanged: if (opacity === 0 && root.dot && root._open)
-                    root._open = false
-                Behavior on opacity {
-                    enabled: root._ready
-                    NumberAnimation {
-                        duration: root._legible ? Theme.fadeMs : Theme.fadeMs / 2
-                        easing.type: root._legible ? Easing.OutQuad : Easing.InQuad
-                    }
-                }
+                opacity: 0
+                text: root._legible ? root.text : ""
+                stagger: 60
                 columns: 3
+                // As wide as the whole count from the first figure, so the
+                // ones already in stay put while the rest arrive: the row
+                // runs right to left, from a right edge that never moves.
+                width: measure.implicitWidth
                 x: root.settle.x + (root.countWidth - width) / 2
                 y: root.settle.y
                 // An eight-row figure centred on its capitals in the twelve-row disc:
@@ -229,5 +252,19 @@ Item {
                 tightWidth: true
             }
         }
+    }
+
+    // The disc is sized by the whole count, not by the figures showing:
+    // they roll in after it has opened to hold them. After the disc, so
+    // the disc stays the badge's first child.
+    RollingText {
+        id: measure
+        visible: false
+        columns: 3
+        text: root.text
+        height: Theme.badgeSize
+        fontSize: Theme.badgeTextSize
+        weight: Font.Bold
+        tightWidth: true
     }
 }

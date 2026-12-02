@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the workspace's actual count badge across the selection glass."""
+"""Render the workspace's actual group dot across the selection glass."""
 
 from pathlib import Path
 from test_support import fixture_root
@@ -92,7 +92,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='qs-workspace-badge-') as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        (target / 'settings.json').write_text('{"groupWindowBadgeStyle": "badge"}\n')
+        (target / 'settings.json').write_text('{"groupWindowBadgeStyle": "dot"}\n')
         (target / 'shell.qml').write_text(qml)
         result = subprocess.run(
             ['qs', '-p', str(target), '--no-color'], capture_output=True, text=True, timeout=15,
@@ -103,13 +103,16 @@ def main():
         assert not any(error in output for error in (
             'ReferenceError:', 'TypeError:', 'Unable to assign', 'non-bindable properties')), output
         frames = [Image.open(target / f'frame-{i}.png').convert('RGB') for i in range(3)]
-        badge_box = (27, 2, 40, 15)
-        assert ImageChops.difference(frames[0], frames[1]).crop((31, 5, 37, 11)).getbbox() is None, \
-            'workspace glass smears the badge'
-        assert frames[1].crop(badge_box).tobytes() == frames[2].crop((31, 2, 44, 15)).tobytes(), \
-            'badge does not follow the workspace translation'
-        assert frames[1].crop((31, 4, 37, 12)).getextrema()[0][1] > 180, 'badge digit is missing'
-        print('PASS: count stays crisp above workspace glass and follows workspace translation')
+        # The dot covers x 31-36, y 10-14; its core is solid ink, and only its
+        # anti-aliased rim takes anything from what is under it.
+        core = (33, 11, 35, 14)
+        dot_box = (29, 8, 39, 17)
+        assert ImageChops.difference(frames[0], frames[1]).crop(core).getbbox() is None, \
+            'workspace glass smears the dot'
+        assert frames[1].crop(dot_box).tobytes() == frames[2].crop((33, 8, 43, 17)).tobytes(), \
+            'dot does not follow the workspace translation'
+        assert frames[1].crop(core).getextrema()[0][1] > 180, 'group dot is missing'
+        print('PASS: group dot stays crisp above workspace glass and follows workspace translation')
 
 
 if __name__ == '__main__':

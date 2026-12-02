@@ -925,25 +925,22 @@ BarItem {
                                 pressed: tap.pressed && !root.dragging
                                 inkOpacity: strip.inkAt(button.drawnX + row.x + app.x + app.drawnInkLeft,
                                     app.inkWidth * app.scale) * (root.dragging && root.dragSource === app ? 0.35 : 1)
-                                cornerDot: groupCount.visible && groupCount.dot
-                                    ? Qt.rect(groupCount.localAt.x, groupCount.localAt.y, groupCount.width, groupCount.height)
+                                cornerDot: groupDot.visible
+                                    ? Qt.rect(groupDot.localAt.x, groupDot.localAt.y, groupDot.width, groupDot.height)
                                     : Qt.rect(0, 0, 0, 0)
-                                cornerDotGrow: groupCount.grow
+                                cornerDotGrow: groupDot.grow
 
+                                // A collapsed group's dot, where a module's
+                                // badge dot sits.
                                 Badge {
-                                    id: groupCount
+                                    id: groupDot
                                     parent: root.badgeLayer ?? app
-                                    shown: app.visible && Settings.groupWindowBadgeStyle !== "hide" && app.icon.addresses.length > 1
-                                    dot: Settings.groupWindowBadgeStyle === "dot"
-                                    // Shown only past one, so a count leaving as the
-                                    // group goes down to one keeps its last figure.
-                                    text: String(Math.max(2, app.icon.addresses.length))
-                                    fill: Theme.badgeBg(app, Qt.rect(0, Math.floor((app.height - Theme.iconSize) / 2), app.width, Theme.iconSize))
+                                    shown: app.visible && Settings.groupWindowDot && app.icon.addresses.length > 1
+                                    dot: true
                                     readonly property point localAt: Qt.point(
-                                        Math.round(app.width - Theme.badgeSize / 2)
-                                            + (dot ? (Theme.badgeSize - width) / 2 : text.length > 1 ? -2 : 0),
+                                        Math.round(app.width - Theme.badgeSize / 2) + (Theme.badgeSize - width) / 2,
                                         Math.round(Theme.pillTop(app.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
-                                            + (dot ? Theme.badgeSize - height - 1 : 0))
+                                            + Theme.badgeSize - height - Theme.badgeDotLift)
                                     // Follow layout and folding while drawing above the selection's lens.
                                     readonly property point at: {
                                         app.x; app.y; app.scale; workspaceShift.x; strip.x; root.x; root.y; root.shift;

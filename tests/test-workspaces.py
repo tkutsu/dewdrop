@@ -15,7 +15,7 @@ target=fixture_root(folder.name)
 (target/'src/components').mkdir(parents=True, exist_ok=True)
 (target/'runtime').mkdir(mode=0o700)
 (target/'src/core/Theme.qml').write_text((root/'src/core/Theme.qml').read_text())
-(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property string groupWindowBadgeStyle: "hide"; property bool reduceMotion: false; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
+(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool groupWindowDot: false; property bool reduceMotion: false; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
 (target/'src/services/Hyprland.qml').write_text('''pragma Singleton
 import QtQuick
 import Quickshell
@@ -102,7 +102,7 @@ if '--marks' in sys.argv or '--mark-input' in sys.argv or '--mark-ink' in sys.ar
     src=src.replace('id: root', 'id: root\n    property alias auditMark: mark', 1)
 src=src.replace('id: button\n','id: button\n                    property alias auditRow: row\n',1)
 if '--badge-alignment' in sys.argv:
-    src=src.replace('id: app\n', 'id: app\n                                property alias auditBadge: groupCount\n', 1)
+    src=src.replace('id: app\n', 'id: app\n                                property alias auditBadge: groupDot\n', 1)
 (target/'Workspaces.qml').write_text(src)
 
 shell_source=r"""import QtQuick
@@ -208,36 +208,29 @@ ShellRoot {
  move(a,w3);test.wait(220);
  check(icon(group,'a').icon.folded,'grouped arrival uses the existing representative');
  instant(icon(group,'b'),'grouped arrival leaves its representative visible and still');
- const groupBadge=app=>app.children.find(c=>c.text!==undefined && c.fill!==undefined);
- check(!groupBadge(icon(group,'b')).visible,'group counts are opt-in');
- Settings.groupWindowBadgeStyle='dot';test.wait(30);
- check(groupBadge(icon(group,'b')).visible && groupBadge(icon(group,'b')).dot,'collapsed groups can use a dot');
- check(icon(group,'b').cornerDot.width===groupBadge(icon(group,'b')).width,'group dot supplies its bounds to the artwork mask');
- check(!groupBadge(icon(button(1),'c')).visible,'single windows have no group dot');
- pill.expand(w3,'same');test.wait(300);
- check(!groupBadge(icon(group,'a')).visible && !groupBadge(icon(group,'b')).visible,'expanded groups have no dot');
- check(icon(group,'a').cornerDot.width===0 && icon(group,'b').cornerDot.width===0,'expanded groups remove the corner cutout');
- pill.collapse();test.wait(300);
- Settings.groupWindowBadgeStyle='badge';test.wait(30);
- check(!groupBadge(icon(group,'b')).dot,'count mode replaces the dot');
- check(icon(group,'b').cornerDot.width===0,'count mode removes the corner cutout');
- check(groupBadge(icon(group,'b')).visible && groupBadge(icon(group,'b')).text==='2','collapsed group counts its two windows');
- check(!groupBadge(icon(button(1),'c')).visible,'single windows have no count badge');
+ const groupDot=app=>app.children.find(c=>c.dot!==undefined && c.shown!==undefined);
+ check(!groupDot(icon(group,'b')).visible,'group dots are opt-in');
+ Settings.groupWindowDot=true;test.wait(30);
+ check(groupDot(icon(group,'b')).visible && groupDot(icon(group,'b')).dot,'collapsed groups show a dot');
+ check(icon(group,'b').cornerDot.width===groupDot(icon(group,'b')).width,'group dot supplies its bounds to the artwork mask');
+ check(!groupDot(icon(button(1),'c')).visible,'single windows have no group dot');
  const extra=win('extra',w3,'same');Hyprland.toplevels.values=[b,c,a,extra];test.wait(50);
- check(groupBadge(icon(group,'b')).text==='3','group count follows a newly opened window');
+ check(groupDot(icon(group,'b')).visible,'a third window keeps the dot');
  Hyprland.toplevels.values=[a,b,c];test.wait(1500);
  const tokenA=icon(group,'a').token,tokenB=icon(group,'b').token;
  pill.expand(w3,'same');test.wait(100);
- check(!groupBadge(icon(group,'a')).visible && !groupBadge(icon(group,'b')).visible,'expanded windows have no group count');
+ check(!groupDot(icon(group,'a')).visible && !groupDot(icon(group,'b')).visible,'expanded groups have no dot');
  check(icon(group,'b').reveal>0 && icon(group,'b').reveal<1,'group expansion animates');
- test.wait(300);pill.collapse();test.wait(300);
+ test.wait(300);
+ check(icon(group,'a').cornerDot.width===0 && icon(group,'b').cornerDot.width===0,'expanded groups remove the corner cutout');
+ pill.collapse();test.wait(300);
  check(icon(group,'b').reveal===0 && icon(group,'a').token===tokenA && icon(group,'b').token===tokenB,'group folding preserves delegates');
- check(groupBadge(icon(group,'a')).visible && groupBadge(icon(group,'a')).text==='2','collapse restores the current group total');
+ check(groupDot(icon(group,'a')).visible,'collapse brings the dot back');
  Settings.groupWindows=false;test.wait(300);
- check(!groupBadge(icon(group,'a')).visible && !groupBadge(icon(group,'b')).visible,'ungrouped windows have no group count');
+ check(!groupDot(icon(group,'a')).visible && !groupDot(icon(group,'b')).visible,'ungrouped windows have no group dot');
  Settings.groupWindows=true;test.wait(300);
- Settings.groupWindowBadgeStyle='hide';test.wait(30);
- check(!groupBadge(icon(group,'a')).visible,'group counts can be disabled');
+ Settings.groupWindowDot=false;test.wait(30);
+ check(!groupDot(icon(group,'a')).visible,'group dots can be switched off');
  pill.expand(w3,'same');test.wait(300);
  WorkspaceSync.settled=false;
  w3.id=2;test.wait(40);
@@ -664,7 +657,7 @@ if '--badge-alignment' in sys.argv:
     start=shell_source.index(" const w1=ws(1)")
     end=shell_source.index(" console.log(failures.length", start)
     shell_source=shell_source[:start]+r'''
- Settings.groupWindowBadgeStyle='dot';
+ Settings.groupWindowDot=true;
  const w1=ws(1),w2=ws(2);
  const a=win('a',w2,'kitty'),b=win('b',w2,'kitty');
  reset([a,b],[w1,w2]);
@@ -678,8 +671,6 @@ if '--badge-alignment' in sys.argv:
  // A bar-height change recentres icons without changing their horizontal slots.
  pill.height+=8;test.wait(100);
  aligned('group after vertical relayout');
- Settings.groupWindowBadgeStyle='badge';test.wait(100);
- aligned('count after vertical relayout');
 ''' + shell_source[end:]
 if '--app-names' in sys.argv:
     applications = target / 'data/applications'

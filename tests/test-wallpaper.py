@@ -109,7 +109,7 @@ ShellRoot {
                 tryVerify(() => strip.readyFor(desktop.front), 5000);
                 const request = firstImage.sampleRequest;
                 const sourceClip = JSON.stringify(firstImage.sourceClipRect);
-                const left = strip.averageRegion(Qt.rect(0, 0, 16, 24));
+                const left = strip.average(0, 16);
                 const panStart = desktop.pan.fraction;
                 Hyprland.monitor.activeWorkspace = root.three;
                 wait(200);
@@ -117,7 +117,7 @@ ShellRoot {
                 check(progress > 0.76 && progress < 0.89, 'wallpaper follows the workspace glide spring at 200 ms');
                 tryVerify(() => !desktop.pan.running, 1500);
                 check(near(desktop.pan.fraction, 2 / 3), 'direct jump leaves travel for the next workspace');
-                const right = strip.averageRegion(Qt.rect(0, 0, 16, 24));
+                const right = strip.average(0, 16);
                 check(right.b > left.b && right.r < left.r, 'glass colour sampling follows horizontal pan');
                 check(firstImage.sampleRequest === request && JSON.stringify(firstImage.sourceClipRect) === sourceClip, 'pan does not reload or resample the wallpaper strip');
                 check(near(firstImage.x, -32 * 2 / 3), 'strip uses the same travel as the desktop');
@@ -126,7 +126,7 @@ ShellRoot {
                 check(near(desktop.front.offsetY, 0.3 * 200 * 0.08), 'height moves the desktop crop');
                 check(near(firstImage.y, 0.3 * 200 * 0.08 - 8), 'strip uses the same height as the desktop');
                 check(firstImage.sampleRequest === request && JSON.stringify(firstImage.sourceClipRect) === sourceClip, 'height does not reload or resample the wallpaper strip');
-                check(strip.averageRegion(Qt.rect(0, 0, 16, 24)).g < right.g && strip.average(0, 16).g < right.g, 'glass colour sampling follows the height');
+                check(strip.average(0, 16).g < right.g, 'glass colour sampling follows the height');
                 desktop.grabToImage(result => { result.saveToFile(Quickshell.shellPath('desktop.png')); root.grabs++; });
                 strip.sourceItem.grabToImage(result => { result.saveToFile(Quickshell.shellPath('strip.png')); root.grabs++; });
                 tryVerify(() => root.grabs === 2, 1000);

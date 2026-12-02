@@ -579,9 +579,8 @@ OverlayWindow {
                     title: "Workspaces",
                     rows: [
                         { type: "toggle", id: "groupWindows", title: "Group Windows by App", tooltip: "Click a group to expand its windows.", get: () => Settings.groupWindows, set: v => Settings.set("groupWindows", v) },
-                        { type: "choice", id: "groupWindowBadgeStyle", title: "Group Indicator",
-                            options: [{ value: "hide", label: "Hide" }, { value: "dot", label: "Dot" }, { value: "badge", label: "Count" }],
-                            get: () => Settings.groupWindowBadgeStyle, set: v => Settings.set("groupWindowBadgeStyle", v) }
+                        { type: "toggle", id: "groupWindowBadgeStyle", title: "Group Indicator", tooltip: "A dot on a collapsed group.",
+                            get: () => Settings.groupWindowDot, set: v => Settings.set("groupWindowBadgeStyle", v ? "dot" : "hide") }
                     ]
                 }
             ]

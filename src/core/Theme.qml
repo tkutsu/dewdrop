@@ -261,12 +261,14 @@ Singleton {
     readonly property int pinMarkSize: badgeSize
     readonly property int pinGlyphSize: 9
 
-    // How far every count is lifted off badgeLine: enough to bring its top
-    // flush with the pill's top edge, so it sits wholly inside the pill and
-    // as far as it can get from the icon beneath. Its own number rather than
-    // barInset, so widening the air around the bar leaves the badges where
-    // they sit.
-    readonly property int badgeRise: 2
+    // How far every count is lifted off badgeLine: its top a pixel inside the
+    // pill's top edge, wholly inside the pill and well clear of the icon
+    // beneath. Its own number rather than barInset, so widening the air
+    // around the bar leaves the badges where they sit.
+    readonly property int badgeRise: 1
+    // How far a dot stands above the foot of the count's disc, in the
+    // middle of where the count would be.
+    readonly property int badgeDotLift: 2
 
     // One size for everything hung under the bar: tooltips, the popups and the
     // tray menus. style.css asked for 1rem, which came out at 14, and at that
@@ -555,26 +557,16 @@ Singleton {
     readonly property color menuText: label2
     readonly property color menuSelectionText: label
 
-    // A solid disc of the pill's own glass with a little white over it,
-    // worked out here rather than left to the compositor. The badge sits over
-    // an icon's strokes, and glass would let them up under the number or the
-    // pin. A pin mark takes the workspace mark's rim; a count has none.
-    // A count badge samples the wallpaper under its icon's area. Pin marks
-    // keep the pill's surface; outside a pill, use the wallpaper's average.
-    function badgeBg(item, area) {
+    // A solid disc of the pill's own glass with a little white over it, for
+    // the marks that keep a disc of their own: the pin on a pinned module
+    // (with the workspace mark's rim) and the count on a notification card.
+    // A count on the bar has none; it stands on the pill through a gap cut
+    // in its icon (Badge.clear). Outside a pill, the wallpaper's average.
+    function badgeBg(item) {
         let ground = mix(backdrop, tint, barBg.a);
-        let x = area?.x ?? 0, y = area?.y ?? 0;
         for (let p = item; p; p = p.parent) {
-            // Read the layout positions and BarItem's spring translation:
-            // mapToItem alone would not make these binding dependencies.
-            if (area) {
-                x += p.x + (p.shift ?? 0);
-                y += p.y;
-            }
             if (p.surface !== undefined) {
-                ground = area && p.backdrop?.sampled
-                    ? glassOver(p.backdrop.averageRegion(Qt.rect(x - p.backdrop.x, y - p.backdrop.y, area.width, area.height)))
-                    : p.surface;
+                ground = p.surface;
                 break;
             }
         }

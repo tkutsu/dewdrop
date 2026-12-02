@@ -52,6 +52,10 @@ Row {
     // Added after each character, as a Text item's letterSpacing is.
     property real letterSpacing: 0
     property bool asText: false
+    // How long each figure waits after the one to its left before it rolls,
+    // so a number rolls in figure by figure rather than all at once. The
+    // waiting figure keeps showing what it showed.
+    property int stagger: 0
 
     // The reference transition, in line heights and in multiples of its duration
     // (Theme.rollMs).
@@ -127,6 +131,9 @@ Row {
                 if (rolls(ch) && rolls(shown) && root.visible && !Theme.reduceMotion) {
                     was = shown;
                     shown = ch;
+                    // From the start, so a column still waiting its turn
+                    // shows the figure it is leaving.
+                    s = 0;
                     roll.restart();
                 } else {
                     roll.stop();
@@ -145,13 +152,19 @@ Row {
             implicitWidth: (rolling ? old.implicitWidth + (now.implicitWidth - old.implicitWidth) * g : now.implicitWidth) + spaced
             height: root.asText ? root.line : root.height
 
-            NumberAnimation {
+            SequentialAnimation {
                 id: roll
-                target: column
-                property: "s"
-                from: 0
-                to: root.tail
-                duration: Theme.rollMs * root.tail
+                // Left to right: the column furthest left goes first.
+                PauseAnimation {
+                    duration: root.stagger * Math.max(0, root.text.length - 1 - column.index)
+                }
+                NumberAnimation {
+                    target: column
+                    property: "s"
+                    from: 0
+                    to: root.tail
+                    duration: Theme.rollMs * root.tail
+                }
             }
 
             BarText {

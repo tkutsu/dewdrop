@@ -70,7 +70,7 @@ Item {
         // the one place to the other as it grows, and its figure waits
         // where the count will rest (Badge.settle).
         x: root._discLeft + (1 - morph) * (Theme.badgeSize - width) / 2 + morph * (root._countLeft - root._discLeft)
-        y: root._discTop + (1 - morph) * (Theme.badgeSize - height - 1)
+        y: root._discTop + (1 - morph) * (Theme.badgeSize - height - Theme.badgeDotLift)
         settle: Qt.point(root._countLeft - x, root._discTop - y)
     }
     readonly property int _discLeft: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)

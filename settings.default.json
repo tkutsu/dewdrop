@@ -34,8 +34,8 @@
     // per window by a click. false gives every window its own icon.
     "groupWindows": true,
 
-    // Mark collapsed app groups in the left pill: "hide", "dot", or "badge"
-    // (window count). Single windows and expanded groups have no indicator.
+    // Mark collapsed app groups in the left pill: "hide" or "dot".
+    // Single windows and expanded groups have no indicator.
     "groupWindowBadgeStyle": "hide",
 
     // Drag modules between the central and right pills, or within a pill to
