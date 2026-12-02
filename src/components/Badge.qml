@@ -87,22 +87,31 @@ Item {
         was = now;
     }
 
-    // A dot that shows its count on hover (Settings.badgeDot) opens as a
-    // container revealing what it holds, the shape first and the figure
-    // after. The pointer has to rest on the module a moment first
-    // (Theme.badgePeekMs), so sweeping along the bar opens nothing. The dot
-    // then swells into the disc on the smooth spring, never running past,
-    // and takes the glass's colour in its first third, so it spends no time
-    // as a grey blob over the icon. Once it is nearly open the figure fades
-    // in over fadeMs, still, on the whole pixels where it will rest.
-    // Closing runs the other way: the figure fades
-    // out quickly, then the disc shrinks back to the dot. Under Reduce
-    // motion the shape changes in place and only the figure fades.
+    // A dot that shows its count on hover (Settings.badgeDot) opens in
+    // three steps, one after the other. The pointer has to rest on the
+    // module a moment first (Theme.badgePeekMs), so sweeping along the bar
+    // opens nothing. Then the dot takes the glass's colour where it sits,
+    // over fadeMs; then it swells into the disc on the smooth spring, never
+    // running past; then, once the disc is nearly open, the figure fades in
+    // over fadeMs, still, on the whole pixels where it will rest. Closing
+    // runs the same steps backwards: the figure fades out quickly, the disc
+    // shrinks to the dot, and the dot takes its ink again. Under Reduce
+    // motion the size changes in place; the colour and the figure fade.
     //
-    // `morph` is how far open it is: 0 a dot, 1 a count.
+    // `tint` is how far the colour has gone, `morph` how far open it is:
+    // 0 a dot, 1 a count.
+    property bool _tinted: false
     property bool _open: false
     property bool _legible: false
     property bool _ready: false
+    property real tint: _tinted ? 1 : 0
+    Behavior on tint {
+        enabled: root._ready
+        NumberAnimation {
+            duration: Theme.fadeMs
+            easing.type: Easing.InOutQuad
+        }
+    }
     property real morph: _open ? 1 : 0
     Behavior on morph {
         enabled: root._ready && !Theme.reduceMotion
@@ -112,15 +121,26 @@ Item {
             epsilon: 0.002
         }
     }
-    readonly property real _tint: Math.max(0, Math.min(1, morph / 0.35))
     // How far open before the figure starts to show: late enough that a
     // two-digit capsule has nearly its width, so no figure is seen cut by
     // its own disc.
     readonly property real roomy: 0.85
-    onMorphChanged: if (root._open && root.morph >= root.roomy)
-        root._legible = true
+
+    // Each step starts the next once it is done.
+    onTintChanged: if (root.tint === 1 && root._tinted && !root.dot)
+        root._open = true
+    onMorphChanged: {
+        if (root._open && root.morph >= root.roomy)
+            root._legible = true;
+        // A tenth of the way is under a pixel: it reads as a dot by then,
+        // and waiting out the spring's long tail read as a pause.
+        else if (!root._open && root.morph <= 0.1 && root.dot)
+            root._tinted = false;
+    }
+    // On the way back the figure goes first (label.onOpacityChanged).
 
     Component.onCompleted: {
+        root._tinted = !root.dot;
         root._open = !root.dot;
         root._legible = !root.dot;
         root._ready = true;
@@ -130,29 +150,29 @@ Item {
         if (!root._ready)
             return;
         if (!root.dot) {
+            // Caught on its way back, it turns round from where it is.
             if (root._open)
                 root._legible = root.morph >= root.roomy;
-            else
+            else if (root._tinted && root.tint === 1)
+                root._open = true;
+            else if (!root._tinted)
                 peek.restart();
         } else {
             peek.stop();
             if (label.opacity > 0)
                 root._legible = false;
+            else if (root._open)
+                root._open = false;
             else
-                root._close();
+                root._tinted = false;
         }
-    }
-    // The figure goes before the disc closes over where it was.
-    function _close(): void {
-        root._legible = false;
-        root._open = false;
     }
 
     // A style change from settings is no hover: only a dot opening waits.
     Timer {
         id: peek
         interval: Theme.badgePeekMs
-        onTriggered: root._open = true
+        onTriggered: root._tinted = true
     }
 
     // Where the count's own box will be, in this box's terms, while it is
@@ -173,14 +193,14 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: Theme.mix(root.dotColor, root.fill, root._tint)
+            color: Theme.mix(root.dotColor, root.fill, root.tint)
 
             RollingText {
                 id: label
                 visible: opacity > 0
                 opacity: root._legible ? 1 : 0
                 onOpacityChanged: if (opacity === 0 && root.dot && root._open)
-                    root._close()
+                    root._open = false
                 Behavior on opacity {
                     enabled: root._ready
                     NumberAnimation {

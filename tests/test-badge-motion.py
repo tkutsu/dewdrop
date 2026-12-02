@@ -101,40 +101,47 @@ ShellRoot {
 
             peek.dot = false;
             wait(Theme.badgePeekMs - 60);
-            check(disc.morph === 0, "it waits for the pointer to rest");
-            const frames = [];
-            for (let i = 0; i < 60; i++) {
-                wait(8);
-                const at = digits.mapToItem(peek, 0, 0);
-                frames.push({ morph: disc.morph, width: disc.width, cut: cut.width, ink: digits.opacity, x: at.x, y: at.y,
-                    tinted: Math.abs(shape.color.r - disc.fill.r) < 0.01 && Math.abs(shape.color.g - disc.fill.g) < 0.01 });
-            }
-            tryVerify(() => disc.morph === 1 && digits.opacity === 1, 1000);
+            check(disc.morph === 0 && disc.tint === 0, "it waits for the pointer to rest");
+            // Every frame until `done`, as the badge draws it.
+            const film = done => {
+                const frames = [];
+                for (let i = 0; i < 200 && !done(); i++) {
+                    wait(8);
+                    const at = digits.mapToItem(peek, 0, 0);
+                    frames.push({ morph: disc.morph, tint: disc.tint, width: disc.width, cut: cut.width, ink: digits.opacity, x: at.x, y: at.y });
+                }
+                return frames;
+            };
+            const opening = film(() => disc.morph === 1 && digits.opacity === 1);
             const rest = digits.mapToItem(peek, 0, 0);
-            const moving = frames.filter(f => f.morph > 0.05 && f.morph < 0.95);
-            check(moving.length >= 4, "then swells over several frames: " + moving.length);
-            const most = Math.max(...frames.map(f => f.morph));
+            const moving = opening.filter(f => f.morph > 0.05 && f.morph < 0.95);
+            check(opening.some(f => f.tint > 0.2 && f.tint < 0.8 && f.morph === 0), "first the dot changes colour where it sits");
+            check(opening.filter(f => f.morph > 0).every(f => f.tint === 1), "then, with its colour changed, it grows");
+            check(moving.length >= 4, "over several frames: " + moving.length);
+            const most = Math.max(...opening.map(f => f.morph));
             check(most <= 1.005, "on a spring that never runs past: " + most.toFixed(4));
             check(moving.every(f => f.cut < f.width + Theme.focusDotClearance * 2), "its gap closes as it grows");
-            check(frames.filter(f => f.morph >= 0.35).every(f => f.tinted), "it has the glass's colour by a third of the way");
-            check(frames.filter(f => f.morph < disc.roomy).every(f => f.ink === 0), "the figure waits for the room to open");
-            check(frames.filter(f => f.ink > 0).every(f => f.x === rest.x && f.y === rest.y), "and fades in still, where it rests");
+            check(opening.filter(f => f.morph < disc.roomy).every(f => f.ink === 0), "then the figure shows, once the room is open");
+            check(opening.filter(f => f.ink > 0).every(f => f.x === rest.x && f.y === rest.y), "and fades in still, where it rests");
             check(Number.isInteger(rest.x) && Number.isInteger(rest.y) && Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
             check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "and settles as the whole count");
             check(!peek.children[0].layer.enabled, "with the icon whole under its disc");
 
             peek.dot = true;
-            wait(40);
-            check(disc.morph === 1 && digits.opacity < 1, "off hover the figure fades first");
-            tryVerify(() => disc.morph < 1, 1000);
-            check(digits.opacity === 0, "and is gone before the disc closes");
+            const closing = film(() => disc.tint === 0);
+            check(closing.length > 0 && closing[0].morph === 1 && closing.some(f => f.ink > 0 && f.ink < 1 && f.morph === 1), "off hover the figure fades first");
+            check(closing.filter(f => f.morph < 1).every(f => f.ink === 0), "and is gone before the disc shrinks");
+            check(closing.filter(f => f.tint < 1).every(f => f.morph <= 0.1), "which is a dot again before its colour goes back");
             tryVerify(() => disc.morph === 0, 1000);
-            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible, "into the dot where it was");
+            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible && disc.tint === 0, "into the dot where it was");
 
             Settings.user = {reduceMotion: true};
             peek.dot = false;
-            wait(Theme.badgePeekMs + 20);
-            check(disc.morph === 1 && digits.opacity < 1, "under Reduce motion the shape changes in place and the figure fades");
+            wait(Theme.badgePeekMs + 30);
+            check(disc.morph === 0 && disc.tint > 0 && disc.tint < 1, "under Reduce motion the colour still fades");
+            tryVerify(() => disc.tint === 1, 1000);
+            wait(20);
+            check(disc.morph === 1 && digits.opacity < 1, "and the size changes in place before the figure fades in");
             peek.dot = true;
             count.shown = false;
             wait(60);

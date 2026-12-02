@@ -105,7 +105,7 @@ ShellRoot {
                 check(same(badge().fill, expected()), 'badge uses the wallpaper under its own icon');
                 const iconWidth = glyph.implicitWidth;
                 glyph.dot = true;
-                tryVerify(() => badge().morph === 0, 1000);
+                tryVerify(() => badge().morph === 0 && badge().tint === 0, 1000);
                 check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
                 const hole = glyph.children.find(item => item.visible === false && item.layer.enabled);
                 check(hole.children[0].width === badge().width + Theme.focusDotClearance * 2
