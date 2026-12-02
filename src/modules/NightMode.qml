@@ -14,7 +14,9 @@ BarItem {
     tooltipEnabled: !feedback.shown
     popup: DisplayPopup {}
     // Keep reduced brightness visible; full brightness can stay in the drawer.
-    quiet: NightMode.brightness === 100
+    // Night mode too: display.sh writes full brightness before it clears the
+    // night flag, and the module waits for that, so it leaves with the bulb lit.
+    quiet: NightMode.brightness === 100 && !NightMode.on
     trimLeft: 2
     trimRight: 2
 
