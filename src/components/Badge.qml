@@ -120,8 +120,9 @@ Item {
     }
     readonly property real tint: Math.max(0, Math.min(1, morph / 0.35))
     // How far open before the figures come: late enough that a two-digit
-    // capsule has nearly its width.
-    readonly property real roomy: 0.85
+    // capsule has most of its width, early enough that they rise while the
+    // disc is still opening rather than after it.
+    readonly property real roomy: 0.7
     onMorphChanged: if (root._open && !root._legible && root.morph >= root.roomy)
         root._reveal()
 
