@@ -180,7 +180,7 @@ ClickArea {
 
     // The slot springs and slides its contents under the edge; ink fades separately.
     property bool contentAnimating: false
-    readonly property bool animating: contentAnimating || foldEase.running || springFold.running || inkMotion.running || arrival.running || rise.running
+    readonly property bool animating: contentAnimating || _awaitingIcon || foldEase.running || springFold.running || inkMotion.running || arrival.running || rise.running
     // Once a slot lands, send the remaining spring travel to the glass alone.
     property bool _landed: false
     property bool _initialized: false
@@ -275,7 +275,41 @@ ClickArea {
     }
     readonly property real _sink: folds && _centred && !Theme.reduceMotion ? Theme.moduleSink * (1 - _ink) : 0
 
+    // Leaving in place, a module first lets its icon finish changing face
+    // (RollingGlyph.changing): going quiet often turns the icon too (the
+    // bulb at full brightness, the drained cup), and that roll is what
+    // says why it goes. The icon's change can land a tick after `stowed`,
+    // so the exit always waits one, and checks again a tick after the
+    // icon settles, in case another roll follows straight on.
+    readonly property bool _iconChanging: _icon.changing === true
+    property bool _awaitingIcon: false
+    on_IconChangingChanged: if (_awaitingIcon && !_iconChanging)
+        exitWait.restart()
+    Timer {
+        id: exitWait
+        interval: 0
+        onTriggered: if (root._awaitingIcon && !root._iconChanging) {
+            root._awaitingIcon = false;
+            root._move();
+        }
+    }
+
     onStowedChanged: {
+        // Back before a held exit began: nothing has moved.
+        if (_awaitingIcon) {
+            _awaitingIcon = false;
+            exitWait.stop();
+            return;
+        }
+        if (stowed && _landed && inPlace && folds && _started && !handedOver && !Theme.reduceMotion && visible) {
+            _awaitingIcon = true;
+            exitWait.restart();
+            return;
+        }
+        _move();
+    }
+
+    function _move(): void {
         // Turning back partway retraces the move the way it came, rather
         // than jumping the contents to the edge or off it.
         const settled = _landed;

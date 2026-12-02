@@ -42,6 +42,15 @@ ShellRoot {
                     Glyph { id: leaveIcon; Layout.fillHeight: true; text: "X" }
                 }
             }
+            Pill {
+                drawsSlab: false
+                BarItem {
+                    id: turning; _started: true
+                    property bool on: true
+                    stowed: !on
+                    RollingGlyph { id: turnIcon; Layout.fillHeight: true; text: turning.on ? "A" : "B"; kind: text }
+                }
+            }
         }
         Item {
             id: bar; y: 60; width: 500; height: 40
@@ -132,6 +141,25 @@ ShellRoot {
                     throw Error("arriving module did not settle open");
                 if (!rose)
                     throw Error("arriving icon did not rise into place");
+
+                // Going quiet and turning its icon at once, a module shows
+                // the new face before it leaves.
+                turning.on = false;
+                let rolled = false;
+                for (let i = 0; i < 600 && turning.animating; i++) {
+                    wait(5);
+                    if (turnIcon.rolling) {
+                        rolled = true;
+                        if (turning._ink < 1)
+                            throw Error("module began leaving while its icon was still rolling");
+                    }
+                }
+                if (!rolled)
+                    throw Error("icon did not roll as its module went quiet");
+                if (turnIcon.shown !== "B")
+                    throw Error("icon did not land on its new face");
+                if (turning.visible || turning._ink > 0)
+                    throw Error("module did not leave once its icon had rolled");
 
                 for (const [module, icon, side] of [[before, beforeIcon, -1], [after, afterIcon, 1]]) {
                     const edge = () => side < 0 ? pinned.x : pinned.x + pinned.width;

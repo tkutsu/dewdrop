@@ -27,6 +27,7 @@ Item {
     implicitWidth: icon.implicitWidth
     implicitHeight: Theme.barHeight
     readonly property real footX: icon.x + icon.footX
+    readonly property bool changing: icon.changing
 
     RollingGlyph {
         id: icon

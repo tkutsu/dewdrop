@@ -26,6 +26,9 @@ Item {
     property string kind: ""
     property string shownKind: ""
     readonly property bool rolling: roll.running
+    // Rolling, or about to: a change waits a tick for its kind, or a
+    // moment for typing to stop, before it rolls.
+    readonly property bool changing: rolling || rekeying.running || debounce.running
     property bool ready: false
     property string shown: ""
     property string was: ""
