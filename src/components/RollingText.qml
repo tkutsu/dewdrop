@@ -54,7 +54,9 @@ Row {
     property bool asText: false
     // How long each figure waits after the one to its left before it rolls,
     // so a number rolls in figure by figure rather than all at once. The
-    // waiting figure keeps showing what it showed.
+    // waiting figure keeps showing what it showed, but takes its new width
+    // at once: each figure rolls up in its own place, rather than one
+    // arriving where the next will be and being pushed aside when it comes.
     property int stagger: 0
 
     // The reference transition, in line heights and in multiples of its duration
@@ -148,8 +150,9 @@ Row {
             // dropping it on its neighbour.
             // The spacing goes with the figure: in as it arrives in an
             // empty column, out as it leaves one.
-            readonly property real spaced: root.letterSpacing * (rolling ? (was ? 1 : 0) + ((shown ? 1 : 0) - (was ? 1 : 0)) * g : (shown ? 1 : 0))
-            implicitWidth: (rolling ? old.implicitWidth + (now.implicitWidth - old.implicitWidth) * g : now.implicitWidth) + spaced
+            readonly property bool closesUp: rolling && !root.stagger
+            readonly property real spaced: root.letterSpacing * (closesUp ? (was ? 1 : 0) + ((shown ? 1 : 0) - (was ? 1 : 0)) * g : (shown ? 1 : 0))
+            implicitWidth: (closesUp ? old.implicitWidth + (now.implicitWidth - old.implicitWidth) * g : now.implicitWidth) + spaced
             height: root.asText ? root.line : root.height
 
             SequentialAnimation {
