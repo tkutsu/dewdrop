@@ -121,13 +121,7 @@ ShellRoot {
             row("screens").set(true);
             check(Settings.screens.length === 0 && menu.displayRows.length === 1, "All Displays restores the empty-array default");
 
-            check(row("groupWindowBadgeStyle").get() === false, "group dots are opt-in");
-            Settings.set("groupWindowBadgeStyle", "badge");
-            check(Settings.groupWindowDot && row("groupWindowBadgeStyle").get(), "the old count setting reads as the dot");
-            row("groupWindowBadgeStyle").set(false);
-            check(!Settings.groupWindowDot && Settings.values.groupWindowBadgeStyle === "hide", "the group dot switches off");
-            row("groupWindowBadgeStyle").set(true);
-            check(Settings.groupWindowDot && Settings.values.groupWindowBadgeStyle === "dot", "and on");
+            check(!rows().some(r => r.id === "groupWindowBadgeStyle"), "the group dot comes with grouping, with no switch of its own");
 
             Settings.set("font", "Unavailable Test Family");
             check(row("font").options.some(o => o.value === "Unavailable Test Family" && o.label.endsWith("(Unavailable)")), "missing saved font remains selectable");
@@ -287,7 +281,7 @@ import qs.src.core
 ShellRoot { Timer { interval: 100; running: true; onTriggered: {
     const ok = Settings.values.terminal === "test-terminal" && Settings.values.editor === "test-editor"
         && Settings.layoutNames.Offline === "ZZ" && Settings.layoutChangeBounce && Settings.wallpaperParallaxZoom === 1.22
-        && Settings.groupWindowDot && Settings.ephemeralNotificationApps.includes("Fixture App")
+        && Settings.ephemeralNotificationApps.includes("Fixture App")
         && !Settings.ephemeralNotificationApps.includes("Gmail") && Settings.ephemeralNotificationApps.includes("Email");
     console.log(ok ? "PASS: settings reopen" : "FAIL: settings reopen"); Qt.quit();
 } } }''')

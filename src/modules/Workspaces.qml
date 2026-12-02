@@ -931,19 +931,23 @@ BarItem {
                                 cornerDotGrow: groupDot.grow
 
                                 // A collapsed group's dot, where a module's
-                                // badge dot sits.
+                                // badge dot sits: on the line every badge
+                                // shares, over the right edge of the ink.
                                 Badge {
                                     id: groupDot
                                     parent: root.badgeLayer ?? app
-                                    shown: app.visible && Settings.groupWindowDot && app.icon.addresses.length > 1
+                                    shown: app.visible && app.icon.addresses.length > 1
                                     dot: true
                                     readonly property point localAt: Qt.point(
-                                        Math.round(app.width - Theme.badgeSize / 2) + (Theme.badgeSize - width) / 2,
+                                        Math.round(app.inkLeft + app.inkWidth - Theme.badgeSize / 2) + (Theme.badgeSize - width) / 2,
                                         Math.round(Theme.pillTop(app.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
                                             + Theme.badgeSize - height - Theme.badgeDotLift)
-                                    // Follow layout and folding while drawing above the selection's lens.
+                                    // Follow layout and folding while drawing above the selection's
+                                    // lens. Every parent's x is read, since at rest workspaceShift
+                                    // stays 0 and would not say the button under the icon moved.
                                     readonly property point at: {
-                                        app.x; app.y; app.scale; workspaceShift.x; strip.x; root.x; root.y; root.shift;
+                                        app.x; app.y; app.scale; row.x; button.x; buttons.x; workspaceShift.x;
+                                        strip.x; root.x; root.y; root.shift;
                                         return app.mapToItem(parent, localAt.x, localAt.y);
                                     }
                                     x: at.x

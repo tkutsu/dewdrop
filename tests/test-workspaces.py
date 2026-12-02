@@ -15,7 +15,7 @@ target=fixture_root(folder.name)
 (target/'src/components').mkdir(parents=True, exist_ok=True)
 (target/'runtime').mkdir(mode=0o700)
 (target/'src/core/Theme.qml').write_text((root/'src/core/Theme.qml').read_text())
-(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool groupWindowDot: false; property bool reduceMotion: false; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
+(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool reduceMotion: false; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
 (target/'src/services/Hyprland.qml').write_text('''pragma Singleton
 import QtQuick
 import Quickshell
@@ -209,8 +209,6 @@ ShellRoot {
  check(icon(group,'a').icon.folded,'grouped arrival uses the existing representative');
  instant(icon(group,'b'),'grouped arrival leaves its representative visible and still');
  const groupDot=app=>app.children.find(c=>c.dot!==undefined && c.shown!==undefined);
- check(!groupDot(icon(group,'b')).visible,'group dots are opt-in');
- Settings.groupWindowDot=true;test.wait(30);
  check(groupDot(icon(group,'b')).visible && groupDot(icon(group,'b')).dot,'collapsed groups show a dot');
  check(icon(group,'b').cornerDot.width===groupDot(icon(group,'b')).width,'group dot supplies its bounds to the artwork mask');
  check(!groupDot(icon(button(1),'c')).visible,'single windows have no group dot');
@@ -229,8 +227,6 @@ ShellRoot {
  Settings.groupWindows=false;test.wait(300);
  check(!groupDot(icon(group,'a')).visible && !groupDot(icon(group,'b')).visible,'ungrouped windows have no group dot');
  Settings.groupWindows=true;test.wait(300);
- Settings.groupWindowDot=false;test.wait(30);
- check(!groupDot(icon(group,'a')).visible,'group dots can be switched off');
  pill.expand(w3,'same');test.wait(300);
  WorkspaceSync.settled=false;
  w3.id=2;test.wait(40);
@@ -657,7 +653,6 @@ if '--badge-alignment' in sys.argv:
     start=shell_source.index(" const w1=ws(1)")
     end=shell_source.index(" console.log(failures.length", start)
     shell_source=shell_source[:start]+r'''
- Settings.groupWindowDot=true;
  const w1=ws(1),w2=ws(2);
  const a=win('a',w2,'kitty'),b=win('b',w2,'kitty');
  reset([a,b],[w1,w2]);
@@ -666,11 +661,17 @@ if '--badge-alignment' in sys.argv:
    const expected=app.mapToItem(badge.parent,badge.localAt.x,badge.localAt.y);
    check(Math.abs(badge.y-expected.y)<0.01,
      why+': badge y='+badge.y+', expected='+expected.y);
+   check(Math.abs(badge.x-expected.x)<0.01,
+     why+': badge x='+badge.x+', expected='+expected.x);
  }
  aligned('startup group');
  // A bar-height change recentres icons without changing their horizontal slots.
  pill.height+=8;test.wait(100);
  aligned('group after vertical relayout');
+ // A window on the workspace to the left widens it, moving this one along
+ // while its shift stays 0.
+ const c=win('c',w1,'firefox');Hyprland.toplevels.values=[a,b,c];test.wait(1200);
+ aligned('group after the workspace to its left widens');
 ''' + shell_source[end:]
 if '--app-names' in sys.argv:
     applications = target / 'data/applications'

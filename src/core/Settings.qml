@@ -28,9 +28,6 @@ Singleton {
     // --- values --------------------------------------------------------------
     readonly property var screens: root.values.screens ?? []
     readonly property bool groupWindows: root.values.groupWindows === true
-    // A dot on a collapsed group. "badge", the window count it once could
-    // show instead, reads as the dot.
-    readonly property bool groupWindowDot: ["dot", "badge"].includes(root.values.groupWindowBadgeStyle)
     readonly property string weatherDisplay: ["hour", "average", "worst", "day"].includes(root.values.weatherDisplay)
         ? root.values.weatherDisplay : "hour"
     readonly property string weatherFormat: root.values.weatherFormat || "{icon}{temp}°"

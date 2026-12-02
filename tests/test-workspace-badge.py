@@ -40,13 +40,21 @@ ShellRoot {
                     Item {
                         id: strip; anchors.fill: parent
                         Item {
-                            id: button; anchors.fill: parent
-                            property real drawnX: suite.phase >= 2 ? 4 : 0
-                            transform: Translate { id: workspaceShift; x: button.drawnX }
+                            id: buttons; anchors.fill: parent
                             Item {
-                                id: app; x: 14; width: 20; height: 38
-                                property var icon: ({addresses: ['a', 'b']})
-                                BADGE
+                                id: button; anchors.fill: parent
+                                property real drawnX: suite.phase >= 2 ? 4 : 0
+                                transform: Translate { id: workspaceShift; x: button.drawnX }
+                                Item {
+                                    id: row; anchors.fill: parent
+                                    Item {
+                                        id: app; x: 14; width: 20; height: 38
+                                        property var icon: ({addresses: ['a', 'b']})
+                                        readonly property real inkLeft: 0
+                                        readonly property real inkWidth: width
+                                        BADGE
+                                    }
+                                }
                             }
                         }
                     }
@@ -92,7 +100,6 @@ def main():
     with tempfile.TemporaryDirectory(prefix='qs-workspace-badge-') as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        (target / 'settings.json').write_text('{"groupWindowBadgeStyle": "dot"}\n')
         (target / 'shell.qml').write_text(qml)
         result = subprocess.run(
             ['qs', '-p', str(target), '--no-color'], capture_output=True, text=True, timeout=15,

@@ -74,7 +74,7 @@ ShellRoot {
             const mailBadge = find(menu.contentItem, i => i.setting?.id === "emailBadge" && i.controls !== undefined);
             check(mailBadge?.setting.type === "toggle", "a module's badge is a switch");
 
-            for (const [query, id] of [["group windows", "groupWindows"], ["group indicator", "groupWindowBadgeStyle"]]) {
+            for (const [query, id] of [["group windows", "groupWindows"]]) {
                 menu.query = query;
                 wait(100);
                 const setting = find(menu.contentItem, i => i.setting?.id === id && i.controls !== undefined);

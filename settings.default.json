@@ -30,13 +30,10 @@
     // privacy stay in the centre. Empty: the usual order.
     "modulePlaces": {},
 
-    // One icon per app on each workspace in the left pill, opened into one
-    // per window by a click. false gives every window its own icon.
+    // One icon per app on each workspace in the left pill, marked with a dot
+    // and opened into one per window by a click. false gives every window its
+    // own icon.
     "groupWindows": true,
-
-    // Mark collapsed app groups in the left pill: "hide" or "dot".
-    // Single windows and expanded groups have no indicator.
-    "groupWindowBadgeStyle": "hide",
 
     // Drag modules between the central and right pills, or within a pill to
     // reorder them; where they are is kept in the state folder, not here.
