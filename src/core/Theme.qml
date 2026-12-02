@@ -245,9 +245,11 @@ Singleton {
     // The dot under the taskbar icon holding the focused window, the way a
     // dock marks a running app: small enough to read as a mark rather than a
     // shape, and hung on a line of its own from the top of the pill, below
-    // the icons' ink and inside the workspace mark.
-    readonly property int focusDotSize: 3
-    readonly property real focusDotLine: 22.5
+    // the icons' ink and inside the workspace mark. Even, as the icons' ink
+    // is (FocusDot), so its middle lands on a pixel edge as theirs does; the
+    // line is that edge, so the dot sits on whole pixels.
+    readonly property int focusDotSize: 4
+    readonly property real focusDotLine: 23
     // The gap cut out of the icon's artwork round the dot, so the two never
     // touch.
     readonly property real focusDotClearance: 1.5

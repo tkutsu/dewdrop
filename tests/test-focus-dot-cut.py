@@ -116,7 +116,7 @@ ShellRoot {
             // Within half a pixel: the saucer's antialiased ends can add a
             // faint column here that Ink's own drawing of it leaves out.
             check(Math.abs(dot.middle - foot) <= 0.5, "the dot stands under the cup's base, not the middle of its box: dot " + dot.middle + ", foot " + foot);
-            check(dot.width === 3, "three pixels across under even ink too, as everywhere: " + dot.width);
+            check(dot.width === Theme.focusDotSize, "one size across, as everywhere: " + dot.width);
             OpenPopup.owner = null;
             wait(80);
             check(mark.visible && mark.grow > 0 && mark.grow < 1 && mark.y > rest, "it sinks and fades out rather than blinking off: " + mark.grow.toFixed(2) + " at " + (mark.y - rest).toFixed(2) + " px down");

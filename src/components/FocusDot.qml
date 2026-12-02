@@ -58,9 +58,10 @@ Rectangle {
     readonly property real rise: 2
     readonly property real drop: root.rise * (1 - Math.max(0, Math.min(1, root.grow)))
 
-    // Under ink an even number of pixels across, the middle falls between
-    // two pixels and the dot leans half a pixel right of it. A four-pixel
-    // dot there was centred, but two sizes side by side read as two marks.
+    // Even across, like the ink of the icons it stands under (mail, feeds,
+    // the battery): a three-pixel dot cannot centre on the pixel edge where
+    // their middle falls, and leaned half a pixel right of it. One size
+    // everywhere, since two sizes side by side read as two marks.
     width: Theme.focusDotSize
     height: width
     radius: width / 2

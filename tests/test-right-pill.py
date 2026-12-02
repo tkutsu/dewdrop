@@ -223,7 +223,7 @@ QtObject {
     property color markRimTop: 'white'; property int iconSize: 12
     property real glassBend: 1
     property int markInset: 3; property int keyMarkWidth: 24
-    property int focusDotSize: 3; property real focusDotLine: 22.5; property int markMs: 200; property int badgeSize: 12; property real focusDotClearance: 1.5
+    property int focusDotSize: 4; property real focusDotLine: 23; property int markMs: 200; property int badgeSize: 12; property real focusDotClearance: 1.5
     property Item pressedInk: null; property real pressedLift: 0
     property color selectionStrong: 'grey'; property color markLifted: 'white'
     property int glyphSize: 16
