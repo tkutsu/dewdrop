@@ -943,11 +943,30 @@ BarItem {
                                         Math.round(Theme.pillTop(app.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
                                             + Theme.badgeSize - height - Theme.badgeDotLift)
                                     // Follow layout and folding while drawing above the selection's
-                                    // lens. Every parent's x is read, since at rest workspaceShift
-                                    // stays 0 and would not say the button under the icon moved.
+                                    // lens. mapToItem alone re-runs on nothing, so every box and
+                                    // transform from the icon and from the layer up is read: a
+                                    // list of some of them left the dot behind when one it missed
+                                    // moved (BarItem's inner row, as the module's padding settled),
+                                    // while the gap cut in the icon went with it. The chain is
+                                    // gathered outside the binding, since `transform` is a list
+                                    // a binding cannot watch.
+                                    property var chain: []
+                                    function gather(): void {
+                                        const found = [];
+                                        for (const end of [app, groupDot.parent])
+                                            for (let item = end; item; item = item.parent) {
+                                                found.push(item);
+                                                for (let i = 0; i < item.transform.length; ++i)
+                                                    found.push(item.transform[i]);
+                                            }
+                                        chain = found;
+                                    }
+                                    Component.onCompleted: gather()
+                                    onParentChanged: gather()
                                     readonly property point at: {
-                                        app.x; app.y; app.scale; row.x; button.x; buttons.x; workspaceShift.x;
-                                        strip.x; root.x; root.y; root.shift;
+                                        for (const link of chain) {
+                                            link.x; link.y; link.scale; link.xScale; link.yScale; link.origin;
+                                        }
                                         return app.mapToItem(parent, localAt.x, localAt.y);
                                     }
                                     x: at.x

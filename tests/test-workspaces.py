@@ -672,6 +672,10 @@ if '--badge-alignment' in sys.argv:
  // while its shift stays 0.
  const c=win('c',w1,'firefox');Hyprland.toplevels.values=[a,b,c];test.wait(1200);
  aligned('group after the workspace to its left widens');
+ // BarItem's inner row moves as the module's padding settles, with no
+ // change to anything inside it.
+ pill.auditStrip.parent.x+=3;test.wait(50);
+ aligned('group after the module row moves');
 ''' + shell_source[end:]
 if '--app-names' in sys.argv:
     applications = target / 'data/applications'
