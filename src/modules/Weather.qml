@@ -11,7 +11,9 @@ BarItem {
     name: "Weather"
     present: Tools.has("python3")
     settingsKey: "weather"
-    quiet: true
+    // Out beside the time once there is a forecast to read; until then the
+    // drawer, so the first fetch never leaves an empty slot.
+    quiet: !root.forecast
     tooltip: Services.Weather.tooltip
     popup: WeatherPopup {}
     shows: root.showTemperature ? Services.Weather.formatTemperature(root.temperature, false) : ""
