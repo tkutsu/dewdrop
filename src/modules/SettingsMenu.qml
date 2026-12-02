@@ -607,10 +607,11 @@ OverlayWindow {
             sections: [
                 {
                     title: "Count Indicators",
+                    text: "A dot marks a module with something waiting. Show Count puts the number in its place.",
                     rows: [
-                        { type: "choice", id: "badgeStyle", title: "Style",
-                            options: [{ value: "badge", label: "Count" }, { value: "dot", label: "Dot" }, { value: "hover", label: "Dot, Count on Hover" }],
-                            get: () => Settings.badgeStyle, set: v => Settings.set("badgeStyle", v) },
+                        { type: "choice", id: "badgeCount", title: "Show Count",
+                            options: [{ value: "never", label: "Never" }, { value: "hover", label: "On Hover" }, { value: "always", label: "Always" }],
+                            get: () => Settings.badgeCount, set: v => Settings.set("badgeCount", v) },
                         ...Settings.badgeKeys.map(key => root.badgeSwitch(key))
                     ]
                 }

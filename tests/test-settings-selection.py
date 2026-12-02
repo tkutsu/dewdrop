@@ -69,8 +69,8 @@ ShellRoot {
             // pop-up button. Each module has a switch of its own.
             menu.query = "count indicators";
             wait(100);
-            const badgeStyle = find(menu.contentItem, i => i.setting?.id === "badgeStyle" && i.controls !== undefined);
-            check(badgeStyle?.kind === "dropdown", "the shared badge style is a pop-up button");
+            const badgeCount = find(menu.contentItem, i => i.setting?.id === "badgeCount" && i.controls !== undefined);
+            check(badgeCount?.kind === "choice", "Show Count is a capsule of three");
             const mailBadge = find(menu.contentItem, i => i.setting?.id === "emailBadge" && i.controls !== undefined);
             check(mailBadge?.setting.type === "toggle", "a module's badge is a switch");
 

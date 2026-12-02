@@ -69,11 +69,11 @@
     // Show the Now Playing pill for apps that report media through MPRIS.
     "showMpris": true,
 
-    // Count indicators, one look for all: "badge" shows the count, "dot" a
-    // dot where the count would be, "hover" a dot that opens into the count
-    // while the pointer is over the module.
-    "badgeStyle": "badge",
-    // Which modules show one. Module visibility stays the same.
+    // Module badges: a dot marks a module with something waiting. Whether
+    // the dot shows the count instead, for all of them: "never", "hover"
+    // (while the pointer is over the module) or "always".
+    "badgeCount": "never",
+    // Which modules show a badge. Module visibility stays the same.
     "emailBadge": true,
     "tasksBadge": true,
     "countdownBadge": true,

@@ -84,7 +84,7 @@ ShellRoot {
                 Services.Timers.countdown(600000, 'Tea'); settle();
                 check(!countdown.stowed && countdown.reveal === 1 && timerModule.stowed, 'active central timer expands and replaces its icon');
                 check(countdownPill.x >= bar.clockRight, 'timer pill sits to the right of centre');
-                Settings.set('countdownBadge', true); Settings.set('badgeStyle', 'badge');
+                Settings.set('countdownBadge', true); Settings.set('badgeCount', 'always');
                 check(countdown.runningCount === 1 && timerModule.icon.badge === '1', 'one active timer is counted');
                 const beforeCollapse = JSON.stringify(Services.Timers.entries);
                 const sideIcon = countdown.iconHandoff.source;
@@ -128,11 +128,11 @@ ShellRoot {
                     Settings.set('countdownBadge', shown); wait(20);
                     check(timerModule.icon.badge === (shown ? '1' : '') && alarmModule.icon.badge === timerModule.icon.badge, 'badge visibility: ' + shown);
                 }
-                for (const style of ['badge', 'dot', 'underdot']) {
-                    Settings.set('badgeStyle', style); wait(20);
-                    check(timerModule.icon.dot === (style !== 'badge') && alarmModule.icon.dot === timerModule.icon.dot, 'badge shape: ' + style);
+                for (const count of ['always', 'never', 'hover']) {
+                    Settings.set('badgeCount', count); wait(20);
+                    check(timerModule.icon.dot === (count !== 'always') && alarmModule.icon.dot === timerModule.icon.dot, 'badge shape: ' + count);
                 }
-                Settings.set('badgeStyle', 'badge');
+                Settings.set('badgeCount', 'always');
                 OpenPopup.dismiss(); drawer.out = false; settle();
                 check(!countdown.stowed && timerModule.stowed && !alarm.stowed && alarmModule.stowed, 'active timers and alarms come out into their pills on their own');
                 check(alarmPill.x >= countdownPill.x + countdownPill.width, 'the alarm pill sits right of the timer pill');

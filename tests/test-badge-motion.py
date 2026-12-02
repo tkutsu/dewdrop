@@ -71,17 +71,19 @@ ShellRoot {
             tryVerify(() => !badge.visible, 1000);
             check(!glyph.children[0].layer.enabled, "and the icon is whole again after");
 
-            Settings.user = {badgeStyle: "hover"};
+            Settings.user = {badgeCount: "hover"};
             check(Settings.badgeDot(false) && !Settings.badgeDot(true), "a hover badge is a dot until the module is hovered");
             Settings.user = {};
-            check(!Settings.badgeDot(false) && Settings.badgeShown("email"), "a badge is a shown count by default");
+            check(Settings.badgeDot(true) && Settings.badgeShown("email"), "a badge is a shown dot by default, hovered or not");
+            Settings.user = {badgeCount: "always"};
+            check(!Settings.badgeDot(false), "always is a count at rest");
             Settings.user = {emailBadge: false};
             check(!Settings.badgeShown("email") && Settings.badgeShown("tasks"), "each module switches its own badge off");
             Settings.user = {emailBadgeStyle: "hide", tasksBadgeStyle: "hover", bellBadgeStyle: "badge"};
-            check(!Settings.badgeShown("email") && Settings.badgeShown("tasks") && Settings.badgeStyle === "hover",
+            check(!Settings.badgeShown("email") && Settings.badgeShown("tasks") && Settings.badgeCount === "hover",
                 "the old per-module styles still read: hide is off, the first shown one sets the style");
-            Settings.user = {emailBadgeStyle: "hide", emailBadge: true, tasksBadgeStyle: "hover", badgeStyle: "dot"};
-            check(Settings.badgeShown("email") && Settings.badgeStyle === "dot", "the new settings win over the old");
+            Settings.user = {emailBadgeStyle: "hide", emailBadge: true, tasksBadgeStyle: "hover", badgeCount: "never"};
+            check(Settings.badgeShown("email") && Settings.badgeCount === "never", "the new settings win over the old");
             Settings.user = {};
 
             const disc = peek.children.find(item => item.grow !== undefined);
