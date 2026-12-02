@@ -144,11 +144,11 @@ ShellRoot {
             check(opening.filter(f => f.morph < disc.roomy).every(f => f.ink === 0), "the figures wait for the room to open");
             const leftStarts = opening.findIndex(f => f.leftRolling && f.leftS > 0);
             const rightStarts = opening.findIndex(f => f.rightRolling && f.rightS > 0);
-            check(leftStarts >= 0 && rightStarts > leftStarts, "then roll in one by one, left first: frames " + leftStarts + ", " + rightStarts);
+            check(leftStarts >= 0 && rightStarts === leftStarts, "then roll in together: frames " + leftStarts + ", " + rightStarts);
             check(opening.some(f => f.leftRolling && f.leftY > 0.5), "rolling up, from below");
             check(opening.filter(f => f.ink > 0).every(f => f.right === rest.x && f.y === rest.y), "the row stays put while its figures arrive");
             const leftRest = columns().find(c => c.index === 1).mapToItem(peek, 0, 0).x;
-            check(opening.filter(f => f.ink > 0 && f.leftX >= 0).every(f => f.leftX === leftRest), "each figure rolls up in its own place, not pushed aside by the next");
+            check(opening.filter(f => f.ink > 0 && f.leftX >= 0).every(f => f.leftX === leftRest), "each figure rolls up in its own place, not over from the right");
             check(Number.isInteger(rest.x) && Number.isInteger(rest.y) && Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
             check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "and settles as the whole count");
             check(peek.children[0].layer.enabled && shape.color.a === 0, "a disc of nothing: the pill, through a gap cut in the icon");

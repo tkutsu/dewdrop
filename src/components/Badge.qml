@@ -96,7 +96,7 @@ Item {
     // dot swells into the disc on the smooth spring, never running past,
     // taking the disc's colour in its first third (a clear one empties into
     // its gap), so it spends no time as a grey blob. Once the disc is nearly
-    // open the figures roll up into it one by one, as a changing count rolls,
+    // open the figures roll up into it together, as a changing count rolls,
     // on the whole pixels where they will rest. Closing runs the other way:
     // the figures fade out quickly, then the disc shrinks to the dot. Under
     // Reduce motion the size changes in place and the figures fade in.
@@ -234,11 +234,11 @@ Item {
                 visible: opacity > 0
                 opacity: 0
                 text: root._legible ? root.text : ""
-                stagger: 60
+                keepsPlaces: true
                 columns: 3
-                // As wide as the whole count from the first figure, so the
-                // ones already in stay put while the rest arrive: the row
-                // runs right to left, from a right edge that never moves.
+                // As wide as the whole count before its figures arrive, and
+                // they keep their places, so each one rolls straight up where
+                // it will rest.
                 width: measure.implicitWidth
                 x: root.settle.x + (root.countWidth - width) / 2
                 y: root.settle.y

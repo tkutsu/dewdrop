@@ -52,12 +52,11 @@ Row {
     // Added after each character, as a Text item's letterSpacing is.
     property real letterSpacing: 0
     property bool asText: false
-    // How long each figure waits after the one to its left before it rolls,
-    // so a number rolls in figure by figure rather than all at once. The
-    // waiting figure keeps showing what it showed, but takes its new width
-    // at once: each figure rolls up in its own place, rather than one
-    // arriving where the next will be and being pushed aside when it comes.
-    property int stagger: 0
+    // Each column takes its new figure's width at once rather than growing
+    // into it, so figures arriving in empty columns roll up in their own
+    // places instead of sliding over as the row opens. For a row whose width
+    // its owner already holds (Badge).
+    property bool keepsPlaces: false
 
     // The reference transition, in line heights and in multiples of its duration
     // (Theme.rollMs).
@@ -133,9 +132,6 @@ Row {
                 if (rolls(ch) && rolls(shown) && root.visible && !Theme.reduceMotion) {
                     was = shown;
                     shown = ch;
-                    // From the start, so a column still waiting its turn
-                    // shows the figure it is leaving.
-                    s = 0;
                     roll.restart();
                 } else {
                     roll.stop();
@@ -150,24 +146,18 @@ Row {
             // dropping it on its neighbour.
             // The spacing goes with the figure: in as it arrives in an
             // empty column, out as it leaves one.
-            readonly property bool closesUp: rolling && !root.stagger
+            readonly property bool closesUp: rolling && !root.keepsPlaces
             readonly property real spaced: root.letterSpacing * (closesUp ? (was ? 1 : 0) + ((shown ? 1 : 0) - (was ? 1 : 0)) * g : (shown ? 1 : 0))
             implicitWidth: (closesUp ? old.implicitWidth + (now.implicitWidth - old.implicitWidth) * g : now.implicitWidth) + spaced
             height: root.asText ? root.line : root.height
 
-            SequentialAnimation {
+            NumberAnimation {
                 id: roll
-                // Left to right: the column furthest left goes first.
-                PauseAnimation {
-                    duration: root.stagger * Math.max(0, root.text.length - 1 - column.index)
-                }
-                NumberAnimation {
-                    target: column
-                    property: "s"
-                    from: 0
-                    to: root.tail
-                    duration: Theme.rollMs * root.tail
-                }
+                target: column
+                property: "s"
+                from: 0
+                to: root.tail
+                duration: Theme.rollMs * root.tail
             }
 
             BarText {
