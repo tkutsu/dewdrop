@@ -10,6 +10,11 @@ import qs.src.core
 // over the icon's own white strokes, and anything it let through came up under
 // the digit and ate into its contrast.
 //
+// A `clear` count has no disc at all: its owner cuts the disc's shape out of
+// the icon beneath (BadgedGlyph), so the figure sits on the pill's own glass
+// like any other text on the bar, rather than on a colour worked out to look
+// like it, which read as a cloudy patch on the real thing.
+//
 // The count rolls to its next value the way the timer's figures do
 // (RollingText): up when it grows, down when it shrinks.
 //
@@ -69,6 +74,7 @@ Item {
     property bool dot: false
     property int dotSize: Theme.badgeDotSize
     property color fill: Theme.badgeBg(root)
+    property bool clear: false
     // A dot is drawn in its icon's ink (Glyph.inkColor), so it lifts and
     // fades with the icon on press and while the popup is open.
     property color dotColor: Theme.barInk(root, Theme.fg, true)
@@ -90,8 +96,8 @@ Item {
     // A dot that shows its count on hover (Settings.badgeDot) opens in
     // three steps, one after the other. The pointer has to rest on the
     // module a moment first (Theme.badgePeekMs), so sweeping along the bar
-    // opens nothing. Then the dot takes the glass's colour where it sits,
-    // over fadeMs; then it swells into the disc on the smooth spring, never
+    // opens nothing. Then the dot takes the disc's colour where it sits,
+    // over fadeMs (a clear one empties into its gap); then it swells into the disc on the smooth spring, never
     // running past; then, once the disc is nearly open, the figure fades in
     // over fadeMs, still, on the whole pixels where it will rest. Closing
     // runs the same steps backwards: the figure fades out quickly, the disc
@@ -193,7 +199,9 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: Theme.mix(root.dotColor, root.fill, root.tint)
+            // A clear count's dot fades out to the gap it sits in.
+            color: root.clear ? Qt.rgba(root.dotColor.r, root.dotColor.g, root.dotColor.b, root.dotColor.a * (1 - root.tint))
+                : Theme.mix(root.dotColor, root.fill, root.tint)
 
             RollingText {
                 id: label

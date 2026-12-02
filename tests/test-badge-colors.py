@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check badge sampling through module layout, pill transfer and wallpaper motion."""
+"""Module badges: a dot in its icon's ink, a count clear over a gap cut in the icon, through layout moves."""
 
 from pathlib import Path
 from test_support import fixture_root
@@ -81,16 +81,6 @@ ShellRoot {
                 return Math.abs(a.r - b.r) < 0.002 && Math.abs(a.g - b.g) < 0.002 && Math.abs(a.b - b.b) < 0.002;
             }
             function badge() { return glyph.children.find(child => child instanceof Badge); }
-            function snapshot() {
-                const c = badge().fill;
-                return Qt.rgba(c.r, c.g, c.b, c.a);
-            }
-            function expected() {
-                const icon = glyph.children[0];
-                const top = Math.floor((icon.height - glyph.glyphSize) / 2) + glyph.nudge;
-                const pos = icon.mapToItem(strip, 0, top);
-                return Theme.mix(Theme.saturate(Theme.glassOver(strip.averageRegion(Qt.rect(pos.x, pos.y, icon.width, glyph.glyphSize))), Theme.badgeSaturation), Qt.rgba(1, 1, 1, 1), Theme.badgeLift);
-            }
             function run() {
                 Wallpaper.registerBackdrop('badge-fixture', renderer);
                 wait(30);
@@ -102,63 +92,52 @@ ShellRoot {
                 strip.stripFor(picture).children[0].grid = {nx: 60, cells};
                 wait(30);
                 check(strip.sampled, 'wallpaper colour grid is ready');
-                check(same(badge().fill, expected()), 'badge uses the wallpaper under its own icon');
+                const icon = glyph.children[0];
+                const hole = () => glyph.children.find(item => item.visible === false && item.children.length === 1).children[0];
+                const disc = badge().children[0].children[0];
+                const cutIsDisc = () => hole().width === badge().width && hole().height === badge().height
+                    && hole().x === badge().x && hole().y === badge().y && hole().radius === badge().height / 2;
+                // Counts by default are dots now: show the figure.
+                Settings.user = {badgeCount: 'always'};
+                tryVerify(() => badge().morph === 1 && badge().tint === 1, 1500);
+                check(disc.color.a === 0, 'a count has no disc of its own');
+                check(icon.layer.enabled && cutIsDisc(), 'its disc is cut out of the icon, so the pill shows behind the figure');
+                glyph.badge = '12';
+                tryVerify(() => badge().width > Theme.badgeSize && cutIsDisc(), 1500);
+                check(badge().width > Theme.badgeSize && cutIsDisc(), 'a two-digit count cuts its capsule');
+                glyph.badge = '2';
+                tryVerify(() => badge().width === Theme.badgeSize, 1500);
                 const iconWidth = glyph.implicitWidth;
                 glyph.dot = true;
                 tryVerify(() => badge().morph === 0 && badge().tint === 0, 1000);
-                check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
-                const hole = glyph.children.find(item => item.visible === false && item.layer.enabled);
-                check(hole.children[0].width === badge().width + Theme.focusDotClearance * 2
-                    && hole.children[0].x + hole.children[0].width / 2 === badge().x + badge().width / 2
-                    && hole.children[0].y + hole.children[0].height / 2 === badge().y + badge().height / 2,
+                check(icon.layer.enabled, 'the dot cuts a clear gap out of the icon');
+                check(hole().width === badge().width + Theme.focusDotClearance * 2
+                    && hole().x + hole().width / 2 === badge().x + badge().width / 2
+                    && hole().y + hole().height / 2 === badge().y + badge().height / 2,
                     'the cutout follows the dot with the left pill clearance');
-                const disc = badge().children[0].children[0];
-                const ink = () => glyph.children[0].children.find(child => child instanceof Glyph).inkColor;
+                const ink = () => icon.children.find(child => child instanceof Glyph).inkColor;
                 check(same(disc.color, ink()) && Math.abs(disc.color.a - ink().a) < 0.002,
                     'dots are drawn in their icon\'s ink');
-                let before = snapshot();
                 first.order = ['spacer', 'count']; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge refreshes when reordered within its pill');
                 check(same(disc.color, ink()) && Math.abs(disc.color.a - ink().a) < 0.002,
                     'dots keep their icon\'s ink after reordering');
-                before = snapshot();
-                picture.offsetX = -20; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge follows horizontal parallax before transferring');
-                before = snapshot();
-                picture.offsetY = 8; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge follows vertical parallax before transferring');
-                before = snapshot();
                 module.parent = second.moduleHost; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge refreshes when transferred between pills');
-                before = snapshot();
-                module.shift = -15; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge follows the module spring translation');
-                before = snapshot();
-                second.edgeOffset = 25; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge follows its moving pill');
-                before = snapshot();
-                picture.offsetX = -50; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge refreshes during horizontal wallpaper parallax');
-                before = snapshot();
-                picture.offsetY = 15; wait(40);
-                check(!same(badge().fill, before) && same(badge().fill, expected()), 'badge refreshes during vertical wallpaper parallax');
+                picture.offsetX = -50; picture.offsetY = 15; wait(40);
+                check(same(disc.color, ink()) && Math.abs(disc.color.a - ink().a) < 0.002,
+                    'and after moving pills and under parallax');
                 check(badge().width === Theme.badgeDotSize && badge().height === Theme.badgeDotSize, 'the dot is the corner dot size');
-                const discLeft = Math.round(Math.floor((glyph.children[0].implicitWidth + glyph.children[0].inkWidth) / 2) - Theme.badgeSize / 2);
+                const discLeft = Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2);
                 check(badge().x === discLeft + (Theme.badgeSize - badge().width) / 2, 'the dot sits in the middle of where the count would be');
                 check(badge().y === Math.round(Theme.pillTop(glyph.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2) + Theme.badgeSize - badge().height - 1,
                     'the dot sits at the foot of the count, as the workspace group dot does');
-                check(glyph.children[0].layer.enabled, 'the dot cuts a clear gap out of the icon');
                 check(glyph.implicitWidth === iconWidth, 'changing indicator style preserves icon spacing');
                 const label = glyph.badge;
                 glyph.badge = ''; wait(20);
-                check(!badge().visible && !glyph.children[0].layer.enabled, 'empty count removes the dot and its cutout');
+                check(!badge().visible && !icon.layer.enabled, 'empty count removes the dot and its cutout');
                 glyph.badge = label; glyph.dot = false;
-                tryVerify(() => badge().morph === 1, 1000);
+                tryVerify(() => badge().morph === 1 && badge().tint === 1, 1000);
                 check(badge().visible && !badge().dot && badge().height === Theme.badgeSize, 'switching back restores the count badge');
-                check(!glyph.children[0].layer.enabled, 'count mode removes the dot cutout');
-                strip.stripFor(picture).children[0].grid = {nx: 0, cells: []}; wait(30);
-                const fallback = Theme.mix(Theme.saturate(second.surface, Theme.badgeSaturation), Qt.rgba(1, 1, 1, 1), Theme.badgeLift);
-                check(same(badge().fill, fallback), 'badge falls back to its pill before wallpaper samples are ready');
+                check(icon.layer.enabled && cutIsDisc() && disc.color.a === 0, 'clear again, over its own gap');
             }
         }
         Timer {

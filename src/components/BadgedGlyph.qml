@@ -57,8 +57,8 @@ Item {
         shown: root.badged
         text: root._lastBadge
         dot: root.dot
-        // Sample the icon's box, centred vertically, rather than the pill.
-        fill: Theme.badgeBg(icon, Qt.rect(0, Math.floor((icon.height - root.glyphSize) / 2) + root.nudge, icon.width, root.glyphSize))
+        // The pill shows through the gap cut for it below.
+        clear: true
         // Overlapping the icon's right edge by half the badge keeps the icon
         // recognisable underneath and stops a wide pill from swallowing it.
         // A two-digit capsule grows rightwards into the gap, so it steps back
@@ -82,9 +82,10 @@ Item {
     readonly property int _discTop: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
 
     // Cut a gap out of the icon round the dot, as the workspace group dot
-    // does. A count's opaque disc needs none, so a dot opening into one
-    // closes its gap as it grows, and the cut goes once it is all but shut.
-    readonly property bool cutting: count.visible && count.morph < 0.98
+    // does, and the count's disc itself out of it, so the figure stands on
+    // the pill. The dot's clearance closes as it opens into the count: the
+    // count's gap is its disc exactly, as the opaque disc covered it.
+    readonly property bool cutting: count.visible
 
     Item {
         id: hole

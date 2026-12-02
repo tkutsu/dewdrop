@@ -125,7 +125,9 @@ ShellRoot {
             check(opening.filter(f => f.ink > 0).every(f => f.x === rest.x && f.y === rest.y), "and fades in still, where it rests");
             check(Number.isInteger(rest.x) && Number.isInteger(rest.y) && Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
             check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "and settles as the whole count");
-            check(!peek.children[0].layer.enabled, "with the icon whole under its disc");
+            check(peek.children[0].layer.enabled && shape.color.a === 0, "a disc of nothing: the pill, through a gap cut in the icon");
+            check(cut.width === disc.width && cut.height === disc.height && cut.radius === disc.height / 2
+                && cut.x === disc.x && cut.y === disc.y, "the gap is the two-digit capsule exactly");
 
             peek.dot = true;
             const closing = film(() => disc.tint === 0);
