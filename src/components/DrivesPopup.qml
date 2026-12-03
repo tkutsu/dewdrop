@@ -28,8 +28,9 @@ Popup {
         title: "Disks"
 
         SettingsGear {
-            page: "Modules"
-            section: "Disks"
+            page: "Apps"
+            section: "Opened by Right Click"
+            row: "disksCommand"
         }
 
         PopupButton {

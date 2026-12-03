@@ -14,8 +14,9 @@ Popup {
         title: "Display"
 
         SettingsGear {
-            page: "Modules"
-            section: "Display"
+            page: "Bar"
+            section: "Displays"
+            row: "displayBus"
         }
     }
 

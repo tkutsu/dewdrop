@@ -225,8 +225,8 @@ Popup {
             }
 
             SettingsGear {
-                page: "Date & Time"
-                section: "Date"
+                page: "Clock & Weather"
+                section: "Date on the Bar"
             }
 
             PopupButton {

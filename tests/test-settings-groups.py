@@ -39,18 +39,24 @@ ShellRoot {
             menu.contentAlpha = 1; menu.widthRatio = 1;
             saved.reload();
             check(saved.text().trim() === "{}", "opening settings does not write effective defaults");
-            check(menu.pages.map(p => p.title).join("|") === "Bar|Modules|Indicators|Keyboard|Appearance|Lock Screen|Date & Time|Weather|Launcher|Web Search|Launcher Apps|Default Apps|Notifications|Music|Tasks|Feeds|Mail|Accessibility", "eighteen focused tabs appear in the agreed order");
+            check(menu.pages.map(p => p.title).join("|") === "Bar|Bar Items|Appearance|Clock & Weather|Lock Screen|Notifications|Launcher|Launcher Results|Mail, Tasks & Feeds|Apps|Updates", "eleven tabs appear in the agreed order");
             const ids = rows().map(r => r.id);
             check(new Set(ids).size === ids.length, "settings and generated rows appear once");
-            const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom", "worldClocks", "packageNames", "drawerPins", "modulePlaces"]));
+            const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom", "worldClocks", "packageNames", "drawerPins", "modulePlaces"], Energy.battery ? [] : ["batteryCommand"]));
             const missing = Object.keys(Settings.defaults).filter(key => !covered.has(key));
             check(missing.length === 0, "every default preference is reachable (missing: " + missing.join(", ") + ")");
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
-            check(sections("Bar") === "Displays|Workspaces", "Bar contains only its short general preferences");
-            const small = ["Bluetooth", "Disks", "Display", Energy.battery ? "Battery" : "Energy", "Network", "System", "Updates"].sort();
-            check(sections("Modules") === ["Module Visibility", "Tray Icons", ...small].join("|"), "modules: where they sit, then the small ones' settings, A to Z: " + sections("Modules"));
-            check(sections("Default Apps") === "Default Apps|Other Commands" && sections("Lock Screen") === "Show|Date and Time|Password", "module settings left the shared pages");
-            check(menu.pages.find(p => p.title === "Weather").sections.find(s => s.title === "Display").rows.map(r => r.id).join("|") === "weatherDisplay|weatherFormat|weatherUnit", "weather has a dedicated tab for forecast, format and units");
+            check(sections("Bar") === "Displays|Workspaces|Keyboard Layout|Keyboard Layout Labels|Now Playing|Thermometer", "Bar: " + sections("Bar"));
+            check(sections("Bar Items") === "Shown on the Bar|Tray Icons", "Bar Items holds the long lists alone");
+            check(sections("Apps") === "Default Apps|Opened by Right Click|Music Player Daemon|Before Logging Out" && sections("Lock Screen") === "On the Lock Screen|Lock Screen Clock|Password|When Idle", "module settings join the pages they belong to");
+            function sectionRows(page, section) { return menu.pages.find(p => p.title === page).sections.find(s => s.title === section).rows.map(r => r.id).join("|"); }
+            check(sectionRows("Apps", "Opened by Right Click") === ["networkCommand", "bluetoothCommand", "disksCommand", "monitorCommand", ...(Energy.battery ? ["batteryCommand"] : [])].join("|"), "right-click apps sit together");
+            check(row("monitorCommand").title === "System Monitor" && row("networkCommand").title === "Network", "each right-click app is named by its module");
+            check(sectionRows("Clock & Weather", "Weather") === "weatherLocation|weatherDisplay|weatherFormat|weatherUnit|weatherModel", "weather is one section: " + sectionRows("Clock & Weather", "Weather"));
+            check(menu.pages.every(p => p.sections.every(s => s.title !== p.title)), "no section repeats its page's title");
+            const notes = menu.pages.reduce((out, p) => out.concat(...p.sections.map(s => [s.text ?? "", ...s.rows.map(r => r.text ?? "")])), []);
+            const long = notes.filter(t => t.length > 70 || t.includes("\\n"));
+            check(long.length === 0, "every note is one short line: " + long.join(" / "));
             check(row("weatherDisplay").options.map(o => o.value).join("|") === "hour|average|worst|day", "weather offers current, six-hour average, worst and today forecasts");
             check(!row("weatherFormat").validate("{temp} {icon}") && row("weatherFormat").validate("nothing"), "weather format requires an icon or temperature token");
             check(row("weatherFormat").validate("{icon} {tmp}°") === "{tmp} isn't a token. Use {icon} or {temp}.", "weather format names a mistyped token");
@@ -62,22 +68,23 @@ ShellRoot {
             Settings.set("lockAsTyped", false); wait(30);
             check(rows().every(r => r.id !== "centrePillAnchor"), "the centre pill centres its pinned modules, with no anchor setting");
             check(!rows().some(r => r.id === "pin:bell" || r.id === "pin:countdown"), "the fused bell and timers have no visibility mode");
-            check(sections("Weather") === "Location|Display|Forecast" && hits("gfs").includes("weatherModel"), "location and forecast model have their own sections");
+            check(hits("gfs").includes("weatherModel"), "search finds the forecast model by its options");
             check(hits("sunrise").includes("weatherLocation"), "search finds the location used for Auto Night Mode");
             wait(80);
             check(find(menu.contentItem, item => item.choosing !== undefined) !== null, "the relocated location picker renders inside Settings");
-            check(sections("Web Search") === "Web Search" && sections("Launcher Apps") === "Desktop Actions|Apps", "large launcher editors have dedicated pages");
-            check(sections("Mail") === "Mail|Mail Inbox Tabs", "mail preferences stay together");
+            check(sections("Launcher") === "Search Field|Mode Symbols|File Search|Web Search" && sections("Launcher Results") === "Quick Controls|Power Commands|Apps", "the launcher's short settings, then what its results show");
+            check(sections("Mail, Tasks & Feeds") === "Mail|Inbox Tabs|Tasks|Feeds", "mail preferences stay together");
+            check(hits("accessibility").includes("reduceTransparency") && hits("system monitor").includes("monitorCommand") && hits("right click").includes("networkCommand"), "search finds moved rows by what they were");
             check(hits("mail primary").includes("mail:primary"), "search includes section context");
             check(hits("music socket").includes("mpdSocket"), "search finds a service by feature");
             check(hits("wallpaper folder").includes("wallpaperDir"), "short labels retain their section context");
             check(hits("24h").includes("twelveHour"), "search includes choice labels");
             check(hits("gmail").includes("webApp:gmail"), "search finds the app name behind Open With");
-            menu.page = menu.pages.findIndex(p => p.title === "Date & Time"); menu.query = "";
-            check(menu.entries.filter(e => e.setting).length === 8, "clearing search restores the Date & Time settings: " + menu.entries.filter(e => e.setting).length);
+            menu.page = menu.pages.findIndex(p => p.title === "Clock & Weather"); menu.query = "";
+            check(menu.entries.filter(e => e.setting).length === 13, "clearing search restores the Clock & Weather settings: " + menu.entries.filter(e => e.setting).length);
             check(ids.includes("dateFormat") && ids.includes("timeFormat") && !ids.includes("datetimeFormat"), "the date and the time have a format each");
-            check(sections("Date & Time") === "Display|Date|Clock", "date and clock sections: " + sections("Date & Time"));
-            check(!ids.includes("worldClocks") && menu.pages.find(p => p.title === "Date & Time").credit?.url === "https://www.geonames.org/", "pinned cities live in the clock; the page credits GeoNames");
+            check(sections("Clock & Weather") === "All Dates and Times|Date on the Bar|Time on the Bar|Weather", "date, clock and weather sections: " + sections("Clock & Weather"));
+            check(!ids.includes("worldClocks") && menu.pages.find(p => p.title === "Clock & Weather").credits.map(c => c.url).join("|") === "https://www.geonames.org/|https://open-meteo.com/", "pinned cities live in the clock; the page credits GeoNames and Open-Meteo");
             row("timeCase").set("normal");
             check(Settings.timeCase === "normal" && row("timeCase").get() === "normal", "Default preserves the formatter's letter case");
             row("dateCase").set("capitalize");
@@ -98,9 +105,9 @@ ShellRoot {
 
             menu.query = "weather model"; wait(80);
             const weatherModel = () => find(menu.contentItem, i => i.setting?.id === "weatherModel" && i.controls !== undefined);
-            check(weatherModel().setting.text.startsWith("Open-Meteo picks"), "Auto's summary sits under the weather model");
+            check(weatherModel().setting.tooltip.startsWith("Open-Meteo picks"), "Auto's summary is in the weather model's tooltip");
             row("weatherModel").set("gfs_seamless"); wait(80);
-            check(weatherModel().setting.text.includes("US National Weather Service"), "choosing a model shows who runs it");
+            check(weatherModel().setting.tooltip.includes("US National Weather Service"), "choosing a model shows who runs it");
             Settings.set("weatherModel", "best_match");
 
             row("screens").set(false);
@@ -162,7 +169,7 @@ ShellRoot {
             Wallpaper.parallax = false; Wallpaper.color = ""; wait(30);
 
             // Appearance: Bar over Wallpaper, Monochrome first, the thumbnails untitled.
-            check(sections("Appearance").startsWith("Fonts|Bar|Wallpaper"), "Bar sits over Wallpaper: " + sections("Appearance"));
+            check(sections("Appearance").startsWith("Fonts|Glass|Wallpaper"), "Glass sits over Wallpaper: " + sections("Appearance"));
             const wallRows = () => menu.pages.find(p => p.title === "Appearance").sections.find(s => s.title === "Wallpaper").rows.map(r => r.id).join("|");
             check(wallRows() === "wallpaperMonochrome|wallpaperDir|wallpaperPicture|wallpaperParallax", "Monochrome heads the wallpaper rows: " + wallRows());
             menu.query = ""; menu.page = menu.pages.findIndex(p => p.title === "Appearance"); wait(40);
@@ -195,29 +202,35 @@ ShellRoot {
             check(true, "new preference shapes persist alongside one another");
             menu.query = "";
 
-            // Each popup's gear names a page there is, and a section of it.
+            // Each popup's gear names a page there is, a section of it, and
+            // a row of that section.
             for (const t of GEAR_TARGETS) {
                 const page = menu.pages.find(p => p.title === t.page);
-                check(page && (!t.sections.length || t.sections.some(s => page.sections.some(x => x.title === s))),
-                    "the gear in " + t.file + " opens a section there is: " + t.page + " " + t.sections.join("/"));
+                const section = page?.sections.find(x => t.sections.includes(x.title));
+                check(page && (!t.sections.length || section) && (!t.row || section.rows.some(r => r.id === t.row)),
+                    "the gear in " + t.file + " opens a section there is: " + t.page + " " + t.sections.join("/") + " " + t.row);
             }
             menu.page = 0;
-            Preferences.open("Modules", "Network"); wait(30);
-            check(Preferences.target === null && menu.pages[menu.page].title === "Modules", "a gear opens its page and takes its target");
+            Preferences.open("Updates", "Update Commands", ""); wait(30);
+            check(Preferences.target === null && menu.pages[menu.page].title === "Updates", "a gear opens its page and takes its target");
             const lit = menu.entries.filter(e => menu.flashes(e));
-            check(lit.length === 2 && lit.every(e => e.section === "Network") && lit[1].last, "only the gear's section is lit, heading to last row");
+            check(lit.length === 5 && lit.every(e => e.section === "Update Commands") && lit[4].last, "only the gear's section is lit, heading to last row");
             tryVerify(() => menu.flashLevel > 0.5, 1500);
             tryVerify(() => menu.flash === null && menu.flashLevel === 0, 4000);
             check(true, "the section flashes, then settles");
-            Preferences.open("Weather", ""); wait(30);
+            Preferences.open("Apps", "Opened by Right Click", "networkCommand"); wait(30);
+            const litRow = menu.entries.filter(e => menu.flashes(e));
+            check(menu.pages[menu.page].title === "Apps" && litRow.length === 1 && litRow[0].setting.id === "networkCommand", "a gear naming a row lights that row alone");
+            tryVerify(() => menu.flash === null && menu.flashLevel === 0, 4000);
+            Preferences.open("Notifications", "", ""); wait(30);
             check(menu.entries.length > 0 && menu.entries.every(e => menu.flashes(e)), "a gear naming only a page lights all of it");
-            Preferences.hide();
-            if (Quickshell.env("SETTINGS_PREVIEW_DIR")) capture();
-            else { console.log("PASS: settings groups complete"); Qt.quit(); }
+            // Previews need the window up, past the flash.
+            if (Quickshell.env("SETTINGS_PREVIEW_DIR")) { tryVerify(() => menu.flash === null, 4000); capture(); }
+            else { Preferences.hide(); console.log("PASS: settings groups complete"); Qt.quit(); }
         }
         function capture() {
             if (shots === menu.pages.length) { console.log("PASS: settings groups complete"); Qt.quit(); return; }
-            menu.page = shots; wait(100);
+            menu.page = shots; wait(300);
             const labels = [];
             function collect(item) {
                 if (item.text === menu.pages[shots].title && item.font !== undefined) labels.push(item);
@@ -242,7 +255,9 @@ def gear_targets():
         for block in re.findall(r"SettingsGear \{(.*?)\n\s*\}", path.read_text(), re.S):
             page = re.search(r'page: "([^"]+)"', block).group(1)
             section = re.search(r"section: (.+)", block)
-            targets.append({"file": path.name, "page": page, "sections": re.findall(r'"([^"]+)"', section.group(1)) if section else []})
+            row = re.search(r'row: "([^"]+)"', block)
+            targets.append({"file": path.name, "page": page, "sections": re.findall(r'"([^"]+)"', section.group(1)) if section else [],
+                            "row": row.group(1) if row else ""})
     assert len(targets) >= 16, targets
     return targets
 

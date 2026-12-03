@@ -238,7 +238,8 @@ Popup {
         }
 
         SettingsGear {
-            page: "Feeds"
+            page: "Mail, Tasks & Feeds"
+            section: "Feeds"
         }
 
         PopupButton {

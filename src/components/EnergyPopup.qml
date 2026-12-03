@@ -77,8 +77,8 @@ Popup {
         title: root.hasBattery ? "Battery" : "Energy"
 
         SettingsGear {
-            page: "Modules"
-            section: root.hasBattery ? "Battery" : "Energy"
+            page: "Lock Screen"
+            section: "When Idle"
         }
 
         PopupButton {

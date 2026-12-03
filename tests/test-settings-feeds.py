@@ -40,12 +40,18 @@ ShellRoot {
         function draft(input, value) { input.forceActiveFocus(); input.text = value; input.textEdited(); }
         function enter(input, value) { draft(input, value); keyClick(Qt.Key_Return); wait(30); }
         function button(list, name) { return find(list, i => i.name === name && i.tapped !== undefined); }
-        function click(item) { check(!!item, "control exists"); mouseClick(item, item.width / 2, item.height / 2); wait(30); }
+        function click(item) {
+            check(!!item, "control exists");
+            const list = menu.auditList;
+            const top = list.originY - list.topMargin, bottom = list.originY + list.contentHeight + list.bottomMargin - list.height;
+            list.contentY = Math.max(top, Math.min(bottom, item.mapToItem(list.contentItem, 0, 0).y - list.height / 2)); wait(50);
+            mouseClick(item, item.width / 2, item.height / 2); wait(30);
+        }
+        function feeds() { menu.query = "feeds"; wait(150); menu.auditList.positionViewAtEnd(); wait(50); }
         function run() {
             Preferences.shown = true;
             menu.requestActivate();
-            menu.query = "feeds";
-            wait(150);
+            feeds();
             let rss = editor("feedUrls"), channels = editor("feedChannels");
             check(rss && channels, "search renders both feed list editors");
             check(rss.width > 400 && field(rss, 0).width > 350, "URLs use the full settings width");
@@ -107,12 +113,12 @@ ShellRoot {
             menu.query = "terminal"; wait(100);
             check(Settings.feedUrls[1] === "https://example.com/closed.xml", "leaving the page discards invalid drafts");
 
-            menu.query = "feeds"; wait(100);
+            feeds();
             rss = editor("feedUrls");
             draft(titleField(rss, 0), "My News");
             menu.query = "terminal"; wait(100);
             check(Settings.feedTitles[firstUrl] === "My News", "leaving settings saves a title draft");
-            menu.query = "feeds"; wait(100);
+            feeds();
             if (Quickshell.env("SETTINGS_FEEDS_PREVIEW")) {
                 menu.auditBox.grabToImage(result => {
                     result.saveToFile(Quickshell.env("SETTINGS_FEEDS_PREVIEW"));
@@ -138,7 +144,7 @@ def main():
             "feedChannels": ["@sample"],
         }))
         menu = target / "src/modules/SettingsMenu.qml"
-        menu.write_text(menu.read_text().replace("    id: root", "    id: root\n    property alias auditBox: box", 1)
+        menu.write_text(menu.read_text().replace("    id: root", "    id: root\n    property alias auditBox: box\n    property alias auditList: list", 1)
                         .replace("layer.enabled: contentHeight + topMargin + bottomMargin > height", "layer.enabled: false"))
         (target / "src/components/OverlayWindow.qml").write_text('import QtQuick\nimport QtQuick.Window\nWindow { required property bool shown; required property string name; required property Item inputItem; signal dismissed; readonly property bool opened: shown; width: 1100; height: 800; visible: true }')
         (target / "src/components/BackdropProbe.qml").write_text('import QtQuick\nItem { property var screen; property rect area; property bool active; property bool ringOnly: false; property real luma: 0.5 }')

@@ -53,7 +53,7 @@ lock_cmd = qs ipc call lock lock
 before_sleep_cmd = loginctl lock-session
 ```
 
-Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or in Settings > Modules > Energy (Battery on a laptop). Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
+Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or in Settings > Lock Screen > When Idle. Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
 
 ## Icons
 
@@ -112,26 +112,26 @@ Each run opens your browser on Google's account chooser. For the first, pick the
 
 ## Commands you can set
 
-Settings > Modules holds the first four under Updates and Monitor Bus under Display; Settings > Default Apps holds the rest under Other Commands. Each popup's gear opens its own section. `settings.default.json` documents them too.
+Settings > Updates holds the update and install commands, Settings > Apps > Before Logging Out the session save, and Settings > Bar > Displays the brightness bus. Each popup's gear opens its own section. `settings.default.json` documents them too.
 
 | Setting | What it does | When empty |
 | --- | --- | --- |
-| Check Command (`updateCheckCommand`) | Prints the pending updates, one per line, for the updates module | `checkupdates` and `yay -Qua` |
-| Upgrade Command (`updateCommand`) | Runs from the Upgrade button in the updates popup | The first of `yay`, `paru`, `sudo pacman -Syu`, `sudo dnf upgrade`, `sudo apt update && sudo apt upgrade` and `sudo zypper update` that is installed |
-| Clean Up Command (`cleanupCommand`) | Runs from the Clean Up button beside it | The button is hidden |
-| Open In Terminal (`commandsInTerminal`) | On by default: Upgrade and Clean Up run in your terminal. Turn it off when those two commands open their own, like a dropdown | |
-| Session Save Command (`sessionSaveCommand`) | Runs before logging out, to save your windows | Nothing is saved |
+| Check (`updateCheckCommand`) | Prints the pending updates, one per line, for the updates module | `checkupdates` and `yay -Qua` |
+| Upgrade (`updateCommand`) | Runs from the Upgrade button in the updates popup | The first of `yay`, `paru`, `sudo pacman -Syu`, `sudo dnf upgrade`, `sudo apt update && sudo apt upgrade` and `sudo zypper update` that is installed |
+| Clean Up (`cleanupCommand`) | Runs from the Clean Up button beside it | The button is hidden |
+| Open in Terminal (`commandsInTerminal`) | On by default: Upgrade and Clean Up run in your terminal. Turn it off when those two commands open their own, like a dropdown | |
+| Run Command (`sessionSaveCommand`) | Runs before logging out, to save your windows | Nothing is saved |
 | Install Command (`installCommand`) | Runs from an Install link, in the terminal, with the package names after it | `sudo pacman -S --needed` where pacman is installed, or else no Install links |
 | `packageNames` | Renames the package a program comes from, for a system that names it differently from Arch. Only in `settings.json` | Arch's names |
-| Monitor Bus (`displayBus`) | The DDC/CI bus from `ddcutil detect`, which is quicker than searching for the monitor | The first monitor |
+| Brightness Bus (`displayBus`) | The DDC/CI bus from `ddcutil detect`, which is quicker than searching for the monitor | The first monitor |
 
-Open With, in each module's section of Settings > Modules, sets what a right click on Network, Bluetooth, Disks, System and, on a laptop, Energy opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`), `monitorCommand` (`btop`, run in the terminal) and `batteryCommand` (`gnome-power-statistics`). An empty one hides the button in that popup, and a right click opens the popup instead.
+Settings > Apps > Opened by Right Click sets what a right click on Network, Bluetooth, Disks, System Monitor and, on a laptop, Battery opens: `networkCommand` (`nm-connection-editor`), `bluetoothCommand` (`blueman-manager`), `disksCommand` (`gnome-disks`), `monitorCommand` (`btop`, run in the terminal) and `batteryCommand` (`gnome-power-statistics`). An empty one hides the button in that popup, and a right click opens the popup instead.
 
 Power and brightness run the bundled `scripts/power.sh` and `scripts/display.sh`. A keybind can call `scripts/display.sh` too, with `up`, `down` or `toggle`.
 
 Settings > Launcher > File Search accepts an optional fd ignore file, which can also be shared with a terminal file picker. Text search reads the same file through ripgrep.
 
-Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With in Settings > Mail, Settings > Tasks and Settings > Date & Time > Date lets you choose another installed app or always use the website. Mail also has its attachment folder. Settings > Appearance has fonts and the wallpaper: its folder, a thumbnail of each picture in it, parallax with its framing and zoom, and a flat colour. The music directory is read directly from MPD when it connects.
+Gmail, Google Calendar and Google Tasks open their installed Chromium PWAs when available, or their websites otherwise. Open With under Mail and Tasks in Settings > Mail, Tasks & Feeds, and Calendar App in Settings > Clock & Weather > Date on the Bar, let you choose another installed app or always use the website. Mail also has its attachments folder. Settings > Appearance has fonts, the glass and the wallpaper: its folder, a thumbnail of each picture in it, parallax with its framing and zoom, and a flat colour. The music directory is read directly from MPD when it connects.
 
 ## Other distributions
 
@@ -226,4 +226,4 @@ Right-clicking a day in the calendar opens the launcher with that day typed in.
 Paths also select file mode automatically. Names starting with `_` try windows first.
 HTML/XHTML files open in the default application; other text files open in the editor.
 File search includes hidden and Git-ignored files, while respecting `.ignore` files and the optional ignore file in Settings > Launcher > File Search.
-Settings > Launcher Apps > Desktop Actions shows or hides all app shortcuts together. They start hidden.
+Settings > Launcher Results > Apps > Include App Shortcuts shows or hides all app shortcuts together. They start hidden.

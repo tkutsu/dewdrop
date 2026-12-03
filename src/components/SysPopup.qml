@@ -295,11 +295,11 @@ Popup {
 
             x: -Theme.popupInset
             width: root.w + Theme.popupInset * 2
-            title: "System"
+            title: "System Monitor"
 
             SettingsGear {
-                page: "Modules"
-                section: "System"
+                page: "Bar"
+                section: "Thermometer"
             }
 
             PopupButton {

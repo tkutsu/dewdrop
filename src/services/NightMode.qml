@@ -54,7 +54,7 @@ Singleton {
     readonly property string mode: asked || (automatic ? scheduleKind : on ? "on" : "off")
 
     readonly property var solar: root.solarState(WallClock.now)
-    readonly property string solarInfo: !Weather.location ? "Choose a location in Settings > Weather."
+    readonly property string solarInfo: !Weather.location ? "Choose a location in Settings > Clock & Weather."
         : !root.solar ? (Weather.loading ? "Loading sunrise and sunset times…" : "Sunrise and sunset times unavailable.")
         : root.solar.next ? `${root.solar.next.on ? "Sunset" : "Sunrise"} at ${Settings.sayTime(new Date(root.solar.next.at * 1000))}`
         : "Waiting for the next sunrise or sunset."

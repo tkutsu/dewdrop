@@ -14,7 +14,8 @@ Popup {
         title: "Keyboard"
 
         SettingsGear {
-            page: "Keyboard"
+            page: "Bar"
+            section: "Keyboard Layout"
         }
     }
 

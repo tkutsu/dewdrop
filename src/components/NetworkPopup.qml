@@ -23,8 +23,9 @@ Popup {
         title: "Network"
 
         SettingsGear {
-            page: "Modules"
-            section: "Network"
+            page: "Apps"
+            section: "Opened by Right Click"
+            row: "networkCommand"
         }
 
         PopupButton {

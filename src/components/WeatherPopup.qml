@@ -46,7 +46,8 @@ Popup {
         }
 
         SettingsGear {
-            page: "Weather"
+            page: "Clock & Weather"
+            section: "Weather"
         }
     }
 
@@ -284,7 +285,7 @@ Popup {
             anchors.centerIn: parent
             width: parent.width - 24
             visible: Weather.days.length === 0
-            text: Weather.loading ? "Loading the forecast…" : Weather.trouble || "Choose a location in Settings > Weather to see its forecast."
+            text: Weather.loading ? "Loading the forecast…" : Weather.trouble || "Choose a location in Settings > Clock & Weather to see its forecast."
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             color: Weather.trouble ? Theme.warn : Theme.label2

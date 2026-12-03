@@ -15,8 +15,9 @@ Singleton {
     readonly property int dismissMs: 200
 
     // Where a popup's gear (SettingsGear) asked the window to open: a page by
-    // its title and one of its sections, or "" for all of them. The window
-    // takes it, opens there, flashes it, and clears it.
+    // its title and one of its sections, or "" for all of them, and a row's
+    // id in that section, or "" for the whole section. The window takes it,
+    // opens there, flashes it, and clears it.
     property var target: null
 
     // Where the window was left: its page by title, and how far down that
@@ -39,8 +40,8 @@ Singleton {
         root.shown = !root.shown;
     }
 
-    function open(page: string, section: string): void {
-        root.target = { page, section };
+    function open(page: string, section: string, row: string): void {
+        root.target = { page, section, row };
         root.shown = true;
     }
 

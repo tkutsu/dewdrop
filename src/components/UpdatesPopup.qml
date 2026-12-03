@@ -72,8 +72,7 @@ Popup {
         }
 
         SettingsGear {
-            page: "Modules"
-            section: "Updates"
+            page: "Updates"
         }
     }
 

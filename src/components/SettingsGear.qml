@@ -11,6 +11,8 @@ PopupButton {
 
     required property string page
     property string section: ""
+    // One row of `section` to light alone, by its id.
+    property string row: ""
 
     framed: true
     // The bar's own Settings module's tools, so both read as the one window.
@@ -19,6 +21,6 @@ PopupButton {
     name: "Open in Settings"
     onTapped: {
         OpenPopup.dismiss();
-        Preferences.open(root.page, root.section);
+        Preferences.open(root.page, root.section, root.row);
     }
 }

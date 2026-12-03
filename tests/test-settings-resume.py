@@ -31,23 +31,23 @@ ShellRoot {
             loader.active = true; wait(300);
             let menu = loader.item;
             check(menu.page === 0, "first opening starts on the first page");
-            const long = menu.pages.findIndex(p => p.title === "Modules");
+            const long = menu.pages.findIndex(p => p.title === "Launcher Results");
             menu.page = long; wait(350);
             let view = menu.auditList;
             view.contentY = view.originY - view.topMargin + 240; wait(30);
 
             menu = test.reopen(); view = menu.auditList;
-            check(menu.pages[menu.page].title === "Modules", "reopens on the page it was closed on");
+            check(menu.pages[menu.page].title === "Launcher Results", "reopens on the page it was closed on");
             check(Math.abs(test.offset(view) - 240) <= 1, "reopens at the scroll it was closed at (" + test.offset(view) + ")");
             check(menu.query === "", "the search starts empty");
 
             menu.query = "mail"; wait(100);
             menu = test.reopen(); view = menu.auditList;
-            check(menu.pages[menu.page].title === "Modules" && test.offset(view) <= 1, "closed mid-search, it reopens at the page's top");
+            check(menu.pages[menu.page].title === "Launcher Results" && test.offset(view) <= 1, "closed mid-search, it reopens at the page's top");
 
             Preferences.shown = false; wait(50);
             loader.active = false; wait(50);
-            Preferences.open("Appearance", "");
+            Preferences.open("Appearance", "", "");
             loader.active = true; wait(400);
             menu = loader.item;
             check(menu.pages[menu.page].title === "Appearance", "a gear's page wins over the last one");

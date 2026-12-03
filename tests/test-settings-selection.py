@@ -67,7 +67,7 @@ ShellRoot {
 
             // One style for every count indicator, with a long label: a
             // pop-up button. Each module has a switch of its own.
-            menu.query = "count indicators";
+            menu.query = "badges";
             wait(100);
             const badgeCount = find(menu.contentItem, i => i.setting?.id === "badgeCount" && i.controls !== undefined);
             check(badgeCount?.kind === "choice", "Show Count is a capsule of three");

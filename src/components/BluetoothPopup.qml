@@ -55,8 +55,9 @@ Popup {
         }
 
         SettingsGear {
-            page: "Modules"
-            section: "Bluetooth"
+            page: "Apps"
+            section: "Opened by Right Click"
+            row: "bluetoothCommand"
         }
 
         PopupButton {

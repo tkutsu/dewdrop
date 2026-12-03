@@ -291,7 +291,7 @@ ShellRoot {
                 NightMode.setMode('auto');
                 compare(NightMode.mode, 'auto');
                 compare(NightMode.scheduledOn(at(6, 12)), null, 'no location means no solar action');
-                verify(NightMode.solarInfo.includes('Settings > Weather'));
+                verify(NightMode.solarInfo.includes('Settings > Clock & Weather'));
                 Weather.location = {label: 'Solar fixture'};
                 Weather.days = days();
                 mode(false);

@@ -140,8 +140,8 @@ Popup {
         }
 
         SettingsGear {
-            page: "Date & Time"
-            section: "Clock"
+            page: "Clock & Weather"
+            section: "Time on the Bar"
         }
     }
 
