@@ -30,6 +30,10 @@ BarItem {
         twins: alternates
         fontSize: Theme.glyphSize - 1
         nudge: -1
+        // At this size the font puts the dim bulb's axis on a pixel's middle
+        // and the lit one's on a pixel edge, so the dim bulb stood half a
+        // pixel left of the lit one and of the dot under it.
+        shifts: ({ [Theme.glyph.nightOn]: 0.5 })
     }
 
     actions: ({

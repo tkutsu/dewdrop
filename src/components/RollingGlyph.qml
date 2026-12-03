@@ -23,6 +23,8 @@ Item {
     // sized as the glyph on show is: with alternates, the widest one's room.
     property var alternates: []
     property real nudge: 0
+    // Glyph.shifts, given to both faces so each keeps its own.
+    property var shifts: ({})
     // What the icon says, as against how it draws it; "" rolls every change.
     property string kind: ""
     property string shownKind: ""
@@ -174,6 +176,7 @@ Item {
         inkSize: root.inkSize
         alternates: root.alternates
         nudge: root.nudge
+        shifts: root.shifts
         color: root.color
         y: -root.travel * (1 - root.b)
         scale: 0.4 + 0.6 * root.g
@@ -197,6 +200,7 @@ Item {
         inkSize: root.inkSize
         alternates: root.alternates
         nudge: root.nudge
+        shifts: root.shifts
         color: root.color
         visible: root.rolling
         y: root.fading ? 0 : root.travel * root.b

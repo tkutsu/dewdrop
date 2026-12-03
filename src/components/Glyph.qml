@@ -29,6 +29,10 @@ Item {
         ColorAnimation { duration: Theme.fadeMs; easing.type: Easing.InOutQuad }
     }
     property real nudge: 0
+    // Across, by face: how far a font glyph is drawn off its ink-centred
+    // place, for a face whose axis the font puts off the pixel grid its
+    // twin stands on (NightMode's dim bulb). The dot follows (footX).
+    property var shifts: ({})
     // Degrees turned about the ink's own middle rather than the box's, so a
     // mark standing on a word's baseline spins in place. Font glyphs only.
     property real turn: 0
@@ -211,7 +215,7 @@ Item {
             BarText {
                 id: label
                 visible: !root.shownDrawing && !root.shownMark
-                x: root.slotted ? Math.floor((root.width - width) / 2) : root._inset
+                x: (root.slotted ? Math.floor((root.width - width) / 2) : root._inset) + (root.shifts[root.face] ?? 0)
                 width: implicitWidth
                 height: parent.height
                 text: root.shownDrawing || root.shownMark ? "" : root.face
