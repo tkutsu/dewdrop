@@ -190,8 +190,9 @@ ClickArea {
         _ink = _sprung;
         _landed = true;
     }
+    // An exit held for the icon has not begun: the slot stays open.
     readonly property real reveal: folds
-        ? (_landed ? (stowed ? 0 : 1) : Math.min(1, Math.max(0, _sprung))) : _eased
+        ? (_landed ? (stowed && !_awaitingIcon ? 0 : 1) : Math.min(1, Math.max(0, _sprung))) : _eased
     readonly property real overrun: folds && !_centred && !Theme.reduceMotion ? (_sprung - reveal) * _fullWidth : 0
     property bool _started: false
     Timer {

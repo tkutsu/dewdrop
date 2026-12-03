@@ -48,7 +48,7 @@ ShellRoot {
                     id: turning; _started: true
                     property bool on: true
                     stowed: !on
-                    RollingGlyph { id: turnIcon; Layout.fillHeight: true; text: turning.on ? "A" : "B"; kind: text }
+                    RollingGlyph { id: turnIcon; Layout.fillHeight: true; text: turning.on ? "A" : "B"; kind: text; alternates: ["A", "B"] }
                 }
             }
         }
@@ -144,6 +144,7 @@ ShellRoot {
 
                 // Going quiet and turning its icon at once, a module shows
                 // the new face before it leaves.
+                const open = turning.implicitWidth;
                 turning.on = false;
                 let rolled = false;
                 for (let i = 0; i < 600 && turning.animating; i++) {
@@ -152,6 +153,8 @@ ShellRoot {
                         rolled = true;
                         if (turning._ink < 1)
                             throw Error("module began leaving while its icon was still rolling");
+                        if (turning.implicitWidth !== open)
+                            throw Error("gap closed round an icon still rolling (" + open + " -> " + turning.implicitWidth + ")");
                     }
                 }
                 if (!rolled)
