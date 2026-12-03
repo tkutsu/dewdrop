@@ -370,18 +370,17 @@ PanelWindow {
         place: "centre"
         reorderPeer: rightPill
         transferableKeys: ModulePlaces.movable
-        readonly property var clockItems: shown.filter(item => order.includes(item.settingsKey))
-        // What the screen's centre line goes through: the middle of the
-        // pinned modules, from the far content edge of the first to that of
-        // the last. The fused notes either end and anything that only comes
-        // out when needed grow the pill round that span without moving it.
-        readonly property var pinnedItems: clockItems.filter(item => DrawerPins.pinned(item.visibilityKey))
+        // What the screen's centre line goes through: the middle of the date,
+        // the time and Weather, whichever are out, from the far content edge
+        // of the first to that of the last. Every other module, and the fused
+        // notes either end, grow the pill round that span without moving it.
+        readonly property var anchorItems: shown.filter(item => ModulePlaces.fixedCentre.includes(item.settingsKey) && !item.stowed)
         centreAt: {
-            if (pinnedItems.length === 0)
+            if (anchorItems.length === 0)
                 return width / 2;
             let left = Infinity;
             let right = -Infinity;
-            for (const item of pinnedItems) {
+            for (const item of anchorItems) {
                 left = Math.min(left, item.x + item.keyBox.x);
                 right = Math.max(right, item.x + item.keyBox.x + item.keyBox.width);
             }

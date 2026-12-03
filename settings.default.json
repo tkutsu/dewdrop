@@ -41,8 +41,8 @@
     // Moving to the right pins the module; Drawer settings can return it to
     // Auto or keep it behind the chevron, in either pill. Date & Time and
     // Weather always stay in the centre pill; Privacy and the players are fused
-    // to its left end, the bell and timers to its right; the centre pill centres the span of its pinned
-    // modules on the screen, or itself when none is pinned.
+    // to its left end, the bell and timers to its right; the centre pill
+    // centres the span of Date & Time and Weather on the screen.
 
     // Weather in the bar: "hour" now, "average" for the next six hours,
     // "worst" for their worst hour, or "day" for today's daylight outlook.

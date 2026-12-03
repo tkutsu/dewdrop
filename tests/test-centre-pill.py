@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise live module moves, fixed and fused centre modules, pinned-span centring, drawer modes and saved layout."""
+"""Exercise live module moves, fixed and fused centre modules, centring on the date, the time and Weather, drawer modes and saved layout."""
 
 import json
 from pathlib import Path
@@ -83,17 +83,18 @@ ShellRoot {
                 wait(Theme.foldMs + 50);
             }
             function centralItems() { return clockPill.shown.filter(item => clockPill.order.includes(item.settingsKey)); }
-            // The screen's middle goes through the middle of the pinned
-            // modules' span, or the pill's own middle when none is pinned.
+            // The screen's middle goes through the middle of the span of the
+            // date, the time and Weather that are out, or the pill's own
+            // middle when none is.
             function checkCentre(why) {
-                const pinned = centralItems().filter(item => DrawerPins.pinned(item.visibilityKey));
-                if (pinned.length === 0) {
-                    bar.check(Math.abs(clockPill.x + clockPill.width / 2 - host.width / 2) <= 1, why + ': pill is centred with nothing pinned');
+                const anchors = centralItems().filter(item => ModulePlaces.fixedCentre.includes(item.settingsKey) && !item.stowed);
+                if (anchors.length === 0) {
+                    bar.check(Math.abs(clockPill.x + clockPill.width / 2 - host.width / 2) <= 1, why + ': pill is centred with none out');
                     return;
                 }
-                const left = Math.min(...pinned.map(item => item.keyBox.mapToItem(host, 0, 0).x));
-                const right = Math.max(...pinned.map(item => item.keyBox.mapToItem(host, item.keyBox.width, 0).x));
-                bar.check(Math.abs((left + right) / 2 - host.width / 2) <= 1, why + ': pinned span ' + left + '..' + right + ' is not centred');
+                const left = Math.min(...anchors.map(item => item.keyBox.mapToItem(host, 0, 0).x));
+                const right = Math.max(...anchors.map(item => item.keyBox.mapToItem(host, item.keyBox.width, 0).x));
+                bar.check(Math.abs((left + right) / 2 - host.width / 2) <= 1, why + ': span ' + left + '..' + right + ' is not centred');
             }
             function transfer(item, destination, before) {
                 const source = item.pill;
@@ -173,13 +174,13 @@ ShellRoot {
                 for (const item of [day, clock, weather]) checkFixed(item);
                 drawer.open = false; settle(); waitVisibility(weather, false);
 
-                // Centring on the pinned span.
+                // Centring on the date, the time and Weather, whichever are out.
                 DrawerPins.setMode('time', 'pinned'); settle();
                 checkCentre('the time pinned alone');
                 DrawerPins.setMode('date', 'pinned'); settle();
                 checkCentre('the date and time pinned');
                 weather.quiet = false; settle(); waitVisibility(weather, true);
-                checkCentre('an Auto module coming out leaves the pinned centre alone');
+                checkCentre('Weather coming out joins the span');
                 DrawerPins.setMode('weather', 'pinned'); settle();
                 checkCentre('the date, the time and Weather pinned');
                 ModulePlaces.move('weather', 'centre', 'date', ['date', 'time', 'weather']); settle();
@@ -187,7 +188,7 @@ ShellRoot {
                 ModulePlaces.move('weather', 'centre', null, ['weather', 'date', 'time']); settle();
                 checkCentre('Weather after the time');
                 settle();
-                checkCentre('the fused notes grow the pill round the pinned span');
+                checkCentre('the fused notes grow the pill round the span');
 
                 // The fused notes sit after the ordered modules, the last to
                 // merge on the outer edge.
@@ -229,7 +230,7 @@ ShellRoot {
                 drawer.open = false; settle(); waitVisibility(email, false);
                 bar.check(email.stowed && email.pill === clockPill && ModulePlaces.centre.includes('email'), 'central Auto hides quiet module without moving it');
                 emailMode.set('pinned'); wait(10); settle(); waitVisibility(email, true);
-                checkCentre('a pinned module beside the date, the time and Weather widens the span');
+                checkCentre('a pinned module beside the date, the time and Weather leaves the span alone');
                 emailMode.set('drawer'); wait(10); settle(); waitVisibility(email, false);
                 drawer.open = true; settle(); waitVisibility(email, true);
                 transfer(email, rightPill, null);
@@ -293,12 +294,22 @@ ShellRoot {
                 drawer.open = false; settle();
                 waitVisibility(clock, false);
                 bar.check(!clock.visible && clock.stowed, 'the time can remain hidden in the drawer');
-                checkCentre('the hidden time leaves the date and Weather as the pinned span');
+                checkCentre('the hidden time leaves the date and Weather as the span');
                 DrawerPins.setMode('date', 'auto'); settle();
                 DrawerPins.setMode('weather', 'auto'); settle();
-                checkCentre('nothing pinned centres the pill');
+                checkCentre('Auto modes keep the date and the time as the span');
+                // A player folding into the pill as an icon, and leaving it,
+                // returns the date to where it stood once the recoil settles.
+                const dayAt = () => day.keyBox.mapToItem(host, 0, 0).x;
+                const before = dayAt();
+                nowPlaying.player = {}; settle(); waitVisibility(nowPlayingNote, true);
+                checkCentre('the player icon merged in');
+                bar.check(Math.abs(dayAt() - before) <= 1, 'the date returns after the player merges in: ' + before + ' -> ' + dayAt());
+                nowPlaying.player = null; settle(); waitVisibility(nowPlayingNote, false);
+                checkCentre('the player icon gone');
+                bar.check(Math.abs(dayAt() - before) <= 1, 'the date returns after the player leaves: ' + before + ' -> ' + dayAt());
                 bar.check(ModulePlaces.centre.includes('audio'), 'central layout saved');
-                console.log('PASS: fixed and fused centre modules, pinned-span centring, drawer modes and live transfers');
+                console.log('PASS: fixed and fused centre modules, centring on the date, the time and Weather, drawer modes and live transfers');
             }
         }
     }
