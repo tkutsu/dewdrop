@@ -38,6 +38,9 @@ ShellRoot {
                 themis: Tools.needs("", ["themis"], "grey"),
                 network: Settings.helper(Settings.networkCommand, false),
                 monitor: Settings.helper(Settings.monitorCommand, true),
+                themisAtStart: Tools.themisAtStart,
+                // Last, since it pretends Themis came after the start.
+                themisLater: (Tools.themisAtStart = false, Tools.needs("", ["themis"], "grey")),
             }));
             MpdEqualizer.load();
             console.log("EQ:" + JSON.stringify({ busy: MpdEqualizer.busy, error: MpdEqualizer.error }));
@@ -48,9 +51,12 @@ ShellRoot {
 '''
 
 
-def run(target, programs, settings=None):
-    """The fixture with only sh and these programs on PATH."""
+def run(target, programs, settings=None, themis=False):
+    """The fixture with only sh and these programs on PATH, and Themis if asked."""
     copy_shell(target)
+    if themis:
+        (target / 'data/icons/themis').mkdir(parents=True)
+        (target / 'data/icons/themis/index.theme').write_text('[Icon Theme]\nName=Themis\n')
     (target / 'shell.qml').write_text(SHELL)
     if settings:
         (target / 'settings.json').write_text(json.dumps(settings))
@@ -112,11 +118,11 @@ def main():
         assert result['install'] == '' and result['weather'] == 'Weather needs python.', result
         print('PASS: without pacman a missing package is named, with nothing to press')
         assert 'Needs Themis Icons.' in result['themis'] and 'href="https://github.com/tkutsu/themis-icons"' in result['themis'], result
-        print('PASS: missing Themis links to where it comes from')
+        print('PASS: missing Themis, with no terminal or git to install it, links to where it comes from')
         assert result['network'] == [] and result['monitor'] == [], result
         print('PASS: a right click with its app missing has nothing to run')
 
-        result, _ = run(base / 'arch', ['pacman', 'foot'])
+        result, _ = run(base / 'arch', ['pacman', 'foot', 'git'])
         assert result['terminalName'] == 'foot' and result['upgrade'] == '', result
         print('PASS: an empty terminal setting finds the one installed')
         assert result['install'] == 'sudo pacman -S --needed', result
@@ -124,6 +130,15 @@ def main():
         print('PASS: with pacman and a terminal, Install is offered, as a grey link')
         assert result['launcherNotes'] == [['Needs libqalculate. Install', ['qalc']], ['Needs fd. Install', ['fd']]], result
         print('PASS: the calculator and file search offer Install too')
+        assert result['themis'] == 'Needs Themis Icons. <a href="install" style="color: grey">Install</a>', result
+        assert not result['themisAtStart'], result
+        print('PASS: with git and a terminal, missing Themis offers Install')
+
+        result, _ = run(base / 'themis', ['foot', 'git'], themis=True)
+        assert result['themis'] == '' and result['themisAtStart'], result
+        print('PASS: Themis there at the start needs nothing')
+        assert result['themisLater'] == 'Themis Icons shows after the bar restarts. <a href="restart" style="color: grey">Restart</a>', result
+        print('PASS: Themis installed since the start offers Restart')
 
         result, _ = run(base / 'renamed', ['foot'], {'installCommand': 'sudo dnf install', 'packageNames': {'python3': 'python3'}})
         assert result['install'] == 'sudo dnf install', result

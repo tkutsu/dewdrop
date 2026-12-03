@@ -31,6 +31,7 @@ Singleton {
             "ddcutil": "ddcutil",
             "brightnessctl": "brightnessctl",
             "fd": "fd",
+            "git": "git",
             "gnome-disks": "gnome-disk-utility",
             "gnome-power-statistics": "gnome-power-manager",
             "powerprofilesctl": "power-profiles-daemon",
@@ -50,8 +51,20 @@ Singleton {
             "themis": "Themis Icons"
         })
 
+    // How Install gets what has no package, in the terminal like a package.
+    // Each clones with git. Themis goes where icon themes live.
+    readonly property var scripts: ({
+            "themis": 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons/themis"
+                git clone --depth 1 https://github.com/tkutsu/themis-icons "$dir" || exit
+                ! command -v gtk-update-icon-cache >/dev/null || gtk-update-icon-cache -f -t "$dir"'
+        })
+
+    // Qt reads the icon theme once, when the bar starts, so a Themis installed
+    // since shows only after a restart. Set from the first look.
+    property bool themisAtStart: true
+
     readonly property var programs: [
-        "blueman-manager", "brightnessctl", "btop", "checkupdates", "ddcutil", "fd", "gnome-disks", "hyprsunset",
+        "blueman-manager", "brightnessctl", "btop", "checkupdates", "ddcutil", "fd", "git", "gnome-disks", "hyprsunset",
         "nm-connection-editor", "notify-send", "pacman", "powerprofilesctl", "python3", "qalc", "rg", ...root.terminals, Settings.values.terminal ?? "",
         Settings.program(Settings.networkCommand), Settings.program(Settings.bluetoothCommand), Settings.program(Settings.disksCommand),
         Settings.program(Settings.batteryCommand), Settings.program(Settings.monitorCommand)
@@ -106,10 +119,21 @@ Singleton {
         return root.labels[name] ?? (source && !source.includes("/") ? source : name);
     }
 
+    // Whether Install can get it: by its script, or as a package.
+    function installable(name: string): bool {
+        if (name in root.scripts)
+            return root.hasTerminal && root.has("git");
+        const source = root.source(name);
+        return source !== "" && !source.includes("/") && root.canInstall;
+    }
+
     // What a feature lacks, as a rich-text line: "Weather needs python.", and
-    // a link that installs it, or opens the page of what is no package.
+    // a link that installs it, or opens the page of what Install cannot get.
     // Empty when nothing is missing. Grey links, as every UI link is.
     function needs(feature: string, names: var, linkColor: string): string {
+        const link = (href, text) => ` <a href="${href}" style="color: ${linkColor}">${text}</a>`;
+        if (names.includes("themis") && root.has("themis") && !root.themisAtStart)
+            return root.label("themis") + " shows after the bar restarts." + link("restart", "Restart");
         const lacking = root.missing(names);
         if (lacking.length === 0)
             return "";
@@ -117,9 +141,7 @@ Singleton {
         const list = lacking.map(name => escape(root.label(name)));
         const words = (feature ? feature + " needs " : "Needs ") + (list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0]) + ".";
         const pages = lacking.map(root.source).filter(src => src.includes("/"));
-        const packages = lacking.every(name => root.source(name) !== "" && !root.source(name).includes("/"));
-        const link = (href, text) => ` <a href="${href}" style="color: ${linkColor}">${text}</a>`;
-        if (packages && root.canInstall)
+        if (lacking.every(root.installable))
             return words + link("install", "Install");
         if (pages.length === 1 && lacking.length === 1)
             return words + link(pages[0], "Get");
@@ -130,15 +152,20 @@ Singleton {
     function follow(link: string, names: var): void {
         if (link === "install")
             root.install(names);
+        else if (link === "restart")
+            restarter.running = true;
         else
             Qt.openUrlExternally(link);
     }
 
     function install(names: var): void {
-        const packages = root.missing(names).map(root.source).filter(src => src !== "" && !src.includes("/"));
-        if (packages.length === 0 || !root.canInstall || installer.running)
+        const lacking = root.missing(names).filter(root.installable);
+        if (lacking.length === 0 || installer.running)
             return;
-        installer.command = Settings.inTerminal(["sh", "-c", root.installCommand + ' "$@"', "sh", ...packages], "Install (floating)", true);
+        const scripts = lacking.filter(name => name in root.scripts).map(name => root.scripts[name]);
+        const packages = lacking.filter(name => !(name in root.scripts)).map(root.source);
+        const lines = [...scripts, ...(packages.length > 0 ? [root.installCommand + ' "$@"'] : [])];
+        installer.command = Settings.inTerminal(["sh", "-c", lines.join("\n"), "sh", ...packages], "Install (floating)", true);
         installer.running = true;
     }
 
@@ -154,7 +181,12 @@ Singleton {
             done
             true', "sh"]
         stdout: StdioCollector {
-            onStreamFinished: root.found = text.split("\n").filter(line => line !== "")
+            onStreamFinished: {
+                const found = text.split("\n").filter(line => line !== "");
+                if (root.found === null)
+                    root.themisAtStart = found.includes("themis");
+                root.found = found;
+            }
         }
     }
 
@@ -164,5 +196,18 @@ Singleton {
         id: installer
 
         onExited: root.refresh()
+    }
+
+    // Restart: Hyprland starts the bar again (start_bar in hypr/dewdrop.lua,
+    // which waits for this one to go), and then this one quits. Without
+    // start_bar, it stays up.
+    Process {
+        id: restarter
+
+        command: ["hyprctl", "dispatch", "start_bar()"]
+        onExited: code => {
+            if (code === 0)
+                Qt.quit();
+        }
     }
 }

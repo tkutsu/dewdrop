@@ -675,9 +675,10 @@ OverlayWindow {
                         ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : [])
                     ]
                 },
-                // Only while it is missing: the bar asks for Themis by name
-                // (shell.qml), and falls back to plain icons without it.
-                ...(Tools.has("themis") ? [] : [{
+                // Only until the bar shows it: the bar asks for Themis by name
+                // (shell.qml), and falls back to plain icons without it. One
+                // installed since the bar started waits for a restart.
+                ...(Tools.has("themis") && Tools.themisAtStart ? [] : [{
                     title: "Icons",
                     rows: [
                         { type: "info", id: "themis", title: "App Icons", needs: { feature: "The bar's monochrome look", programs: ["themis"] } }

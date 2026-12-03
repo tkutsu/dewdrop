@@ -56,10 +56,11 @@ You also need a terminal. Dewdrop uses kitty, foot, alacritty or ghostty, whiche
 
 ### 2. Get Dewdrop
 
-Move any other config in `~/.config/quickshell` aside first.
+Move any other config in `~/.config/quickshell` aside first. The second line installs [Themis Icons](https://github.com/tkutsu/themis-icons), the monochrome app icons the bar is drawn around:
 
 ```sh
 git clone https://github.com/tkutsu/dewdrop ~/.config/quickshell
+git clone --depth 1 https://github.com/tkutsu/themis-icons ~/.local/share/icons/themis
 ```
 
 ### 3. Connect It To Hyprland
@@ -91,7 +92,7 @@ If the bar ever stops on its own, Hyprland says so, and Super+Ctrl+Alt+V starts 
 
 Middle-click the search button in the bar to choose modules, your wallpaper and default apps. Your changes go to `settings.json`, which reloads on save; [the default settings](settings.default.json) explain each option.
 
-For the monochrome app icons in the GIFs, install [Themis Icons](https://github.com/tkutsu/themis-icons), or set another theme in the icon-theme pragma in `shell.qml`.
+To use another icon theme in the bar, set its name in the icon-theme pragma in `shell.qml`. Without Themis, Settings > Appearance offers to install it.
 
 File search, the calculator, clipboard history and a few other features need their own tools, and Mail, Tasks, Calendar and YouTube need your own Google OAuth client. The [setup guide](docs/setup.md) covers [those dependencies](docs/setup.md#optional-features), [Google sign-in](docs/setup.md#google-setup) and [the launcher](docs/setup.md#launcher-reference). [Android phone alarms](docs/automate-setup.md) have their own tutorial.
 
