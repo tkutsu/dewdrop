@@ -471,7 +471,19 @@ OverlayWindow {
             ]
         },
         { title: "Network", rows: [root.helperRow("networkCommand", "")] },
-        { title: "System", rows: [root.helperRow("monitorCommand", "Runs in the terminal.")] },
+        {
+            // Ranges that cannot cross, so neither slider has to push the
+            // other along.
+            title: "System",
+            text: "The thermometer is empty at Minimum and full at Maximum. Past Maximum it turns the warning colour and leaves the drawer.",
+            rows: [
+                { type: "slider", id: "thermometerMin", title: "Minimum", keywords: "temperature thermometer cpu scale cool",
+                    from: 20, to: 60, step: 5, format: v => v + "°", get: () => Settings.thermometerMin, set: v => Settings.set("thermometerMin", v) },
+                { type: "slider", id: "thermometerMax", title: "Maximum", keywords: "temperature thermometer cpu scale hot warning",
+                    from: 65, to: 100, step: 5, format: v => v + "°", get: () => Settings.thermometerMax, set: v => Settings.set("thermometerMax", v) },
+                root.helperRow("monitorCommand", "Runs in the terminal.")
+            ]
+        },
         {
             // The switch is these two buttons' alone, so it sits with them
             // and names them.

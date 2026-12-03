@@ -98,6 +98,10 @@ Singleton {
     readonly property int displayOffMinutes: root.minutes(root.values.displayOffMinutes)
     readonly property int sleepMinutes: root.minutes(root.values.sleepMinutes)
     readonly property string monitorCommand: (root.values.monitorCommand ?? "").trim()
+    // The thermometer's scale in °C (services/Sys.qml): empty at the minimum,
+    // full at the maximum, a warning past it. Kept at least five apart.
+    readonly property int thermometerMin: Math.round(Number(root.values.thermometerMin) || 35)
+    readonly property int thermometerMax: Math.max(root.thermometerMin + 5, Math.round(Number(root.values.thermometerMax) || 85))
     readonly property string fileSearchIgnore: root.expand(root.values.fileSearchIgnore ?? "")
     readonly property var hiddenApps: root.values.hiddenApps ?? []
     readonly property bool showDesktopActions: root.values.showDesktopActions === true

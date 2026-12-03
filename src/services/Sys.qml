@@ -84,9 +84,10 @@ Singleton {
     //
     // The bottom is not zero: nothing here is ever cold, and a column that
     // spends its first third on temperatures the machine never sees is a third
-    // of the tube wasted.
-    readonly property real coolTemp: 35
-    readonly property real hotTemp: 85
+    // of the tube wasted. Both ends are settings, 35 and 85 by default, since
+    // how warm is normal depends on the machine.
+    readonly property real coolTemp: Settings.thermometerMin
+    readonly property real hotTemp: Settings.thermometerMax
     readonly property real gauge: (temp - coolTemp) / (hotTemp - coolTemp)
 
     // How far up the tube the mercury stands: one step per row of the ball in

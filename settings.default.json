@@ -216,6 +216,12 @@
     "batteryCommand": "gnome-power-statistics",
     "monitorCommand": "btop",
 
+    // The System thermometer's scale in °C: empty at the minimum, full at the
+    // maximum. Past the maximum it turns the warning colour and comes out of
+    // the drawer. The maximum stays at least five above the minimum.
+    "thermometerMin": 35,
+    "thermometerMax": 85,
+
     // For the launcher's files. Empty: $EDITOR, or nvim without one.
     "editor": "",
 
