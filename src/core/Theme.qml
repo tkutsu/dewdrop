@@ -773,6 +773,12 @@ Singleton {
     // second, which the roll runs 1.45 times over while its spring settles
     // — 725 ms, inside the second before the timer's next figure.
     readonly property int rollMs: 500
+    // An icon turning into its near twin (the box opening, the bulb
+    // lighting) dissolves in place instead (RollingGlyph.twins): the
+    // new face comes up over the first half, the old one goes over the
+    // second, so the strokes they share hold still and only the part
+    // that differs changes.
+    readonly property int twinMs: 300
 
     // How long the launcher takes to open out from its centre line, and to
     // fold back into it. Shorter than fadeMs on purpose: this animation is in

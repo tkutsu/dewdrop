@@ -21,12 +21,13 @@ BarItem {
     trimRight: 2
 
     // One slot for both bulbs, so the narrower dim one cannot resize the bar.
-    // Switching rolls one bulb out and the other in.
+    // Switching lights the bulb where it stands (RollingGlyph.twins).
     RollingGlyph {
         Layout.fillHeight: true
         text: NightMode.icon
         kind: NightMode.icon
         alternates: [Theme.glyph.nightOn, Theme.glyph.nightOff]
+        twins: alternates
         fontSize: Theme.glyphSize - 1
         nudge: -1
     }

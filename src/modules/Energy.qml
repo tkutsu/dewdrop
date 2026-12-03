@@ -24,6 +24,9 @@ BarItem {
         text: !Energy.battery ? Theme.glyph.plug
             : (Energy.plugged ? Theme.glyph.batteryCharging : Theme.glyph.battery)[Math.round(Energy.percent / 10)]
         kind: !Energy.battery ? "mains" : Energy.plugged ? "plugged" : "battery"
+        // The bolt comes and goes on the battery where it stands; the plug
+        // and the battery are two pictures, and roll.
+        twins: ["battery", "plugged"]
         // Every level, charging or not, in one width, so the pill does not
         // twitch as the battery runs down or the plug goes in.
         alternates: [Theme.glyph.plug].concat(Theme.glyph.battery, Theme.glyph.batteryCharging)

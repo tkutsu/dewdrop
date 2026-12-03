@@ -11,6 +11,8 @@ Item {
     property int glyphSize: Theme.glyphSize
     // Every glyph the icon can turn into, which it keeps room for (Glyph.alternates).
     property alias alternates: icon.alternates
+    // Faces that dissolve into each other rather than roll (RollingGlyph.twins).
+    property alias twins: icon.twins
     property string badge: ""
     property bool dot: false
     // Passed through for the handful of glyphs whose ink box misreports.

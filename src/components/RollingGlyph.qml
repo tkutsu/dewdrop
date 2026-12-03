@@ -9,7 +9,8 @@ import "RollingSpring.js" as Spring
 // kind rolls (muted, plugged in, switched on), and a change within one (the
 // next volume step, a battery tenth) swaps in place, so a roll stays news.
 // Striking the icon through, or lifting the slash off it, never rolls: the
-// slash draws across it instead (Glyph.strike).
+// slash draws across it instead (Glyph.strike). Nor does turning into a
+// near twin (`twins`): the two faces dissolve where they stand.
 Item {
     id: root
 
@@ -25,7 +26,14 @@ Item {
     // What the icon says, as against how it draws it; "" rolls every change.
     property string kind: ""
     property string shownKind: ""
-    readonly property bool rolling: roll.running
+    // Kinds drawn as one picture with a part changed (the box shut and
+    // open, the bulb dim and lit): a change between two of them dissolves
+    // in place (Theme.twinMs), since the faces already differ by just that
+    // part and a roll would move what they share. Anything else rolls.
+    property var twins: []
+    // Changing face, by either: rolling over or dissolving.
+    readonly property bool rolling: roll.running || fade.running
+    readonly property bool fading: fade.running
     // Rolling, or about to: a change waits a tick for its kind, or a
     // moment for typing to stop, before it rolls.
     readonly property bool changing: rolling || rekeying.running || debounce.running
@@ -33,11 +41,14 @@ Item {
     property string shown: ""
     property string was: ""
     property real s: 1.45
+    // How far a dissolve has gone, 0 to 1.
+    property real d: 1
     readonly property bool reduceMotion: Theme.reduceMotion
-    readonly property real b: rolling ? Spring.damped(s, 0.54, 1) : 1
-    readonly property real g: rolling ? Spring.damped(s, 1, 0.65) : 1
-    readonly property real f: rolling ? Spring.damped(s, 0.85, 0.74) : 1
-    readonly property real o: rolling ? Spring.damped(s, 1, 0.46) : 1
+    readonly property bool _rolls: roll.running
+    readonly property real b: _rolls ? Spring.damped(s, 0.54, 1) : 1
+    readonly property real g: _rolls ? Spring.damped(s, 1, 0.65) : 1
+    readonly property real f: _rolls ? Spring.damped(s, 0.85, 0.74) : 1
+    readonly property real o: _rolls ? Spring.damped(s, 1, 0.46) : 1
     readonly property real travel: -0.34 * metrics.height
 
     implicitWidth: now.implicitWidth
@@ -57,6 +68,7 @@ Item {
     function settle() {
         debounce.stop();
         roll.stop();
+        fade.stop();
         root.shown = root.text;
         root.shownKind = root.kind;
         root.was = "";
@@ -80,10 +92,16 @@ Item {
             root.settle();
             return;
         }
+        const twin = root.kind !== "" && root.twins.includes(root.kind) && root.twins.includes(root.shownKind);
+        roll.stop();
+        fade.stop();
         root.was = root.shown;
         root.shown = root.text;
         root.shownKind = root.kind;
-        roll.restart();
+        if (twin)
+            fade.restart();
+        else
+            roll.restart();
     }
 
     // A keyed icon decides once both bindings have moved: the text and the
@@ -139,6 +157,16 @@ Item {
         duration: Theme.rollMs * 1.45
     }
 
+    NumberAnimation {
+        id: fade
+        target: root
+        property: "d"
+        from: 0
+        to: 1
+        duration: Theme.twinMs
+        easing.type: Easing.InOutQuad
+    }
+
     Glyph {
         id: now
         width: root.width
@@ -151,7 +179,7 @@ Item {
         color: root.color
         y: -root.travel * (1 - root.b)
         scale: 0.4 + 0.6 * root.g
-        opacity: root.g
+        opacity: root.fading ? Math.min(1, 2 * root.d) : root.g
         readonly property real blur: 1 - root.f
         layer.enabled: blur > 0.02
         layer.smooth: true
@@ -173,10 +201,10 @@ Item {
         nudge: root.nudge
         color: root.color
         visible: root.rolling
-        y: root.travel * root.b
-        scale: 1 - 0.6 * root.g
-        opacity: 1 - root.g
-        layer.enabled: visible && root.o > 0.02
+        y: root.fading ? 0 : root.travel * root.b
+        scale: root.fading ? 1 : 1 - 0.6 * root.g
+        opacity: root.fading ? Math.min(1, 2 * (1 - root.d)) : 1 - root.g
+        layer.enabled: visible && !root.fading && root.o > 0.02
         layer.smooth: true
         layer.effect: MultiEffect {
             blurEnabled: true

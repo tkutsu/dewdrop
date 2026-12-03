@@ -50,6 +50,9 @@ BarItem {
         Layout.fillHeight: true
         text: Network.icon
         kind: Network.wiredUp ? "wired" : Network.wifiOn ? "wifi" : "off"
+        // The arcs fade where they stand as the radio goes off; the cable
+        // is another picture, and rolls.
+        twins: ["wifi", "off"]
         alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]
         fontSize: Theme.trayGlyphSize
         nudge: root.cone ? -1 : 0

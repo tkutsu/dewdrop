@@ -43,6 +43,8 @@ BarItem {
         text: Bluetooth.icon
         kind: Bluetooth.icon
         alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]
+        // The connected dots come and go on the rune where it stands.
+        twins: alternates
         fontSize: Theme.trayGlyphSize
     }
 

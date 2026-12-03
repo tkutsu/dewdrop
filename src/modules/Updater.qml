@@ -32,13 +32,15 @@ BarItem {
         }
     }
 
-    // The box rolls open as the last update goes in, and the module leaves
-    // once it has (BarItem waits for the roll).
+    // The box opens where it stands as the last update goes in
+    // (RollingGlyph.twins), and the module leaves once it has (BarItem
+    // waits for it).
     BadgedGlyph {
         Layout.fillHeight: true
         glyph: Updates.icon
         kind: Updates.icon
         alternates: [Theme.glyph.update, Theme.glyph.upToDate]
+        twins: alternates
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeShown("updater") ? Updates.label : ""
         dot: Settings.badgeDot(root.containsMouse)
