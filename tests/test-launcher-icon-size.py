@@ -98,6 +98,7 @@ QtObject {
     property int barHeight: 30
     property int fadeMs: 0
     property int rollMs: 100
+    property int twinMs: 100
     property bool reduceMotion: false
     property var smooth: ({ spring: 8, damping: 0.6 })
     property var snappy: ({ spring: 9, damping: 0.45 })
@@ -109,6 +110,7 @@ QtObject {
     function panel(name) { return "file://" + Quickshell.shellPath("assets/icons/" + name + ".svg"); }
     function slashed(face) { return "slash:" + face; }
     function unslashed(glyph) { return glyph.startsWith("slash:") ? glyph.slice(6) : glyph; }
+    function strikeFace(glyph) { const face = unslashed(glyph); return face.startsWith("wifi:") ? "wifi:" : face; }
     property var glyph: ({ENTRIES})
 }
 '''.replace("ENTRIES", ",\n".join(entries)))

@@ -63,6 +63,16 @@ ShellRoot {
             alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]
         }
 
+        // As the Network module keys it: the radio going off changes the
+        // strength under the slash and the kind together.
+        RollingGlyph {
+            id: wifi
+            x: 160; y: 200
+            text: Theme.glyph.wifiStrength[4]
+            kind: "wifi"
+            alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]
+        }
+
         TestCase {
             id: test
             when: false
@@ -141,6 +151,13 @@ ShellRoot {
             });
             step(40, () => {
                 test.check(rolled.rolling, 'Another face still rolls');
+                wifi.text = Theme.glyph.wifiOff;
+                wifi.kind = "off";
+            });
+            step(200, () => {
+                test.check(!wifi.rolling, 'Turning the Wi-Fi radio off does not roll');
+                const now = wifi.children.find(child => child.text === Theme.glyph.wifiOff);
+                test.check(now && now.strike > 0.05 && now.strike < 0.98, 'The fan draws its slash: ' + (now && now.strike));
                 console.log('PASS: slash draws in place');
             });
             runner.interval = steps[0].after;

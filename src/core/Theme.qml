@@ -859,6 +859,13 @@ Singleton {
     function unslashed(glyph: string): string {
         return glyph.startsWith("slash:") ? glyph.slice(6) : glyph;
     }
+    // What the slash draws across, for whether it can draw on in place: the
+    // face, or for the Wi-Fi fan every strength of it, so the radio going
+    // off dims the arcs where they stand while the slash draws over them.
+    function strikeFace(glyph: string): string {
+        const face = unslashed(glyph);
+        return face.startsWith("wifi:") ? "wifi:" : face;
+    }
 
     readonly property var glyph: ({
         warning: "\u{f002a}",         // nf-md-alert_outline
@@ -957,8 +964,9 @@ Singleton {
         // a percentage would suggest. wifiStrength[0] keeps the dot lit even
         // without signal; the arcs light as the signal rises.
         wifiStrength: [0, 1, 2, 3, 4].map(n => "wifi:" + n),
-        // The dot and arcs are all faint when the Wi-Fi radio is disabled.
-        wifiOff: "wifi:off",
+        // The dot and arcs are all faint when the Wi-Fi radio is disabled,
+        // and struck through.
+        wifiOff: slashed("wifi:off"),
         wired: "\u{f0200}",
         // Mullvad, whose own icon is a solid padlock filling its box with a
         // status dot on it. The same outlined hand as the cone: shut while the

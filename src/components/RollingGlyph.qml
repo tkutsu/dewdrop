@@ -88,7 +88,7 @@ Item {
         // The same face struck through, or its slash lifted, says only
         // that: the slash draws across the face where it stands
         // (Glyph.strike) rather than the icon rolling for another.
-        if (Theme.unslashed(root.text) === Theme.unslashed(root.shown)) {
+        if (Theme.strikeFace(root.text) === Theme.strikeFace(root.shown)) {
             root.settle();
             return;
         }
