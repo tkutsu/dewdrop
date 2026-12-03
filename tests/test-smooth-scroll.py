@@ -133,11 +133,6 @@ ShellRoot {
             mouseWheel(controls, 250, 180, 0, 120);
             wait(400);
             check(controls.contentY === 0, "scroll stops at the top without overshooting");
-            Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-            mouseWheel(controls, 250, 180, 0, -120);
-            check(controls.contentY === 120, "reduce motion scrolls immediately");
-            wait(300);
-            check(controls.contentY === 120, "reduce motion leaves no pending animation");
             console.log("PASS: smooth scrolling");
         }
     }

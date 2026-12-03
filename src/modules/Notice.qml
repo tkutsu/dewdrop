@@ -89,7 +89,7 @@ BarItem {
     Behavior on senderInk {
         onTargetValueChanged: {
             const entering = targetValue === 1;
-            senderPause.duration = entering && !Theme.reduceMotion ? Theme.moduleOpenMs - Theme.moduleEnterMs : 0;
+            senderPause.duration = entering ? Theme.moduleOpenMs - Theme.moduleEnterMs : 0;
             senderTween.duration = entering ? Theme.moduleEnterMs : Theme.moduleExitMs;
             senderTween.easing.type = entering ? Easing.OutCubic : Easing.InOutCubic;
         }

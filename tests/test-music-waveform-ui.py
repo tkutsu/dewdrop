@@ -93,10 +93,6 @@ ShellRoot {
                 check(source.bass===0 && source.mid===0 && source.treble===0,"seeking beyond audio clears the reaction");
                 Mpd.elapsed=30;Mpd.playbackSampledAt=Date.now();wait(50);
                 check(source.treble>0.8,"seeking back restores the correct reaction immediately");
-                Settings.set("reduceMotion",true);wait(50);
-                check(source.bass===0 && source.mid===0 && source.treble===0
-                    && barHeight(Math.floor(ripple.width/3)-3)===quietHeight,"Reduce motion stops audio reactions");
-                Settings.set("reduceMotion",false);wait(50);
                 Mpd.state="pause";wait(250);
                 check(source.bass===0 && source.mid===0 && source.treble===0,"pausing settles all reaction bands");
                 const previous=JSON.stringify(source.samples);
@@ -132,9 +128,6 @@ ShellRoot {
                 Mpd.file="b.wav";wait(60);Mpd.file="c.wav";wait(450);
                 check(source.loaded.endsWith("c.wav") && source.samples.every(value=>value===0.65) && source.reactions[0][0]===0.8,
                     "returning to the displayed song retains its waveform and reactions");
-                Settings.set("reduceMotion",true);wait(30);
-                ripple.replaceSamples(Array(256).fill(0.4));
-                check(ripple.blend===1 && slider.waving,"Reduce motion replaces the waveform without animation or blanking");
 
                 const samples=JSON.stringify(source.samples), reactions=JSON.stringify(source.reactions), loaded=source.loaded;
                 decodeLog.reload();

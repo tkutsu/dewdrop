@@ -10,9 +10,8 @@ import qs.src.core
 // Appear Up and Disappear Down, only quieter: in, it fades in drifting up
 // the last two pixels to its line; out, it fades sinking back. Growing it
 // from nothing did not read, on three pixels; the modules' four-pixel sink
-// started it at the pill's edge and read as a jump. Under Reduce motion it
-// only fades. `grow` is how far in it is, for the gap it cuts in the icon
-// (DotCut), which rises with it.
+// started it at the pill's edge and read as a jump. `grow` is how far in it
+// is, for the gap it cuts in the icon (DotCut), which rises with it.
 Rectangle {
     id: root
 
@@ -40,8 +39,8 @@ Rectangle {
         to: 1
         // The popup's own curve (Popup), Apple's decelerate: close to a
         // spring with no bounce, gentle off the mark and long to settle.
-        duration: Theme.reduceMotion ? 150 : 500
-        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.BezierSpline
+        duration: 500
+        easing.type: Easing.BezierSpline
         easing.bezierCurve: [0.2, 0, 0.2, 1, 1, 1]
     }
     // Out with the popup, in its exit's time.
@@ -50,14 +49,14 @@ Rectangle {
         target: root
         property: "grow"
         to: 0
-        duration: Theme.reduceMotion ? 150 : 160
-        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InOutQuad
+        duration: 160
+        easing.type: Easing.InOutQuad
     }
 
     // How far below its line it is, gone as it comes in. Not rounded, so
     // the drift glides rather than steps; at rest it is whole.
     readonly property real rise: 2
-    readonly property real drop: Theme.reduceMotion ? 0 : root.rise * (1 - Math.max(0, Math.min(1, root.grow)))
+    readonly property real drop: root.rise * (1 - Math.max(0, Math.min(1, root.grow)))
 
     // Under ink an even number of pixels across, the middle falls between
     // two pixels and the dot leans half a pixel right of it. A four-pixel

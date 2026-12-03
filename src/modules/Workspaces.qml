@@ -816,7 +816,6 @@ BarItem {
                             text: "\u25cb"
                             fontSize: Theme.textSize
                             color: Theme.fg
-                            opacity: emptyBounce.running ? emptyBounce.fade : button.ink
 
                             transform: Translate { y: emptyBounce.offset }
                         }

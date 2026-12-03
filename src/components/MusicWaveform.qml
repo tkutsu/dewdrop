@@ -25,7 +25,7 @@ Scope {
         target: root
         properties: "bass,mid,treble"
         to: 0
-        duration: Theme.reduceMotion ? 0 : Theme.fadeMs
+        duration: Theme.fadeMs
         easing.type: Easing.OutQuad
     }
 

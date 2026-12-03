@@ -209,10 +209,7 @@ ShellRoot {
                 check(desktop.wantedColor === '' && desktop.wantedPath !== '', 'an image replaces the flat colour');
                 Wallpaper.setColor('#8090a0');
                 Wallpaper.setParallax(true);
-                Settings.reduceMotion = true;
-                check(!desktop.parallax && desktop.wantedZoom === 1, 'reduce motion turns parallax off');
-                Settings.reduceMotion = false;
-                check(desktop.parallax && desktop.wantedZoom > 1, 'parallax returns with motion');
+                check(desktop.parallax && desktop.wantedZoom > 1, 'parallax zooms the picture');
                 wait(150);
                 console.log('PASS: workspace pan, compaction, wrapping, glass sampling, crossfades and flat colours');
             }
@@ -436,7 +433,6 @@ QtObject {
     property real wallpaperParallaxZoom: 1.08
     readonly property string font: 'Sans'
     readonly property string monoFont: 'Monospace'
-    property bool reduceMotion: false
     property bool reduceTransparency: false
     function set(key, value) { this[key] = value; }
     function inTerminal(command) { return command; }

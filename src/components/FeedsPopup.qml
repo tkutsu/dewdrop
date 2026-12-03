@@ -78,7 +78,7 @@ Popup {
         root.headerOffset = 0;
         root.headerExpansion = 1;
         root.movingSection = "";
-        if (Settings.reduceMotion || !root.visible || root.dismissWhenEmpty) {
+        if (!root.visible || root.dismissWhenEmpty) {
             root.moveSectionLast(root.requestedSection);
             root.shownSection = root.requestedSection;
             root.sectionOpacity = 1;
@@ -610,7 +610,7 @@ Popup {
 
             Behavior on rotation {
                 NumberAnimation {
-                    duration: Settings.reduceMotion ? 0 : root.sectionFoldMs
+                    duration: root.sectionFoldMs
                     easing.type: Easing.InOutCubic
                 }
             }

@@ -195,14 +195,6 @@ ShellRoot {
             peek.dot = true;
             tryVerify(() => disc.morph === 0, 2000);
 
-            Settings.user = {reduceMotion: true};
-            peek.dot = false;
-            wait(Theme.badgePeekMs + 30);
-            check(disc.morph === 1 && digits.opacity > 0 && digits.opacity < 1, "under Reduce motion the size changes in place and the figures fade in");
-            peek.dot = true;
-            count.shown = false;
-            wait(60);
-            check(count.children[0].scale === 1 && count.children[0].opacity < 1, "under Reduce motion a badge only fades");
             console.log("DONE");
             Qt.quit();
         }

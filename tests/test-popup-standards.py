@@ -60,7 +60,7 @@ Item {
     readonly property int shadowSide: 0
     readonly property int shadowTop: 0
     readonly property bool opened: true
-    readonly property bool animateContents: !Theme.reduceMotion
+    readonly property bool animateContents: true
     readonly property bool hovered: false
     readonly property int exitMs: 0
     readonly property point windowOnScreen: Qt.point(0, 0)

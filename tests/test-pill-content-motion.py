@@ -65,10 +65,6 @@ ShellRoot {
                     capture.index++;
                     if (capture.index < capture.frames.length) capture.shot();
                     else {
-                        Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-                        control.reveal = 0.9;
-                        if (pill.contentZoom !== 1 || pill.contentBlur !== 0)
-                            console.log("FAIL: Reduce motion still scales or blurs the contents");
                         Qt.quit();
                     }
                 })

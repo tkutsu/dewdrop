@@ -151,9 +151,6 @@ ShellRoot {
         listening.liveState = PwLinkState.Active;
         check(Privacy.listening && !recording.stowed, "resuming the same capture reveals the pill");
         check(recording.testPulse.running, "an active recording pulses with normal motion");
-        Settings.user = {reduceMotion: true};
-        check(!recording.testPulse.running && recording.testDot.opacity === 1, "Reduce motion stops the recording pulse at full opacity");
-        Settings.user = {};
         check(recording.testPulse.running, "restoring motion resumes the active recording pulse");
         links([]);
         check(!Privacy.active && recording.stowed, "ending a capture stows the pill");
@@ -247,9 +244,6 @@ ShellRoot {
         volume.moved(0);
         check(!Privacy.recording && !micRow.testDot.visible, "zero input volume does not count as active recording");
         volume.moved(0.75);
-        Settings.user = {reduceMotion: true};
-        check(micRow.testDot.visible && !micRow.testPulse.running && micRow.testDot.opacity === 1, "the popup recording dot respects Reduce motion");
-        Settings.user = {};
         links([listening, share, shareToo, camera]);
         const currentShare = popup.testShareRows.itemAt(0);
         const stopButton = currentShare.control[currentShare.control.length - 1];
@@ -313,13 +307,11 @@ ShellRoot {
         links([]);
         readiness.wait(Theme.dropMs + 100);
         check(!recordingNote.visible && !recordingNote.popupOpen, "ending a muted capture hides its icon and closes its popup");
-        Settings.user = {reduceMotion: true};
-        links([share]); readiness.wait(Theme.dropMs + 100);
-        check(recording.reveal === 1 && !recordingNote.visible, "active privacy restores with reduced motion");
-        check(recording.testDot.visible && recording.testDot.opacity === 1,
-              "a new screen share shows its dot without restarting, including with reduced motion");
-        links([]); readiness.wait(Theme.dropMs + 100);
-        check(!recordingNote.visible && !recordingPill.visible, "idle privacy stays hidden with reduced motion");
+        links([share]); readiness.wait(Theme.dropMs + 400);
+        check(recording.reveal === 1 && !recordingNote.visible, "active privacy restores");
+        check(recording.testDot.visible, "a new screen share shows its dot");
+        links([]); readiness.wait(Theme.dropMs + 400);
+        check(!recordingNote.visible && !recordingPill.visible, "idle privacy stays hidden");
         console.log("PASS: privacy indicator counts live mics and screen shares only");
     }
 

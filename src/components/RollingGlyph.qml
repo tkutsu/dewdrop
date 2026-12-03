@@ -43,7 +43,6 @@ Item {
     property real s: 1.45
     // How far a dissolve has gone, 0 to 1.
     property real d: 1
-    readonly property bool reduceMotion: Theme.reduceMotion
     readonly property bool _rolls: roll.running
     readonly property real b: _rolls ? Spring.damped(s, 0.54, 1) : 1
     readonly property real g: _rolls ? Spring.damped(s, 1, 0.65) : 1
@@ -64,7 +63,7 @@ Item {
         font.weight: Theme.bodyWeight
     }
 
-    // Hidden icons and reduced motion swap immediately; fresh mounts start still.
+    // Hidden icons swap immediately; fresh mounts start still.
     function settle() {
         debounce.stop();
         roll.stop();
@@ -78,7 +77,7 @@ Item {
     // it, comes and goes with whatever holds it instead. So does the first
     // kind a keyed icon is given, once what it shows is known.
     function change() {
-        if (!root.ready || !root.animate || !root.visible || root.reduceMotion || root.shown === "" || root.text === ""
+        if (!root.ready || !root.animate || !root.visible || root.shown === "" || root.text === ""
                 || (root.kind !== "" && root.shownKind === "")) {
             root.settle();
             return;
@@ -128,7 +127,6 @@ Item {
     }
     onAnimateChanged: if (!animate) settle()
     onVisibleChanged: if (!visible) settle()
-    onReduceMotionChanged: if (reduceMotion) settle()
     Component.onCompleted: {
         root.settle();
         root.ready = true;

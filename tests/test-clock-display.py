@@ -20,7 +20,7 @@ ShellRoot {
     property int phase: 0
     function check(ok, why) { if (!ok) throw Error(why); }
     function display(format, mode, small) {
-        Settings.user = { timeFormat: format, timeCase: mode, smallAmPm: small, reduceMotion: true };
+        Settings.user = { timeFormat: format, timeCase: mode, smallAmPm: small };
         return Settings.clockDisplay(test.stamp);
     }
     FloatingWindow {
@@ -38,7 +38,7 @@ ShellRoot {
         }
     }
     Timer {
-        interval: 150; running: true; repeat: true
+        interval: 1000; running: true; repeat: true
         onTriggered: {
             try {
                 if (test.phase === 0) {

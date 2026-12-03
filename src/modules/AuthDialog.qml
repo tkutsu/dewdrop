@@ -98,8 +98,7 @@ PanelWindow {
             root.reset();
             root.refused = true;
             flushing.restart();
-            if (!Theme.reduceMotion)
-                shake.restart();
+            shake.restart();
         }
 
         // Another prompt in the same conversation (a one-time code after
@@ -262,7 +261,7 @@ PanelWindow {
                 width: column.width
                 height: 32
 
-                // Under Reduce Motion this is all a refusal shows.
+                // The edge flushes as the dialog shakes.
                 SequentialAnimation {
                     id: flushing
 

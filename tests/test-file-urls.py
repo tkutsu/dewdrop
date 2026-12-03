@@ -82,7 +82,7 @@ def main():
         cover.write_bytes(png)
         fallback.write_bytes(png)
         ordinary.write_bytes(png)
-        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string musicDir: ' + json.dumps(str(target) + "/") + '; property string mpdSocket: ""; property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceMotion: false; property bool reduceTransparency: false }')
+        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string musicDir: ' + json.dumps(str(target) + "/") + '; property string mpdSocket: ""; property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceTransparency: false }')
         (target / "src/services/Audio.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool connected: true; function level(value, muted) { return ""; } }')
         (target / "src/components/MpdLink.qml").write_text('import QtQuick\nItem { property string path; property bool active: true; property bool connected: false; signal line(string text); function write(text) {} function wake() {} function dialNow() {} }')
         source = SHELL

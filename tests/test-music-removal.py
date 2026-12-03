@@ -109,12 +109,6 @@ CASES = '''
                 wait(700);
                 check(Mpd.removeCalls === calls && list.itemAtIndex(0).opacity === 1 && list.itemAtIndex(0).height === 22,
                     "refresh during fade cancels the stale removal and restores the row");
-                Settings.set("reduceMotion", true);
-                remove(0);
-                until(() => Mpd.queue.length === 2, "reduced motion removes the track");
-                check(list.height === 44 && popup.departureFade === 0 && popup.departureFold === 0,
-                    "reduced motion skips fade and fold delays");
-                Settings.set("reduceMotion", false);
                 reset(3);
                 Mpd.applyRemovals = false;
                 const unanswered = Mpd.removeCalls;

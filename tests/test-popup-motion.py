@@ -61,9 +61,8 @@ ShellRoot {
                     largest = Math.max(largest, popup.growY);
                 }
                 check(heightDrift < 1, label + " keeps its content height throughout the bounce (drift " + heightDrift + ")");
-                if (!Theme.reduceMotion)
-                    check(smallest < 0.95 && largest > 1.003 && Math.abs(popup.growY - 1) < 0.002,
-                          label + " grows from below full scale, bounces past it, and settles");
+                check(smallest < 0.95 && largest > 1.003 && Math.abs(popup.growY - 1) < 0.002,
+                        label + " grows from below full scale, bounces past it, and settles");
             }
             function stableEntry(label) {
                 owner.togglePopup();
@@ -75,7 +74,7 @@ ShellRoot {
                 check(Math.abs(initial - popup.chromeHeight) < 1,
                       label + " opens at its final content height (" + initial + " -> " + popup.chromeHeight + ")");
                 check(popup.opened && popup.revealProgress === 1, label + " completes the shared fade");
-                check(popup.animateContents === !Theme.reduceMotion, label + " uses the shared content motion policy");
+                check(popup.animateContents, label + " uses the shared content motion policy");
                 return popup;
             }
             function close() {
@@ -120,18 +119,6 @@ ShellRoot {
                 close();
                 Notifications.centreFocus = null;
 
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-                popup = stableEntry("Reduced motion notifications");
-                check(popup.growX === 1 && popup.growY === 1, "reduced motion keeps the shared chrome at full scale");
-                popup.expandedGroup = first.appName;
-                wait(20);
-                const reducedHeight = popup.chromeHeight;
-                wait(300);
-                check(reducedHeight > collapsed && Math.abs(reducedHeight - popup.chromeHeight) < 1,
-                      "reduced motion expands content without a height animation");
-                close();
-
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: false});
                 ordinary.togglePopup(); wait(20);
                 sampleEntry(ordinary.popupItem, "Ordinary popup");
                 check(ordinary.popupItem.animateContents, "ordinary popups share the settled content policy");

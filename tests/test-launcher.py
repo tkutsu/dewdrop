@@ -1011,11 +1011,7 @@ ShellRoot {
             keys.wait(Theme.rollMs * 1.45 + 30);
             check(!searchIcon.rolling && arrivingIcon.y === 0 && arrivingIcon.scale === 1 && arrivingIcon.opacity === 1 && !arrivingIcon.layer.enabled && !departingIcon.visible, "roll settles sharp at its original position");
             input.adopt("/"); keys.wait(190);
-            Settings.reduceMotion = true; keys.wait(20);
-            check(!searchIcon.rolling && searchIcon.shown === Theme.glyph.folder && !departingIcon.visible, "enabling reduced motion stops an active icon roll");
-            input.adopt("#"); keys.wait(170);
-            check(!searchIcon.rolling && searchIcon.shown === Theme.glyph.launcherMusic && arrivingIcon.y === 0, "reduced motion swaps mode icons immediately");
-            Settings.reduceMotion = false;
+            keys.wait(Theme.rollMs * 1.45 + 30);
             input.adopt("2+2"); keys.wait(30);
             Launcher.calcAnswer = {expr: "2+2", text: "4"}; keys.wait(30);
             check(searchIcon.text === Theme.glyph.launcherCalc, "calculator icon stays stable when the answer arrives");
@@ -1098,10 +1094,6 @@ ShellRoot {
             input.adopt("short"); keys.wait(35);
             input.adopt(longText); keys.wait(250);
             check(queryRow.height === queryRow.targetHeight && box.height === box.restHeight, "interrupted resize settles at the latest query height");
-            Settings.reduceMotion = true;
-            input.adopt("short"); keys.wait(20);
-            check(queryRow.height === menu.inputHeight && box.height === box.restHeight, "reduced motion resizes the query immediately");
-            Settings.reduceMotion = false;
             input.adopt(""); keys.wait(250);
             Launcher.hide();
             list.model = [{kind: "info", title: "Hidden result below the compact box"}];
@@ -1310,12 +1302,6 @@ ShellRoot {
             check(menu.expanded && box.height === box.restHeight, "interrupted expansion settles at current intent");
             Launcher.hide(); keys.wait(120); Launcher.show(); keys.wait(400);
             check(!menu.frecencyOpen && box.height === 54 && box.width === 680 && menu.contentAlpha === 1 && menu.exitBlur === 0 && !box.layer.enabled, "reopening during exit restores compact geometry and sharp rendering");
-            Settings.reduceMotion = true;
-            keys.keyClick(Qt.Key_Return); keys.wait(20);
-            check(box.height === box.restHeight && menu.elevation === 1 && menu.rowsReveal === 1, "reduced motion applies geometry immediately");
-            Launcher.hide(); keys.wait(20); Launcher.show(); keys.wait(20);
-            check(menu.widthRatio === 1 && menu.contentAlpha === 1 && box.width === 680 && menu.exitBlur === 0, "reduced motion skips lateral spring and defocus");
-            Settings.reduceMotion = false;
             const closingHeight = box.height;
             const closingCenter = box.y + box.height / 2;
             const closingGlass = box.color.a;
@@ -1386,7 +1372,7 @@ def check_menu(target, env):
     (modules / "PowerVeil.qml").write_text(offscreen(veil))
     (target / "src/core/Theme.qml").write_text((ROOT / "src/core/Theme.qml").read_text())
     settings = target / "src/core/Settings.qml"
-    settings.write_text(settings.read_text().replace("property var disabled:", 'property string font: "Inter"; property string monoFont: "monospace"; property bool reduceMotion: false; property bool reduceTransparency: false; property var disabled:').replace('property string launcherHints: "off"', 'property string launcherHints: "cycle"'))
+    settings.write_text(settings.read_text().replace("property var disabled:", 'property string font: "Inter"; property string monoFont: "monospace"; property bool reduceTransparency: false; property var disabled:').replace('property string launcherHints: "off"', 'property string launcherHints: "cycle"'))
     components = target / "src/components"
     (components / "Rim.qml").write_text((ROOT / "src/components/Rim.qml").read_text())
     (components / "TextCaret.qml").write_text((ROOT / "src/components/TextCaret.qml").read_text())

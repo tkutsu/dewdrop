@@ -80,11 +80,6 @@ ShellRoot {
             || Math.abs((g.iconScale(epsilon) - 1) / epsilon) > 0.02
             || Math.abs((g.iconScale(1 - epsilon) - 1) / epsilon) > 0.02)
             failures.push("icon spring must lift immediately, dip and rebound gently before settling");
-        theme.reduceMotion = true;
-        if (g.lip(0.3, true) !== 0 || g.lip(0.65, false) !== 0 || g.bulge(100, 1, 0.3, true).z !== 0)
-            failures.push("reduced motion still wobbles");
-        if (g.iconScale(0.85) !== 1 || g.iconScale(0.65) !== 1)
-            failures.push("reduced motion still scales icons");
         console.warn(failures.length ? "DROPS FAIL " + failures.slice(0, 5).join(" | ") : "DROPS OK");
     }
 }

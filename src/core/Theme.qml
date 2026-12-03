@@ -642,10 +642,10 @@ Singleton {
     readonly property int moduleCloseMs: 200
     // Keep the icon legible through the shrink; fade only in the last part.
     function moduleOpacity(progress: real): real {
-        return reduceMotion ? progress : Math.min(1, progress / 0.55);
+        return Math.min(1, progress / 0.55);
     }
     function moduleScale(progress: real): real {
-        return reduceMotion ? 1 : 0.8 + 0.2 * progress;
+        return 0.8 + 0.2 * progress;
     }
     // A module coming and going in place (BarItem.inPlace) moves as SF
     // Symbols' Appear Up and Disappear Down: it sinks this far as it shrinks
@@ -660,7 +660,7 @@ Singleton {
     // which never runs past. In-place modules shrink as far.
     readonly property int moduleRetireMs: 150
     function moduleRetireScale(progress: real): real {
-        return reduceMotion ? 1 : 0.7 + 0.3 * progress;
+        return 0.7 + 0.3 * progress;
     }
     readonly property int fadeMs: 200         // transition: 0.2s ease-in-out
     // How long the pointer rests on a module before its dot opens into the
@@ -718,7 +718,7 @@ Singleton {
     // past shut before opening, out before shutting. Small beside the
     // pixels the spring runs past by, and quick, so it reads as the glass
     // loading up rather than as a false start.
-    readonly property real windup: reduceMotion ? 0 : 5
+    readonly property real windup: 5
     readonly property int windupMs: 110
     // How long after the bar starts the drawer folds without the spring
     // (BarItem): long enough for its modules' services to answer, which
@@ -759,15 +759,9 @@ Singleton {
     // Calmed 2026-12-02 from 144 ms, 5.6% at 96 ms and 17% at 128 ms: a
     // quarter slower and about half the overshoot, nearer SwiftUI's own
     // presets without going all the way to their half second.
-    //
-    // Reduce motion (Settings) makes every one of them smooth. The attention
-    // hop, the drawer's wind-up and the wallpaper's parallax stop, and popups
-    // and the launcher open where they stand rather than sliding or wiping
-    // in. Fades stay.
-    readonly property bool reduceMotion: Settings.reduceMotion
     readonly property var smooth: ({ spring: 5, damping: 0.46 })
-    readonly property var snappy: reduceMotion ? smooth : ({ spring: 7, damping: 0.44 })
-    readonly property var bouncy: reduceMotion ? smooth : ({ spring: 3, damping: 0.24 })
+    readonly property var snappy: ({ spring: 7, damping: 0.44 })
+    readonly property var bouncy: ({ spring: 3, damping: 0.24 })
 
     // Figures rolling to their next value (RollingText): half a
     // second, which the roll runs 1.45 times over while its spring settles

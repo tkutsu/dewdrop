@@ -20,8 +20,7 @@ import qs.src.core
 // since on five pixels a big one reads as a twitch; it scales down and fades
 // out on the way, so its going reads as an answer rather than a blink. Not
 // in the first seconds after a start, when every badge on the bar would pop
-// at once. Under Reduce motion it only fades. `grow` is how far in it is,
-// for a gap cut round it to follow.
+// at once. `grow` is how far in it is, for a gap cut round it to follow.
 Item {
     id: root
 
@@ -42,7 +41,7 @@ Item {
         if (!root._settled) {
             root.grow = root.shown ? 1 : 0;
         } else if (root.shown) {
-            enter.from = Theme.reduceMotion ? root.grow : 0;
+            enter.from = 0;
             enter.start();
         } else {
             leave.start();
@@ -54,8 +53,8 @@ Item {
         target: root
         property: "grow"
         to: 1
-        duration: Theme.reduceMotion ? 150 : root.dot ? 300 : 420
-        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.OutBack
+        duration: root.dot ? 300 : 420
+        easing.type: Easing.OutBack
         easing.overshoot: root.dot ? 1.1 : 2.2
     }
     NumberAnimation {
@@ -64,7 +63,7 @@ Item {
         property: "grow"
         to: 0
         duration: 160
-        easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InQuad
+        easing.type: Easing.InQuad
     }
     readonly property bool leaving: leave.running
 
@@ -99,8 +98,7 @@ Item {
     // its gap), so it spends no time as a grey blob. Once the disc is nearly
     // open the figures roll up into it together, as a changing count rolls,
     // on the whole pixels where they will rest. Closing runs the other way:
-    // the figures fade out quickly, then the disc shrinks to the dot. Under
-    // Reduce motion the size changes in place and the figures fade in.
+    // the figures fade out quickly, then the disc shrinks to the dot.
     //
     // Leaving always takes the figures away, whatever step it catches: one
     // that only shut the disc left a figure that had just started standing
@@ -112,7 +110,7 @@ Item {
     property bool _ready: false
     property real morph: _open ? 1 : 0
     Behavior on morph {
-        enabled: root._ready && !Theme.reduceMotion
+        enabled: root._ready
         SpringAnimation {
             spring: Theme.smooth.spring
             damping: Theme.smooth.damping
@@ -152,7 +150,7 @@ Item {
         }
     }
 
-    // The figures roll up from nothing; under Reduce motion they fade in.
+    // The figures roll up from nothing.
     function _reveal(): void {
         hide.stop();
         if (root._legible && label.opacity > 0) {
@@ -162,15 +160,11 @@ Item {
         // Seen before the figures arrive, or they would swap in rather
         // than roll (RollingText rolls only what is on screen).
         label.countsDown = false;
-        if (Theme.reduceMotion)
-            show.start();
-        else
-            label.opacity = 1;
+        label.opacity = 1;
         root._legible = true;
     }
     // The figures go first, and the disc shuts once they are gone.
     function _conceal(): void {
-        show.stop();
         if (label.opacity > 0) {
             hide.start();
         } else {
@@ -179,15 +173,6 @@ Item {
         }
     }
 
-    NumberAnimation {
-        id: show
-        target: label
-        property: "opacity"
-        from: 0
-        to: 1
-        duration: Theme.fadeMs
-        easing.type: Easing.OutQuad
-    }
     NumberAnimation {
         id: hide
         target: label
@@ -221,7 +206,7 @@ Item {
     Item {
         id: body
         anchors.fill: parent
-        scale: Theme.reduceMotion ? 1 : Math.max(0, root.grow)
+        scale: Math.max(0, root.grow)
         opacity: Math.max(0, Math.min(1, root.grow))
 
         Rectangle {

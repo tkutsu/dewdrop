@@ -172,10 +172,6 @@ ShellRoot {
                 check(audio.quiet && Math.abs(audio.opacity - Theme.label2.a) < 0.01,
                     "missing output is quiet and dims the icon even while it remains visible");
                 Audio.connected = true;
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion:true});
-                scroll(-120);test.wait(30);
-                check(hud.open && hud.item.growX === 1 && hud.item.growY === 1,
-                    "mini feedback respects Reduce Motion");
                 console.log("DONE: audio feedback");
             } catch (error) { console.log("FAIL: " + error); }
             Qt.quit();

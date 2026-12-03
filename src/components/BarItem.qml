@@ -193,7 +193,7 @@ ClickArea {
     // An exit held for the icon has not begun: the slot stays open.
     readonly property real reveal: folds
         ? (_landed ? (stowed && !_awaitingIcon ? 0 : 1) : Math.min(1, Math.max(0, _sprung))) : _eased
-    readonly property real overrun: folds && !_centred && !Theme.reduceMotion ? (_sprung - reveal) * _fullWidth : 0
+    readonly property real overrun: folds && !_centred ? (_sprung - reveal) * _fullWidth : 0
     property bool _started: false
     Timer {
         interval: Theme.startMs
@@ -239,9 +239,8 @@ ClickArea {
         // Capture timing before starting; dependent bindings can update after a Behavior fires.
         onTargetValueChanged: {
             const closing = targetValue === 0;
-            slotPause.duration = root.folds && closing && !Theme.reduceMotion ? Theme.moduleExitMs : 0;
-            slotTween.duration = Theme.reduceMotion ? 0 : root.folds
-                ? (closing ? Theme.moduleCloseMs : Theme.moduleOpenMs) : root.foldDuration;
+            slotPause.duration = root.folds && closing ? Theme.moduleExitMs : 0;
+            slotTween.duration = root.folds ? (closing ? Theme.moduleCloseMs : Theme.moduleOpenMs) : root.foldDuration;
             slotTween.easing.type = root.folds ? Easing.InOutCubic : root.foldEasing;
         }
         SequentialAnimation {
@@ -274,7 +273,7 @@ ClickArea {
             root._ink = 1;
         }
     }
-    readonly property real _sink: folds && _centred && !Theme.reduceMotion ? Theme.moduleSink * (1 - _ink) : 0
+    readonly property real _sink: folds && _centred ? Theme.moduleSink * (1 - _ink) : 0
 
     // Leaving in place, a module first lets its icon finish changing face
     // (RollingGlyph.changing): going quiet often turns the icon too (the
@@ -302,7 +301,7 @@ ClickArea {
             exitWait.stop();
             return;
         }
-        if (stowed && _landed && inPlace && folds && _started && !handedOver && !Theme.reduceMotion && visible) {
+        if (stowed && _landed && inPlace && folds && _started && !handedOver && visible) {
             _awaitingIcon = true;
             exitWait.restart();
             return;
@@ -322,10 +321,9 @@ ClickArea {
         _rises = false;
         _ink = _ink;
         const instant = !folds || !_started || handedOver;
-        _springs = !instant && !Theme.reduceMotion;
+        _springs = !instant;
         const rest = stowed ? 0 : 1;
         // Leaving in place from rest, the gap waits for the contents to go.
-        // Under Reduce Motion the gap changes at once and the contents fade.
         if (_sprung === rest)
             _landed = true;
         else if (!_springs || !_centred || !stowed || !settled)
@@ -341,7 +339,7 @@ ClickArea {
             else
                 arrival.start();
         } else {
-            inkPause.duration = stowed || Theme.reduceMotion ? 0 : Theme.moduleOpenMs - Theme.moduleEnterMs;
+            inkPause.duration = stowed ? 0 : Theme.moduleOpenMs - Theme.moduleEnterMs;
             inkTween.to = stowed ? 0 : 1;
             inkTween.duration = !stowed ? Theme.moduleEnterMs : Theme.moduleExitMs;
             inkTween.easing.type = !stowed ? Easing.OutCubic : _centred ? Easing.InQuad : Easing.InOutCubic;
@@ -364,7 +362,7 @@ ClickArea {
     readonly property real _fold: folds ? reveal : 1
 
     visible: here && (reveal > 0 || (folds && _ink > 0))
-    clip: _fold < 1 && !Theme.reduceMotion && !_centred
+    clip: _fold < 1 && !_centred
     // Half the gap on each side with a neighbour. Pill turns these off at
     // the row's ends, where padLeft/padRight carry the pill's padding instead.
     property bool lead: true

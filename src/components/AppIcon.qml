@@ -95,8 +95,6 @@ Item {
         id: artwork
 
         anchors.fill: parent
-        // Under Reduce motion the bounce dims the artwork instead (Bounce.fade).
-        opacity: bounce.fade
         layer.enabled: root.dotShown > 0 || root.cornerDot.width > 0
         layer.textureSize: Qt.size(width * root.detail, height * root.detail)
         layer.effect: CutOut {

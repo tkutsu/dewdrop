@@ -45,8 +45,6 @@ function geometry(theme) {
     // `reveal`. Going in, it is shoved out by the bead and wobbles back.
     // Letting go, it gives a little the other way.
     function lip(reveal, leaving) {
-        if (theme.reduceMotion)
-            return 0;
         const phase = leaving ? (0.38 - reveal) / 0.38 : (reveal - 0.55) / 0.3;
         const c = Math.max(0, Math.min(1, phase));
         // Ease into the impact and taper its rebound to rest without a snap.
@@ -60,7 +58,7 @@ function geometry(theme) {
     // lies from it, as for `drop`.
     function bulge(end, dir, reveal, leaving) {
         const phase = (0.36 - reveal) / 0.12;
-        if (theme.reduceMotion || !leaving || phase <= 0 || phase >= 1)
+        if (!leaving || phase <= 0 || phase >= 1)
             return Qt.vector4d(0, 0, 0, 0);
         const swell = 1.2 * Math.pow(Math.sin(Math.PI * phase), 2);
         if (swell <= 0)
@@ -90,8 +88,6 @@ function geometry(theme) {
 
     // A damped forward spring: lift, dip, smaller rebound, then settle.
     function iconScale(progress) {
-        if (theme.reduceMotion)
-            return 1;
         const c = Math.max(0, Math.min(1, progress));
         return 1 + 0.3 * ease(c / 0.08) * Math.exp(-3 * c) * Math.sin(3 * Math.PI * c)
             * (1 - ease((c - 0.8) / 0.2));

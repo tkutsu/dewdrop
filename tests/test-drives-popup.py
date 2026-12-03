@@ -49,7 +49,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="quickshell-drives-popup-") as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceMotion: false; property bool reduceTransparency: false; property var values: ({}); property string disksCommand: ""; function helper(c, t) { return []; } function program(c) { return ""; } }')
+        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceTransparency: false; property var values: ({}); property string disksCommand: ""; function helper(c, t) { return []; } function program(c) { return ""; } }')
         (target / "src/components/Popup.qml").write_text('import QtQuick\nColumn { property real hPadding: 6; property real vPadding: 6 }')
         (target / "src/services/Drives.qml").write_text('''pragma Singleton
 import QtQuick

@@ -513,7 +513,7 @@ Popup {
                     MusicWaveform {
                         id: waveform
                         active: root.visible && !root.equalizerOpen
-                        playing: root.visible && !root.equalizerOpen && Mpd.state === "play" && !Theme.reduceMotion
+                        playing: root.visible && !root.equalizerOpen && Mpd.state === "play"
                     }
                     // Ten seconds a notch, as on the pill.
                     wheelStep: Mpd.duration > 0 ? 10 / Mpd.duration : 0

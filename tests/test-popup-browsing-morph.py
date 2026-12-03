@@ -118,21 +118,6 @@ ShellRoot {
                 OpenPopup.dismiss(); wait(800);
                 check(recordingMorph.value === 0 && recordingPill.contentOpacity === 1,
                       "closing recording popup restores the pill");
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-                OpenPopup.set(ordinary);
-                browse(countdown);
-                shown(countdownPill, countdown, countdownMorph, "timer with reduced motion");
-                OpenPopup.dismiss(); wait(600);
-                countdown.togglePopup(); wait(150);
-                check(countdownMorph.value === 2 && !countdown.popupItem?.morphRun,
-                      "direct opening with reduced motion still skips animation");
-                OpenPopup.dismiss(); wait(150);
-                check(countdownMorph.value === 0, "reduced motion restores pill immediately");
-                recording.togglePopup(); wait(150);
-                check(recordingMorph.value === 2 && recordingMorph.room === 0 && !recording.popupItem?.morphRun,
-                      "recording skips animation with reduced motion");
-                OpenPopup.dismiss(); wait(150);
-                check(recordingMorph.value === 0 && recordingMorph.room === 1, "reduced motion restores recording immediately");
                 console.log(failures ? "FAILED: popup browsing morph" : "PASS: popup browsing morph complete");
             }
         }

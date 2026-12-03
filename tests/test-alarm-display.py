@@ -41,7 +41,6 @@ ShellRoot {
                     Settings.set("timeFormat", "h:mm AP");
                     Settings.set("timeCase", "lowercase");
                     Settings.set("smallAmPm", true);
-                    Settings.set("reduceMotion", true);
                     Timers._commit([{id: "alarm", kind: "alarm", hour: 20, minute: 5, label: "Dinner", running: true, days: [], endsAt: Timers.now + 86400000}]);
                 } else if (test.phase === 1) {
                     check(pill.shownLabel === "8:05pm" && pill.shownSmallRanges.length === 1, "bar alarm shares formatter and size ranges");

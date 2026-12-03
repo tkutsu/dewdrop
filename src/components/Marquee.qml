@@ -10,7 +10,7 @@ Item {
     property real contentWidth: 0
     property real maxWidth: 0
     property bool hovered: false
-    property bool active: (Settings.scrollMusicTitles || root.hovered) && !Theme.reduceMotion
+    property bool active: Settings.scrollMusicTitles || root.hovered
     property bool paused: false
     readonly property real overflow: Math.max(0, contentWidth - width)
     readonly property bool overflowing: visible && width > 0 && overflow > 0

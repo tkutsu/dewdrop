@@ -128,8 +128,7 @@ Row {
             }
 
             onChChanged: {
-                // Under Reduce motion a figure is swapped rather than rolled.
-                if (rolls(ch) && rolls(shown) && root.visible && !Theme.reduceMotion) {
+                if (rolls(ch) && rolls(shown) && root.visible) {
                     was = shown;
                     shown = ch;
                     roll.restart();

@@ -70,7 +70,7 @@ Popup {
             color: Theme.recording
 
             SequentialAnimation on opacity {
-                running: root.visible && entry.recording && !Theme.reduceMotion
+                running: root.visible && entry.recording
                 loops: Animation.Infinite
                 onRunningChanged: if (!running) statusDot.opacity = 1
                 NumberAnimation { to: 0.4; duration: 900; easing.type: Easing.InOutSine }

@@ -91,9 +91,9 @@ Item {
     // sends a request off (RefreshStamp, RetryButton), so the press always
     // shows. The arrows stand in for whatever the button showed (a warning
     // after a failed fetch) for the whole turn, and only then give way to
-    // the check or warning the request brought. Reduce motion keeps it still.
+    // the check or warning the request brought.
     function spin(): void {
-        if (Theme.reduceMotion || turning.running)
+        if (turning.running)
             return;
         root.turningWarn = root.warn;
         turning.start();

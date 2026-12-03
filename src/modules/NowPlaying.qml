@@ -196,8 +196,8 @@ BarItem {
         Behavior on implicitWidth {
             enabled: root.settled
             NumberAnimation {
-                duration: Theme.reduceMotion ? Theme.turnMs : 640
-                easing.type: Theme.reduceMotion ? Easing.OutCubic : Easing.BezierSpline
+                duration: 640
+                easing.type: Easing.BezierSpline
                 easing.bezierCurve: Theme.mediaTitleCurve
             }
         }

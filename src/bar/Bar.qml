@@ -19,7 +19,6 @@ PanelWindow {
     // to size and the glass's refraction comes up, so the glass condenses
     // in place rather than arriving from anywhere. Nothing came or went, so
     // nothing travels or bounces; the bubble and the drops are for that.
-    // Reduce Motion shows the bar at once.
     //
     // It waits for the wallpaper behind it, which this shell draws too:
     // glass that came up first showed whatever was there before, then went
@@ -48,7 +47,7 @@ PanelWindow {
         property: "materialized"
         from: 0
         to: 1
-        duration: Theme.reduceMotion ? 0 : Theme.materializeMs
+        duration: Theme.materializeMs
         easing.type: Easing.OutCubic
     }
 
@@ -210,8 +209,8 @@ PanelWindow {
         visible: workspaces.pop > 0
         opacity: Math.min(1, 3 * workspaces.pop) * (1 - workspaces.burst * workspaces.burst)
         transform: Scale {
-            readonly property real swing: Theme.reduceMotion ? 0 : workspaces.pop - 1
-            readonly property real swell: Theme.reduceMotion ? 0 : 0.1 * workspaces.burst
+            readonly property real swing: workspaces.pop - 1
+            readonly property real swell: 0.1 * workspaces.burst
             origin.x: leftPill.x + leftPill.width / 2
             origin.y: leftPill.y + leftPill.height / 2
             xScale: 1 + (swing > 0 ? 0.12 : 0.4) * swing + swell
@@ -301,10 +300,10 @@ PanelWindow {
     // Whichever pill is against the clock's left end, whose drop pushes it out.
     readonly property Item clockNeighbour: bar.leftOrder.find(item => item.reveal > 0) ?? bar.leftOrder[bar.leftOrder.length - 1]
     readonly property real clockNeighbourReveal: bar.clockNeighbour === music ? musicPill.dropReveal : bar.clockNeighbour.reveal
-    readonly property real leftLip: Theme.reduceMotion ? 0 : bar.drops.lip(bar.clockNeighbourReveal, bar.clockNeighbour.stowed) * clockPill.recoilStrength
+    readonly property real leftLip: bar.drops.lip(bar.clockNeighbourReveal, bar.clockNeighbour.stowed) * clockPill.recoilStrength
     // Right of the clock it is timers, then alarms, then the notice: only the
     // first one out pushes on the clock's end.
-    readonly property real rightLip: Theme.reduceMotion ? 0 : (bar.drops.lip(countdownPill.dropReveal, countdown.stowed) + (countdown.reveal > 0 ? 0 : bar.drops.lip(alarmPill.dropReveal, alarm.stowed) + (alarm.reveal > 0 ? 0 : bar.drops.lip(noticePill.dropReveal, notice.stowed)))) * clockPill.recoilStrength
+    readonly property real rightLip: (bar.drops.lip(countdownPill.dropReveal, countdown.stowed) + (countdown.reveal > 0 ? 0 : bar.drops.lip(alarmPill.dropReveal, alarm.stowed) + (alarm.reveal > 0 ? 0 : bar.drops.lip(noticePill.dropReveal, notice.stowed)))) * clockPill.recoilStrength
     readonly property vector4d clockGlass: Qt.vector4d(clockPill.x - leftLip, Theme.barInset, clockPill.width + leftLip + rightLip, Theme.barHeight)
 
     Item {
@@ -392,12 +391,11 @@ PanelWindow {
             return (left + right) / 2;
         }
         // Clearing folds the bell without turning its width change into a recoil.
-        animatePosition: !Theme.reduceMotion && (Services.Notifications.list.includes(Services.Notifications.latest)
-            || (!bell.animating && !notice.animating))
+        animatePosition: Services.Notifications.list.includes(Services.Notifications.latest)
+            || (!bell.animating && !notice.animating)
         recoilStrength: 0.35
         // Mirror a leading media slot's displacement through Pill's existing centring motion.
-        centreShift: !Theme.reduceMotion
-            && notice.mergedIcon === bell.keyBox.children[0]
+        centreShift: notice.mergedIcon === bell.keyBox.children[0]
             ? -(bell.width + (bell.visible ? Math.floor(moduleGap / 2) - Theme.pillPad : 0)) : 0
 
         // Privacy: one of the centre pill's own modules, ordered, pinned and

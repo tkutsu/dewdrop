@@ -56,7 +56,7 @@ BarItem {
         // cup is in and still. A switch off drains it the same way before
         // the cup rolls; a turn running out drops at once, a row in minutes.
         property int poured: 0
-        onTargetChanged: if (Theme.reduceMotion || target < poured && (root.active || !root.visible)) poured = target
+        onTargetChanged: if (target < poured && (root.active || !root.visible)) poured = target
 
         readonly property var ink: Ink.boundsOf(Ink.keyOf(Theme.glyphFont, Font.Normal, fontSize, Theme.glyph.idleOn))
         // The base's inside row, under the ink's top: the rim is two rows,
@@ -67,7 +67,7 @@ BarItem {
             interval: 55
             repeat: true
             running: cup.poured !== cup.target && !cup.rolling && root.visible
-            onTriggered: cup.poured = Theme.reduceMotion ? cup.target : cup.poured + Math.sign(cup.target - cup.poured)
+            onTriggered: cup.poured += Math.sign(cup.target - cup.poured)
         }
 
         Item {

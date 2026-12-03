@@ -52,15 +52,10 @@ MouseArea {
             return;
         }
         direction = Math.sign(delta);
-        if (Theme.reduceMotion) {
-            glide.stop();
-            view.contentY = destination;
-        } else {
-            if (!glide.running)
-                offset = view.contentY;
-            glide.to = destination;
-            glide.restart();
-        }
+        if (!glide.running)
+            offset = view.contentY;
+        glide.to = destination;
+        glide.restart();
         wheel.accepted = true;
     }
 

@@ -45,8 +45,7 @@ Row {
                 y: key.rise
             }
 
-            Component.onCompleted: if (!Theme.reduceMotion)
-                arrival.start()
+            Component.onCompleted: arrival.start()
 
             // A short rise that slows a long way out, so it settles rather
             // than stops.

@@ -47,7 +47,6 @@ ShellRoot {
             check(missing.length === 0, "every default preference is reachable (missing: " + missing.join(", ") + ")");
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
             check(sections("Bar") === "Displays|Workspaces", "Bar contains only its short general preferences");
-            check(hits("recoil").includes("reduceMotion"), "search for recoil finds Reduce Motion, which stops it");
             const small = ["Bluetooth", "Disks", "Display", Energy.battery ? "Battery" : "Energy", "Network", "System", "Updates"].sort();
             check(sections("Modules") === ["Module Visibility", "Tray Icons", ...small].join("|"), "modules: where they sit, then the small ones' settings, A to Z: " + sections("Modules"));
             check(sections("Default Apps") === "Default Apps|Other Commands" && sections("Lock Screen") === "Show|Date and Time|Password", "module settings left the shared pages");

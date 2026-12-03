@@ -26,7 +26,7 @@ def main():
         module = target / "qs"
         module.mkdir()
         (module / "qmldir").write_text("module qs\nsingleton Theme 1.0 Theme.qml\nSmoothScroll 1.0 SmoothScroll.qml\n")
-        (module / "Theme.qml").write_text("pragma Singleton\nimport QtQuick\nQtObject { property bool reduceMotion: false }")
+        (module / "Theme.qml").write_text("pragma Singleton\nimport QtQuick\nQtObject {}")
         (module / "SmoothScroll.qml").write_text((ROOT / "src/components/SmoothScroll.qml").read_text().replace("import qs.src.core", "import qs"))
         engine = QQmlEngine()
         engine.addImportPath(str(target))

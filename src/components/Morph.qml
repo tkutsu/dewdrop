@@ -9,7 +9,7 @@ import qs.src.core
 // that before it takes the drop back and springs out to its width.
 //
 // A popover handed over from another one only fades (Popup.moves), leaving
-// its pill in place. Reduce motion skips a direct opening's animation.
+// its pill in place.
 Item {
     id: root
 
@@ -29,11 +29,6 @@ Item {
         if (root.open && OpenPopup.switched) {
             root.value = 0;
             root.room = 1;
-            return;
-        }
-        if (Theme.reduceMotion) {
-            root.value = root.open ? 2 : 0;
-            root.room = root.open ? 0 : 1;
             return;
         }
         if (root.open) {

@@ -134,15 +134,6 @@ ShellRoot {
                 wait(1100);
                 check(Math.abs(popup.chromeItem.height - target) < 0.05,
                     "a second removal retargets and settles");
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-                row.implicitHeight = 400;
-                wait(20);
-                row.implicitHeight = 120;
-                wait(20);
-                check(popup.chromeItem.height === target, "Reduce Motion skips the shrink spring");
-                check(!popup.chromeItem.shaped && popup.chromeItem.sag === 0,
-                    "Reduce Motion keeps the bottom border straight");
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: false});
                 row.implicitHeight = 250;
                 wait(80);
                 popup.requestedVisible = false;

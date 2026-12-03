@@ -175,13 +175,12 @@ PopupWindow {
     property real revealProgress: root.opened ? 1 : 0
     // Content settles at its final size during entry; only the shared chrome moves.
     readonly property bool animateContents: root.opened && root.revealProgress === 1
-        && (!root.morphRun || root.landed) && !Theme.reduceMotion && !root.dismissWhenEmpty
+        && (!root.morphRun || root.landed) && !root.dismissWhenEmpty
     // A popover grows out of its item from 86% of its size on two springs,
     // like gel: the width settles straight in, the height is looser and runs
     // a touch past before it settles. Closing, it shrinks to nine tenths as
-    // it fades. Under Reduce motion a popup only fades: it opens where it
-    // will stand.
-    readonly property bool moves: root.grows && !Theme.reduceMotion && !OpenPopup.switched
+    // it fades.
+    readonly property bool moves: root.grows && !OpenPopup.switched
     property real growX: 1
     property real growY: 1
     property bool springs: false
@@ -244,8 +243,7 @@ PopupWindow {
     // swells into the box, foot first the way a hanging drop does, as the
     // contents blur in. Closing runs back into the drop, which goes back up
     // into the pill. The box is drawn by Drop then, as a Rectangle and a Rim
-    // cannot bend. Under Reduce motion, or handed over from another popup,
-    // it fades like any other.
+    // cannot bend. Handed over from another popup, it fades like any other.
     property bool morphs: false
     // Whether this showing runs the morph, settled as it opens.
     property bool morphRun: false

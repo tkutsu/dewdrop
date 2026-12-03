@@ -30,7 +30,7 @@ Item {
     property real waveAmount: wave ? 1 : 0
     Behavior on waveAmount {
         NumberAnimation {
-            duration: Theme.reduceMotion ? 0 : Theme.fadeMs
+            duration: Theme.fadeMs
             easing.type: Easing.InOutQuad
         }
     }
@@ -90,8 +90,7 @@ Item {
     // --- the bead -----------------------------------------------------------
     // Held, the knob turns into a bead of glass the track shows through, bent
     // hard round its rim (shaders/bead.frag), and back into the knob when let
-    // go. Under Reduce motion it grows without running past; under Reduce
-    // transparency there is no glass, only the knob.
+    // go. Under Reduce transparency there is no glass, only the knob.
     readonly property bool beads: knob && !trackGradient && !Theme.reduceTransparency
     readonly property int knobSize: height - 2
     readonly property int beadSize: 22
@@ -210,7 +209,7 @@ Item {
             property real hoverAmount: hover.hovered ? 1 : 0
             Behavior on hoverAmount {
                 NumberAnimation {
-                    duration: Theme.reduceMotion ? 0 : Theme.fadeMs
+                    duration: Theme.fadeMs
                     easing.type: Easing.InOutQuad
                 }
             }
@@ -234,7 +233,7 @@ Item {
                     return start + (value - start) * blend;
                 });
                 toSamples = next;
-                blend = fromSamples.length && toSamples.length && !Theme.reduceMotion ? 0 : 1;
+                blend = fromSamples.length && toSamples.length ? 0 : 1;
                 if (blend === 0)
                     morph.restart();
             }
@@ -268,7 +267,7 @@ Item {
                         sample = Math.max(sample, a + (b - a) * blend);
                     }
                     // Bass swells the whole shape; mids and treble accent finer groups.
-                    const reaction = Theme.reduceMotion ? 0 : 6 * root.waveBass
+                    const reaction = 6 * root.waveBass
                         + 3 * root.waveMid * (index % 5 < 3 ? 1 : 0.3)
                         + 4 * root.waveTreble * (index % 3 === 0 ? 1 : 0.15);
                     // Mirror each bar around the midline, leaving a pixel at each edge.

@@ -87,10 +87,10 @@ ShellRoot {
                     mark.held = true;
                 } else if (phase === 2) {
                     check(glass.motion > 0.9, "held glass strengthens the lens");
-                    Settings.user = {reduceMotion: true}; mark.held = false;
+                    mark.held = false;
                 } else if (phase === 3) {
-                    check(glass.motion === 0 && glass.box.w === mark.thickness,
-                        "Reduce motion settles the glass");
+                    check(glass.motion < 0.01 && glass.box.w - mark.thickness < 0.1,
+                        "released glass settles");
                     Settings.user = {reduceTransparency: true};
                     check(!glass.active, "Reduce transparency uses the plain selection");
                     Settings.user = {};
@@ -124,10 +124,6 @@ ShellRoot {
                 } else if (phase === 15) {
                     check(capture.peak > 0.5, "clear glass grows while it moves");
                     check(glass.motion < 0.05, "clear glass settles after moving");
-                    Settings.user = {reduceMotion: true};
-                    mark.held = true;
-                } else if (phase === 16) {
-                    check(glass.motion === 0 && glass.box.w === mark.thickness, "Reduce motion keeps clear glass flat");
                     console.log("RESULT: " + failures + " failures"); Qt.quit(); return;
                 }
                 delay.start();

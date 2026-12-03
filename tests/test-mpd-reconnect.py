@@ -67,7 +67,7 @@ def main():
         target = fixture_root(folder)
         copy_shell(target)
         path = target / "mpd.sock"
-        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string mpdSocket: ' + json.dumps(str(path)) + '; property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceMotion: false; property bool reduceTransparency: false }')
+        (target / "src/core/Settings.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property string mpdSocket: ' + json.dumps(str(path)) + '; property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceTransparency: false }')
         for name in ("music one", "music two"):
             (target / name / "Album").mkdir(parents=True, exist_ok=True)
         (target / "src/services/Audio.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool connected: true; function level(value, muted) { return ""; } }')

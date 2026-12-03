@@ -303,7 +303,6 @@ Item {
             // comes in at the top as on a phone's lock screen, faded up from a
             // touch smaller, and the others slide down to make room; one going
             // fades and shrinks first, then the rest close up with the glass.
-            // Reduce Motion keeps the fades alone.
             Item {
                 id: noticesBox
 
@@ -318,7 +317,7 @@ Item {
 
                     SequentialAnimation {
                         PauseAnimation { duration: settle.targetValue < noticesBox.height ? notices.leaveMs : 0 }
-                        NumberAnimation { duration: Theme.reduceMotion ? 0 : notices.arriveMs; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: notices.arriveMs; easing.type: Easing.OutCubic }
                     }
                 }
 
@@ -355,8 +354,8 @@ Item {
                         add: Transition {
                             SequentialAnimation {
                                 PropertyAction { properties: "opacity"; value: 0 }
-                                PropertyAction { properties: "scale"; value: Theme.reduceMotion ? 1 : 0.92 }
-                                PauseAnimation { duration: Theme.reduceMotion ? 0 : notices.arriveMs * 0.35 }
+                                PropertyAction { properties: "scale"; value: 0.92 }
+                                PauseAnimation { duration: notices.arriveMs * 0.35 }
                                 ParallelAnimation {
                                     NumberAnimation { property: "opacity"; to: 1; duration: notices.arriveMs * 0.7; easing.type: Easing.OutCubic }
                                     NumberAnimation { property: "scale"; to: 1; duration: notices.arriveMs; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
@@ -365,12 +364,12 @@ Item {
                         }
                         remove: Transition {
                             NumberAnimation { property: "opacity"; to: 0; duration: notices.leaveMs; easing.type: Easing.InCubic }
-                            NumberAnimation { property: "scale"; to: Theme.reduceMotion ? 1 : 0.92; duration: notices.leaveMs; easing.type: Easing.InCubic }
+                            NumberAnimation { property: "scale"; to: 0.92; duration: notices.leaveMs; easing.type: Easing.InCubic }
                         }
                         // Also lands an arrival cut short by the next one, which
                         // would otherwise stay part faded.
                         addDisplaced: Transition {
-                            NumberAnimation { property: "y"; duration: Theme.reduceMotion ? 0 : notices.arriveMs; easing.type: Easing.OutCubic }
+                            NumberAnimation { property: "y"; duration: notices.arriveMs; easing.type: Easing.OutCubic }
                             NumberAnimation { properties: "opacity,scale"; to: 1; duration: notices.leaveMs }
                         }
                         // The rest hold their places until the leaving card has
@@ -379,7 +378,7 @@ Item {
                             NumberAnimation { properties: "opacity,scale"; to: 1; duration: notices.leaveMs }
                             SequentialAnimation {
                                 PauseAnimation { duration: notices.leaveMs }
-                                NumberAnimation { property: "y"; duration: Theme.reduceMotion ? 0 : notices.arriveMs; easing.type: Easing.OutCubic }
+                                NumberAnimation { property: "y"; duration: notices.arriveMs; easing.type: Easing.OutCubic }
                             }
                         }
 
@@ -672,7 +671,7 @@ Item {
                             color: Qt.tint(Theme.fg, Qt.rgba(pin.answer.r, pin.answer.g, pin.answer.b, pin.said))
 
                             Behavior on width {
-                                NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic }
+                                NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
                             }
 
                             SequentialAnimation on opacity {
@@ -695,7 +694,7 @@ Item {
                         NumberAnimation { target: field; property: "shake"; to: 0; duration: 60; easing.type: Easing.InQuad }
                     }
 
-                    // Reduce Motion keeps the field still and lets the edge say it.
+                    // The edge flushes as the field shakes.
                     SequentialAnimation {
                         id: flushing
 
@@ -744,8 +743,7 @@ Item {
                                 field.answer(Theme.failure, failing);
                             else
                                 flushing.restart();
-                            if (!Theme.reduceMotion)
-                                shaking.restart();
+                            shaking.restart();
                         }
                         function onAccepted() {
                             if (Lock.automatic)

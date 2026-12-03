@@ -83,8 +83,6 @@ ShellRoot {
                 check(list.contentY === browsing, "no current track leaves the scroll position alone");
                 list.positionViewAtIndex(0, ListView.Beginning);
                 wait(30);
-                // Exercise hit targets independently of the staged exit animation.
-                Settings.set("reduceMotion", true);
                 const remove = named(list.itemAtIndex(0), "Remove Track 0 from queue");
                 check(remove !== null, "queue remove button found");
                 for (const x of [remove.width / 2, 1, remove.width - 1]) {
@@ -93,7 +91,9 @@ ShellRoot {
                     check(remove.visible, "remove target at x=" + x + " is visible");
                     const calls = Mpd.removeCalls;
                     mouseClick(remove, x, remove.height / 2);
-                    wait(400);
+                    // The slot stays closed until MPD replies, which this stub never does.
+                    tryCompare(Mpd, "removeCalls", calls + 1, 1500);
+                    tryCompare(popup, "removingTrack", false, 2500);
                     check(Mpd.removeCalls === calls + 1,
                         "remove click at x=" + x + " reaches remove once (remove=" + Mpd.removeCalls
                         + ", play=" + Mpd.playCalls + ", lifted=" + popup.auditReorder.showing + ")");
@@ -104,21 +104,22 @@ ShellRoot {
                 wait(350);
                 check(!popup.auditReorder.dragging, "holding remove does not lift the track");
                 mouseRelease(remove, 1, remove.height / 2);
-                tryCompare(Mpd, "removeCalls", 4, 500);
+                tryCompare(Mpd, "removeCalls", 4, 1500);
+                tryCompare(popup, "removingTrack", false, 2500);
                 const second = named(list.itemAtIndex(1), "Remove Track 1 from queue");
                 mouseMove(second, second.width / 2, second.height / 2);
                 wait(30);
                 mouseClick(second, second.width / 2, second.height / 2);
                 Mpd.queueChanging(); Mpd.queue = Mpd.queue.slice();
-                wait(400);
+                wait(900);
                 check(Mpd.removeCalls === 4, "refresh during remove feedback cancels the stale removal");
                 const refreshed = named(list.itemAtIndex(1), "Remove Track 1 from queue");
                 mouseMove(refreshed, refreshed.width / 2, refreshed.height / 2);
                 wait(30);
                 mouseClick(refreshed, refreshed.width / 2, refreshed.height / 2);
-                tryCompare(Mpd, "removeCalls", 5, 500);
+                tryCompare(Mpd, "removeCalls", 5, 1500);
+                tryCompare(popup, "removingTrack", false, 2500);
                 check(Mpd.removed.join(",") === "0,0,0,0,1", "remove uses the clicked track's MPD position");
-                Settings.set("reduceMotion", false);
                 mouseClick(list, 25, 11);
                 check(Mpd.playCalls === 1, "queue tap plays exactly once");
                 mousePress(list, 25, 33);

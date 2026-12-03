@@ -58,7 +58,6 @@ QtObject {
     property int spinMs: 600
     property int foldMs: 180
     property var smooth: ({spring: 8, damping: 0.6}); property var snappy: ({spring: 9, damping: 0.45}); property var bouncy: ({spring: 3, damping: 0.3})
-    property bool reduceMotion: false
     property int popupTextSize: 16; property int glyphSizeLarge: 16; property int pillBorder: 1
     property string bodyFont: "sans-serif"; property var figures: ({})
     property var glyph: ({notif: "N", close: "X", plus: "+", clearAll: "C", check: "Y"})
@@ -73,7 +72,7 @@ Item {
     property real reserveHeight: 0
     property bool dismissWhenEmpty: false
     property bool requestedVisible: true
-    readonly property bool animateContents: !Theme.reduceMotion
+    readonly property bool animateContents: true
     readonly property real chromeHeight: body.implicitHeight
     readonly property Item chromeItem: body
     property alias spacing: body.spacing
@@ -226,14 +225,8 @@ ShellRoot {
                               "popup settles at its content height, capped at its scroll limit");
                 }
                 wait(Theme.fadeMs + 30);
-                Theme.reduceMotion = true;
                 popup.screen = {height: 1080};
-                Notifications.list = [notice, last]; wait(50);
-                popup.clear([notice]); wait(50);
-                check(Notifications.count === 1 && Math.abs(list.height - list.contentHeight) < 0.1,
-                      "reduced motion dismisses and resizes without animation delays");
                 console.log("PASS: notification cards dismissal sequence");
-                Theme.reduceMotion = false;
                 for (const items of [[notice], [notice, next]]) {
                     Notifications.list = items;
                     OpenPopup.dismissed = false;

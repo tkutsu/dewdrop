@@ -66,7 +66,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='quickshell-tray-lifetime-') as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        (target / 'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceMotion: false; property bool reduceTransparency: false }')
+        (target / 'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string font: "Sans"; property string monoFont: "Monospace"; property bool reduceTransparency: false }')
         (target / 'src/core/OpenPopup.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function close(item) {} }')
         (target / 'src/components/MenuAnchor.qml').write_text('import QtQuick\nQtObject { property rect rect; property int edges; property int gravity; property int adjustment }')
         (target / 'src/components/MenuPopup.qml').write_text('''import QtQuick

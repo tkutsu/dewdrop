@@ -89,8 +89,6 @@ ShellRoot {
                 check(clockPill.x === final, "no delayed correction after settling");
                 Notifications.waiting = 0; wait(700); settled("return to one central module");
                 host.width -= 1; wait(700); settled("odd viewport width");
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-                Notifications.waiting = 1; wait(40); settled("reduced motion");
                 console.log("PASS: bell-hidden and bell-visible icons start and end on pixels, with smooth transitions and no delayed correction");
             }
         }

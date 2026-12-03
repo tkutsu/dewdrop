@@ -40,8 +40,6 @@ BarItem {
         if (fresh.length === 0)
             return;
         newcomers = Privacy.names(fresh);
-        if (Theme.reduceMotion)
-            return;
         introduce.restart();
     }
 
@@ -144,7 +142,7 @@ BarItem {
                     visible: root.kept.recording
 
                     SequentialAnimation on opacity {
-                        running: Privacy.recording && !Theme.reduceMotion
+                        running: Privacy.recording
                         loops: Animation.Infinite
                         onRunningChanged: if (!running) dot.opacity = 1
 

@@ -69,8 +69,7 @@ Item {
     // the glass. Each step sets its curve before its target, which the
     // Behavior's spring then runs to.
     function bead(): void {
-        if (!Theme.reduceMotion)
-            beading.restart();
+        beading.restart();
     }
 
     SequentialAnimation {

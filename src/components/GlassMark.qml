@@ -25,12 +25,12 @@ ShaderEffect {
     // Movement and a held press strengthen the lens, then ease it back.
     property real motion: 0
     property real idleFor: 0
-    readonly property bool moving: !Theme.reduceMotion && root.mark !== null && (root.mark.held || Math.abs(root.mark.headLeft - root.mark.wantLeft) > 1 || Math.abs(root.mark.headRight - root.mark.wantRight) > 1)
+    readonly property bool moving: root.mark !== null && (root.mark.held || Math.abs(root.mark.headLeft - root.mark.wantLeft) > 1 || Math.abs(root.mark.headRight - root.mark.wantRight) > 1)
     FrameAnimation {
         running: root.visible && (root.moving || root.motion > 0.001)
         onTriggered: {
             root.idleFor = root.moving ? 0 : root.idleFor + frameTime;
-            const animated = root.moving || (!Theme.reduceMotion && root.idleFor < 0.25 && root.motion > 0);
+            const animated = root.moving || (root.idleFor < 0.25 && root.motion > 0);
             const tau = animated ? 0.072 : 0.168;
             root.motion += ((animated ? 1 : 0) - root.motion) * (1 - Math.exp(-frameTime / tau));
             if (!animated && root.motion < 0.001)

@@ -15,7 +15,7 @@ target=fixture_root(folder.name)
 (target/'src/components').mkdir(parents=True, exist_ok=True)
 (target/'runtime').mkdir(mode=0o700)
 (target/'src/core/Theme.qml').write_text((root/'src/core/Theme.qml').read_text())
-(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool reduceMotion: false; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
+(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
 (target/'src/services/Hyprland.qml').write_text('''pragma Singleton
 import QtQuick
 import Quickshell
@@ -251,12 +251,6 @@ ShellRoot {
  test.wait(400);
  instant(icon(button(2),'a'),'transfer stays still after acknowledgement');
 
- Settings.reduceMotion=true;move(a,w2);test.wait(35);
- instant(icon(button(3),'a'),'reduced motion transfer is immediately visible and still');
- test.wait(700);
- instant(icon(button(3),'a'),'reduced motion transfer has no delayed pulse');
- Settings.reduceMotion=false;
-
  // Append a workspace through the empty drag slot.
  a.workspace=w2;reset([b,c,a],[w1,w3,w2]);
  pill.dragSource=icon(button(3),'a');pill.dragAddress='a';pill.dragWorkspace=w2;pill.dragWorkspaceId=3;
@@ -374,12 +368,6 @@ if '--lifecycle' in sys.argv:
  move(b,w2);test.wait(35);
  instant(icon(button(2),'b'),'workspace transfer remains immediate');
  check(!icon(button(1),'b'),'workspace transfer leaves no departing copy');
- Settings.reduceMotion=true;
- const d=win('d',w1,'fourth');Hyprland.toplevels.values=[a,b,d];test.wait(100);
- check(icon(button(1),'d').scale===1,'reduced motion has no entrance scaling');
- Hyprland.toplevels.values=[a,b];test.wait(120);
- check(icon(button(1),'d') && icon(button(1),'d').scale===1 && icon(button(1),'d').opacity>0,'reduced motion keeps the exit fade');
- test.wait(400);check(!icon(button(1),'d'),'reduced motion cleans up the closing delegate');
 """ + shell_source[end:]
 
 if '--snapshots' in sys.argv:
@@ -469,9 +457,9 @@ if '--mark-ink' in sys.argv:
  check(apps[1].inkOpacity===1 && apps[2].inkOpacity===Theme.restOpacity,
    'keyboard selection lights the icons under its mark');
  OpenPopup.selected=null;test.wait(500);
- Settings.reduceMotion=true;Hyprland.focusedWorkspace=w1;test.wait(400);
+ Hyprland.focusedWorkspace=w1;test.wait(600);
  check(apps[0].inkOpacity===1 && apps.slice(1).every(app=>app.inkOpacity===Theme.restOpacity),
-   'reduced motion retains full and resting opacity at the mark destination');
+   'the mark destination keeps full and resting opacity');
  console.log(failures.length?'FAIL: '+failures.length+' mark lighting checks':'PASS: workspace mark lighting');
  Qt.quit();return;
 ''' + shell_source[end:]
@@ -513,9 +501,6 @@ if '--marks' in sys.argv:
  empty.active=true;w3.active=false;Hyprland.focusedWorkspace=empty;test.wait(60);
  w3.active=true;empty.active=false;Hyprland.focusedWorkspace=w3;test.wait(300);
  check(Math.abs(mark.headRight-mark.wantRight)<1 && Math.abs(mark.headLeft-mark.wantLeft)<1,'interrupted adjacent move settles promptly');
- Settings.reduceMotion=true;Hyprland.focusedWorkspace=w1;test.wait(300);
- check(Math.abs(mark.headLeft-mark.wantLeft)<1 && Math.abs(mark.headRight-mark.wantRight)<1,'reduced motion reaches its destination promptly');
- Settings.reduceMotion=false;
  const power=sharedMark.createObject(scene),keys=sharedMark.createObject(scene,{curve:Theme.smooth});
  test.wait(50);power.placed=true;keys.placed=true;
  power.wantLeft=160;power.wantRight=190;keys.wantLeft=160;keys.wantRight=190;

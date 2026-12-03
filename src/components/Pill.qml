@@ -229,7 +229,7 @@ Item {
     // Animate between whole-pixel left edges; fractional frames keep the motion smooth.
     property real _centreLeft: parent ? Math.round(parent.width / 2 - centreAt - centreShift) : 0
     Behavior on _centreLeft {
-        enabled: root.animatePosition && root._positionReady && !Theme.reduceMotion
+        enabled: root.animatePosition && root._positionReady
         NumberAnimation {
             id: centreMove
             duration: Theme.foldMs
@@ -244,7 +244,7 @@ Item {
     readonly property real _rightSpan: width - centreAt
     property real _centreRight: _rightSpan
     Behavior on _centreRight {
-        enabled: root.animatePosition && root._positionReady && !Theme.reduceMotion
+        enabled: root.animatePosition && root._positionReady
         NumberAnimation {
             id: rightMove
             duration: Theme.foldMs
@@ -421,7 +421,7 @@ Item {
         columnSpacing: 0
         opacity: root.contentOpacity
         // Render only the ink into the effect; the glass and track are siblings.
-        layer.enabled: root.contentBlur > 0 && opacity > 0 && !Theme.reduceMotion
+        layer.enabled: root.contentBlur > 0 && opacity > 0
         layer.smooth: true
         layer.effect: MultiEffect {
             blurEnabled: true

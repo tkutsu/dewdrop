@@ -87,7 +87,6 @@ ShellRoot {
             }
             function image() { return find(loader.item, i => i.status !== undefined && i.sourceSize !== undefined); }
             function run() {
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
                 FEED_ITEMS
                 if (!Feeds.unfolded("SECTION")) Feeds.toggle("SECTION");
                 tryVerify(() => image() && image().status === Image.Ready, 3000);

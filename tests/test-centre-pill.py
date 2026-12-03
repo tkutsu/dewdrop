@@ -284,13 +284,12 @@ ShellRoot {
                 const gap = (clockPill.mapToItem(host, clockPill.width, 0).x + rightPill.mapToItem(host, 0, 0).x) / 2;
                 mouseMove(host, gap, 20, 20); mouseRelease(host, gap, 20); wait(30);
                 bar.check(JSON.stringify(ModulePlaces.places) === prior && JSON.stringify(DrawerPins.pins) === pins, 'release between pills cancels without pinning');
-                // A real relocation animates the central pill and respects Reduce Motion.
+                // A real relocation animates the central pill.
                 ModulePlaces.move('audio', 'right', null, ['audio']); wait(20);
                 bar.check(clockPill.animating && Tooltips.blocked, 'centre position animates and suppresses tooltips');
                 settle(); checkCentre('animated layout');
-                Theme.reduceMotion = true;
-                ModulePlaces.move('audio', 'centre', null, ['audio']); wait(30);
-                checkCentre('reduced motion');
+                ModulePlaces.move('audio', 'centre', null, ['audio']); settle();
+                checkCentre('moved back');
                 DrawerPins.setMode('time', 'drawer');
                 drawer.open = false; settle();
                 waitVisibility(clock, false);

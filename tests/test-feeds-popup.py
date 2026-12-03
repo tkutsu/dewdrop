@@ -239,22 +239,21 @@ ShellRoot {
                 videos.tapped();
                 settle();
 
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
                 stories.tapped();
-                wait(30);
-                check(videoBody.height === 0 && storyBody.height > 0, "reduced motion switches immediately");
+                settle();
+                check(videoBody.height === 0 && storyBody.height > 0, "switching sections closes the other");
                 check(videos.parent.y < stories.parent.y, "closed videos move above open stories");
                 stories.tapped();
-                wait(30);
-                check(storyBody.height === 0 && popup.height === closedHeight, "reduced motion closes without leftover space");
+                settle();
+                check(storyBody.height === 0 && popup.height === closedHeight, "closing leaves no leftover space");
                 Feeds.markAllSeen();
-                wait(30);
+                settle();
                 check(!header("videos") && !header("rss"), "seen sections leave the list");
                 Feeds.undo();
-                wait(30);
+                settle();
                 check(header("videos") && header("rss"), "undo restores both sections");
                 header("rss").tapped();
-                wait(30);
+                settle();
                 check(body(header("rss")).height > 0, "restored sections can open");
 
                 const items = Array.from({length: 45}, (_, i) => ({id: "page" + i, title: "Paged story " + i,
@@ -309,7 +308,6 @@ ShellRoot {
                 Feeds.sources = [originalSource].concat(extraSources);
                 wait(30);
                 const beforeMiddleOpen = popup.sectionOrder.map(s => s.section);
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: false});
                 header("second").tapped();
                 settle();
                 check(order() === beforeMiddleOpen.filter(key => key !== "second").concat(["second"]).join(","),
@@ -320,7 +318,6 @@ ShellRoot {
                 Feeds.sources = extraSources.slice().reverse().concat([originalSource]);
                 wait(30);
                 check(order() === movedOrder, "closing and source refresh retain the displayed order");
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
                 Feeds.sources = [{url: "releases", title: "Quickshell", items: [
                     {id: "breaking", title: "Quickshell v0.3.0", published: now, url: "", summary: "Old preview",
                         release: {breaking: true, status: "ready", excerpt: "Config paths are no longer canonicalized."}},
@@ -329,7 +326,7 @@ ShellRoot {
                 ]}];
                 wait(30);
                 header("releases").tapped();
-                wait(30);
+                settle();
                 const releaseBody = body(header("releases"));
                 const breaking = find(releaseBody, i => i.name === "Quickshell v0.3.0");
                 const ordinary = find(releaseBody, i => i.name === "Quickshell v0.3.2");
@@ -356,7 +353,7 @@ ShellRoot {
                     "repeated activation opens a story once, then marks it seen");
 
                 header("videos").tapped();
-                wait(50);
+                settle();
                 let video = find(body(header("videos")), i => i.name === "Video 0");
                 video.keyPress();
                 check(video.chosen && !video.blinkOn && Feeds.opened.length === 1,
@@ -372,7 +369,7 @@ ShellRoot {
                 check(Feeds.opened.length === 1,
                     "switching sections cancels the pending browser launch");
                 header("videos").tapped();
-                wait(50);
+                settle();
                 video = find(body(header("videos")), i => i.name === "Video 0");
                 video.keyPress();
                 wait(Theme.blinkMs + 20);
@@ -584,7 +581,7 @@ def main():
         (state / "feeds.json").write_text('{"open": "videos"}\n')
         (target / "shell.qml").write_text(QML)
         result = subprocess.run(["qs", "-p", str(target), "--no-color"],
-                                env=shell_env(target), capture_output=True, text=True, timeout=25)
+                                env=shell_env(target), capture_output=True, text=True, timeout=45)
         output = result.stdout + result.stderr
         errors = ("FAIL:", "TypeError:", "ReferenceError:", "Binding loop", "Unable to assign",
                   "Cannot assign", "Failed to load configuration")

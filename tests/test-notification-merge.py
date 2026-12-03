@@ -119,7 +119,7 @@ ShellRoot {
                     if (closing && i === 6)
                         check(sender.opacity >= 0.35 && sender.scale < 0.96,
                               "notification app icon remains legible while shrinking on exit");
-                    const recoil = !Theme.reduceMotion ? bar.drops.lip(noticePill.dropReveal, notice.stowed) * clockPill.recoilStrength : 0;
+                    const recoil = bar.drops.lip(noticePill.dropReveal, notice.stowed) * clockPill.recoilStrength;
                     recoiling = recoiling || Math.abs(bar.rightLip) > 0.001;
                     pillTravel = Math.max(pillTravel, Math.abs(clockPill.x - restX));
                     clockTravel = Math.max(clockTravel, Math.abs(clock.keyBox.mapToItem(window.contentItem, 0, 0).x - clockRestX));
@@ -165,9 +165,8 @@ ShellRoot {
                     }
                 }
                 if (closing) {
-                    check(recoiling === !Theme.reduceMotion, "receiving edge follows the recoil preference");
-                    check(!Theme.reduceMotion ? pillTravel > 1 : clockTravel < 0.01,
-                          "centre anchor follows the recoil preference on the bell merge: pill=" + pillTravel + ", clock=" + clockTravel);
+                    check(recoiling, "receiving edge recoils");
+                    check(pillTravel > 1, "centre anchor recoils on the bell merge: pill=" + pillTravel + ", clock=" + clockTravel);
                 }
                 check(frames > 2 && fading && scaling, "sampled the bell handoff and sender fade/scale");
                 check(closing ? !noticePill.visible && bell.visible : noticePill.visible && !bell.visible,
@@ -245,8 +244,8 @@ ShellRoot {
                     }
                 }
                 check(placedFrames > 2, "sampled Auto bell handoff after real module placement");
-                check(!Theme.reduceMotion ? peakLip > 0.2 && peakLip < 1 && reboundLip < 0 : peakLip === 0 && reboundLip === 0,
-                      "receiving edge follows the recoil preference with Auto bell visible");
+                check(peakLip > 0.2 && peakLip < 1 && reboundLip < 0,
+                      "receiving edge recoils with Auto bell visible");
                 if (PLACEMENT_ONLY) {
                     console.log("PASS: media bell handoff after real module placement in Auto mode");
                     return;
@@ -292,18 +291,7 @@ ShellRoot {
                     Notifications.showing = true; wait(Theme.dropMs + 100);
                     check(bell.stowed && !bell.visible && notice.reveal === 1, "new notice cancels the handoff");
                 }
-                Settings.set("reduceMotion", true);
-                tail.stowed = true;
-                reset();
-                Notifications.showing = false;
-                until(() => bell.reveal === 1 && notice.reveal === 0, "reduced motion completes the handoff");
-                wait(30);
-                const glyph = bell.keyBox.children[0];
-                check(Math.abs(glyph.mapToItem(bell, 0, 0).x - bell.padLeft - bell._leftGap) < 0.01,
-                      "bell settles in its usual position with reduced motion");
-                check(Math.abs(clockPill.x - clockPill._centreLeft - clockPill._rightHold) < 0.01,
-                      "reduced motion keeps the central pill still");
-                console.log("PASS: media bell handoff in both directions, sender fade/scale, interruption, other positions and reduced motion");
+                console.log("PASS: media bell handoff in both directions, sender fade/scale, interruption and other positions");
             }
         }
         Timer { interval: 100; running: true; onTriggered: {
@@ -333,8 +321,6 @@ def main():
     with tempfile.TemporaryDirectory(prefix="qs-notification-merge-") as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        if "--no-recoil" in sys.argv:
-            (target / "settings.json").write_text('{"reduceMotion": true}\n')
         (target / "sender.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="red"/></svg>')
         (target / "src/services/Notifications.qml").write_text(NOTIFICATIONS)
         (target / "src/components/NotificationsPopup.qml").write_text("import QtQuick\nItem {}\n")
@@ -351,7 +337,7 @@ def main():
         errors = ("FAIL:", "ReferenceError:", "TypeError:", "Binding loop", "Unable to assign", "Cannot assign", "Failed to load configuration")
         passed = "PASS: clearing notifications" if "--clear" in sys.argv else "PASS: media bell handoff"
         ok = result.returncode == 0 and passed in output and not any(e in output for e in errors)
-        success = "PASS: Auto bell visibility, alignment, edge swell and rebound after real module placement" if "--placement" in sys.argv else "PASS: media bell handoff in both directions, sender fade/scale, interruption, other positions and reduced motion"
+        success = "PASS: Auto bell visibility, alignment, edge swell and rebound after real module placement" if "--placement" in sys.argv else "PASS: media bell handoff in both directions, sender fade/scale, interruption and other positions"
         if "--clear" in sys.argv:
             success = "PASS: bell clear and individual dismissal keep the centre pill still, with and without an active notice"
         print(success if ok else output)

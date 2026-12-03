@@ -13,11 +13,7 @@ QtObject {
     onOpenedChanged: {
         entrance.stop();
         dismissal.stop();
-        if (Theme.reduceMotion) {
-            root.widthRatio = 1;
-            root.contentAlpha = root.opened ? 1 : 0;
-            root.exitBlur = 0;
-        } else if (root.opened) {
+        if (root.opened) {
             entrance.start();
         } else {
             dismissal.start();

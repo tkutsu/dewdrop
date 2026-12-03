@@ -30,7 +30,7 @@ Popup {
     readonly property int actionsWidth: 20
     // Headings sit as the feeds popup's do, past their chevron.
     readonly property int headingX: Theme.popupInset + 16
-    readonly property int foldMs: Settings.reduceMotion ? 0 : Math.round(Theme.foldMs * 2 / 3)
+    readonly property int foldMs: Math.round(Theme.foldMs * 2 / 3)
     readonly property real listCap: Math.max(120, Math.min(560, (root.screen?.height ?? 900) - 160))
     // A folding list grows the box inside a window that keeps the list's
     // tallest size (see Popup.reserveHeight).

@@ -256,7 +256,7 @@ BarItem {
                         interval: 35
                         repeat: true
                         running: fill.steps !== fill.target
-                        onTriggered: fill.steps = Theme.reduceMotion ? fill.target : fill.steps + Math.sign(fill.target - fill.steps)
+                        onTriggered: fill.steps += Math.sign(fill.target - fill.steps)
                     }
 
                     Repeater {

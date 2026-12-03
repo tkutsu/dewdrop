@@ -64,7 +64,7 @@ ShellRoot {
                 }
                 return null;
             }
-            function checkWidthTransition(label, reduced) {
+            function checkWidthTransition(label) {
                 const room = named(music, "titleRoom");
                 const title = named(music, "title");
                 const from = room.implicitWidth;
@@ -89,15 +89,11 @@ ShellRoot {
                         peaks.push(i - 1);
                     direction = next;
                 }
-                check(peaks.length === (reduced ? 0 : 1), "track width has " + (reduced ? "no" : "one soft") + " bounce (got " + peaks.length + ")");
-                check(Math.max(...values) <= (reduced ? 1.00001 : 1.121), "track width keeps the overshoot understated");
+                check(peaks.length === 1, "track width has one soft bounce (got " + peaks.length + ")");
+                check(Math.max(...values) <= 1.121, "track width keeps the overshoot understated");
                 check(Math.abs(room.implicitWidth - target) < 0.001 && !music.contentAnimating, "track width settles exactly within one second");
                 for (let i = (peaks.length ? peaks[0] : 0) + 1; i < values.length; i++) {
-                    if (reduced) {
-                        if (values[i] < values[i - 1] - 0.00001 || values[i] > 1.00001)
-                            throw new Error("reduce motion reverses or overshoots");
-                    }
-                    else if (values[i] > values[i - 1] + 0.00001 || values[i] < 0.99999)
+                    if (values[i] > values[i - 1] + 0.00001 || values[i] < 0.99999)
                         throw new Error("final settle reverses or undershoots");
                 }
                 check(true, "final width settles smoothly without extra reversals");
@@ -185,12 +181,6 @@ ShellRoot {
                 tryCompare(music, "contentAnimating", false, 6000); wait(2200);
                 check(Settings.scrollMusicTitles && pill.offset > 0 && header.offset > 0, "settings toggle restarts both titles");
 
-                Settings.set("reduceMotion", true); wait(50);
-                check(!pill.scrolling && !header.scrolling && pill.offset === 0 && header.offset === 0, "reduce motion stops and resets both titles");
-                check(pill.rightFade > 0 && header.rightFade > 0 && pillText.maxWidth === 0 && headerText.elide === Text.ElideNone,
-                    "reduce motion keeps gradients without ellipses");
-                Settings.set("reduceMotion", false);
-                tryCompare(music, "contentAnimating", false, 6000); wait(2200);
                 Mpd.title = Mpd.title.replace("A very", "A new "); wait(50);
                 check(pill.offset === 0 && header.offset === 0, "new track restarts at the beginning");
                 Mpd.title = "Short"; wait(700);
@@ -208,11 +198,9 @@ ShellRoot {
 
                 Settings.set("scrollMusicTitles", false);
                 tryCompare(music, "contentAnimating", false, 1500);
-                checkWidthTransition("Short", false);
-                checkWidthTransition("Shorter", false);
-                checkWidthTransition("A much longer title for the music pill", false);
-                Settings.set("reduceMotion", true); wait(50);
-                checkWidthTransition("Short", true);
+                checkWidthTransition("Short");
+                checkWidthTransition("Shorter");
+                checkWidthTransition("A much longer title for the music pill");
                 console.log("DONE: music title scrolling");
             }
         }

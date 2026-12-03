@@ -18,7 +18,7 @@ ShellRoot {
     Timer { interval: 600; running: true; onTriggered: {
         shell.found = 0;
         Settings.set("lockClock", false);
-        Settings.set("reduceMotion", true);
+        Settings.set("reduceTransparency", true);
         unrelated.start();
     } }
     Timer { id: unrelated; interval: 600; onTriggered: {

@@ -185,10 +185,6 @@ ShellRoot {
                 Mpd.connected = false; wait(400); Mpd.connected = true; wait(800);
                 check(music.reveal === 1 && !musicPill.retiring && musicPill.contentOpacity === 1, "music reconnect cancels an empty return");
 
-                Settings.set("reduceMotion", true);
-                open(music); Mpd.connected = false; wait(20);
-                check(OpenPopup.owner === null && !music.exitHeld && !musicPill.retiring && musicMorph.value === 0,
-                      "reduce motion skips music's extra return and rest too");
                 console.log("PASS: empty timer and music pill exits");
             }
         }

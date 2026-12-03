@@ -31,7 +31,6 @@ OverlayWindow {
     readonly property int rowRevealMs: 100 + (root.visibleRows - 1) * root.rowStaggerMs
 
     Behavior on elevation {
-        enabled: !Theme.reduceMotion
         NumberAnimation { duration: root.expanded ? 200 : 150; easing.type: Easing.OutCubic }
     }
     // Start explicitly: a launcher created with a mode has no binding change.
@@ -39,10 +38,6 @@ OverlayWindow {
         if (!root.rowsReady)
             return;
         rowEntrance.stop();
-        if (Theme.reduceMotion) {
-            root.rowsReveal = root.expanded ? 1 : 0;
-            return;
-        }
         rowEntrance.to = root.expanded ? 1 : 0;
         rowEntrance.duration = root.expanded ? root.rowRevealMs : 150;
         rowEntrance.start();
@@ -259,7 +254,7 @@ OverlayWindow {
         scrollTo.stop();
         if (y === list.contentY)
             return;
-        if (root.settling || Theme.reduceMotion) {
+        if (root.settling) {
             list.contentY = y;
             return;
         }
@@ -330,7 +325,6 @@ OverlayWindow {
         property real bodyHeight: box.restHeight
 
         Behavior on bodyHeight {
-            enabled: !Theme.reduceMotion
             NumberAnimation {
                 duration: root.expanded ? 200 : 150
                 easing.type: Easing.OutCubic
@@ -343,7 +337,6 @@ OverlayWindow {
         property real bodyWidth: root.boxWidth + (root.previewing ? root.panelGap + root.panelWidth : 0)
 
         Behavior on bodyWidth {
-            enabled: !Theme.reduceMotion
             NumberAnimation {
                 duration: Theme.revealMs
                 easing.type: Easing.OutCubic
@@ -422,7 +415,6 @@ OverlayWindow {
                 clip: true
 
                 Behavior on height {
-                    enabled: !Theme.reduceMotion
                     NumberAnimation {
                         duration: root.expanded ? 200 : 150
                         easing.type: Easing.OutCubic
@@ -530,7 +522,7 @@ OverlayWindow {
                                 target: modeHints
                                 property: "opacity"
                                 to: 0
-                                duration: Theme.reduceMotion ? 0 : Theme.fadeMs
+                                duration: Theme.fadeMs
                                 easing.type: Easing.InOutQuad
                             }
                             ScriptAction {
@@ -540,7 +532,7 @@ OverlayWindow {
                                 target: modeHints
                                 property: "opacity"
                                 to: 1
-                                duration: Theme.reduceMotion ? 0 : Theme.fadeMs
+                                duration: Theme.fadeMs
                                 easing.type: Easing.InOutQuad
                             }
                         }
@@ -942,7 +934,7 @@ OverlayWindow {
 
                     // Glide for navigation, but reset immediately while typing.
                     Behavior on y {
-                        enabled: !root.settling && !Theme.reduceMotion
+                        enabled: !root.settling
 
                         NumberAnimation {
                             duration: 80

@@ -620,7 +620,7 @@ OverlayWindow {
                 {
                     title: "Keyboard Layout",
                     rows: [
-                        { type: "toggle", id: "layoutChangeBounce", title: "Show And Bounce For 3s", tooltip: "Shows the module for three seconds and bounces once. Reduce Motion dims it instead.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
+                        { type: "toggle", id: "layoutChangeBounce", title: "Show And Bounce For 3s", tooltip: "Shows the module for three seconds and bounces once.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
                         { type: "toggle", id: "layoutCapsLock", title: "Show Caps Lock", text: "The shift mark stands in for the label while it is on.", get: () => Settings.layoutCapsLock, set: v => Settings.set("layoutCapsLock", v) }
                     ]
                 },
@@ -658,7 +658,7 @@ OverlayWindow {
                         // The thumbnails and the framing speak for themselves, so
                         // no titles: each reads as part of the setting above it.
                         { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
-                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.", tooltip: "Reduce Motion keeps it still.",
+                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces.",
                             get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
                         ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : [])
                     ]
@@ -897,7 +897,7 @@ OverlayWindow {
                     title: "Music",
                     rows: [
                         { type: "toggle", id: "showMpris", title: "Show Now Playing", tooltip: "Media from browsers and other MPRIS apps.", get: () => Settings.showMpris, set: v => Settings.set("showMpris", v) },
-                        { type: "toggle", id: "scrollMusicTitles", title: "Scroll Long Titles", tooltip: "Reduce Motion keeps titles still.", get: () => Settings.scrollMusicTitles, set: v => Settings.set("scrollMusicTitles", v) },
+                        { type: "toggle", id: "scrollMusicTitles", title: "Scroll Long Titles", get: () => Settings.scrollMusicTitles, set: v => Settings.set("scrollMusicTitles", v) },
                         { type: "text", id: "mpdSocket", title: "MPD Socket", placeholder: Settings.defaults.mpdSocket, get: () => Settings.values.mpdSocket, set: v => Settings.set("mpdSocket", v.trim() || Settings.defaults.mpdSocket) },
                         { type: "text", id: "mpdConfig", title: "MPD Config", tooltip: "Applying equalizer changes backs up this file and briefly restarts MPD.", placeholder: Settings.defaults.mpdConfig, get: () => Settings.values.mpdConfig, set: v => Settings.set("mpdConfig", v.trim() || Settings.defaults.mpdConfig) }
                     ]
@@ -953,12 +953,6 @@ OverlayWindow {
         {
             title: "Accessibility",
             sections: [
-                {
-                    title: "Motion",
-                    rows: [
-                        { type: "toggle", id: "reduceMotion", title: "Reduce Motion", keywords: "recoil", text: "Limit animation, parallax and scrolling titles.", get: () => Settings.reduceMotion, set: v => Settings.set("reduceMotion", v) }
-                    ]
-                },
                 {
                     title: "Transparency",
                     rows: [
@@ -1306,9 +1300,8 @@ OverlayWindow {
 
                 // Rows that come and go while the page stays (what a switch
                 // unfolds, PIN Mode's warning) fade in and out, and the rows
-                // under them slide to make room; under Reduce Motion they
-                // only fade. The view sets its transitions up at its next
-                // layout, which comes after `swapping` is set.
+                // under them slide to make room. The view sets its transitions
+                // up at its next layout, which comes after `swapping` is set.
                 property bool swapping: false
 
                 Timer {
@@ -1339,7 +1332,7 @@ OverlayWindow {
                 }
 
                 displaced: Transition {
-                    enabled: !list.swapping && !Theme.reduceMotion
+                    enabled: !list.swapping
                     NumberAnimation {
                         property: "y"
                         duration: Theme.fadeMs

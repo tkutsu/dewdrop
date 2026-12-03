@@ -108,14 +108,8 @@ ShellRoot {
             tryVerify(() => !module.auditBounce.running, 2000);
             check(module.forceShown, "module stays visible after its bounce finishes");
             tryVerify(() => !module.forceShown, 2500);
-            check(module.auditBounce.offset === 0 && module.auditBounce.fade === 1 && module.stowed,
+            check(module.auditBounce.offset === 0 && module.stowed,
                 "repeated changes finish one bounce and restore hidden visibility");
-
-            Settings.user = Object.assign({}, Settings.user, {reduceMotion: true});
-            layout(Keyboard.layout === "Greek" ? "English (US)" : "Greek");
-            tryVerify(() => module.auditBounce.fade < 0.9, 2000);
-            check(module.auditBounce.offset === 0, "Reduce Motion dims without moving the label");
-            tryVerify(() => !module.forceShown, 3500);
 
             options(true);
             layout(Keyboard.layout === "Greek" ? "English (US)" : "Greek");

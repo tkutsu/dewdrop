@@ -61,7 +61,6 @@ BarItem {
         Layout.fillHeight: true
         implicitWidth: label.implicitWidth
         transform: Translate { y: bounce.offset }
-        opacity: bounce.fade
         clip: rolling
 
         property real s: 1.45
@@ -70,7 +69,7 @@ BarItem {
         readonly property real g: rolling ? Spring.damped(s, 1, 0.65) : 1
         readonly property real travel: -0.34 * Theme.languageTextSize * 1.2
 
-        onCapitalsChanged: if (root.visible && !Theme.reduceMotion)
+        onCapitalsChanged: if (root.visible)
             roll.restart()
 
         NumberAnimation {

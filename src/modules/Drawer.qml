@@ -37,7 +37,7 @@ BarItem {
 
     onOutChanged: {
         turn.stop();
-        turnPause.duration = Theme.reduceMotion ? 0 : Theme.foldLandMs;
+        turnPause.duration = Theme.foldLandMs;
         turnTween.to = out ? 1 : 0;
         turn.start();
     }
@@ -48,15 +48,7 @@ BarItem {
     // Opening or shutting, from the windup on: what changes then goes into
     // the drawer or out of it (Pill.foldsUnder).
     readonly property bool moving: anticipate.running
-    onOpenChanged: {
-        if (Theme.reduceMotion) {
-            anticipate.stop();
-            windup = 0;
-            out = open;
-        } else {
-            anticipate.restart();
-        }
-    }
+    onOpenChanged: anticipate.restart()
 
     SequentialAnimation {
         id: anticipate

@@ -54,7 +54,7 @@ ShellRoot {
             function check(ok, why) { if (!ok) throw Error(why); }
             function settle() { wait(Theme.dropMs + Theme.foldMs + 200); }
             function run() {
-                Settings.user = {modulePlaces: Settings.user.modulePlaces, dateFormat: 'ddd d MMM', dateCase: 'uppercase', timeFormat: 'h:mm AP', timeCase: 'lowercase', reduceMotion: REDUCED};
+                Settings.user = {modulePlaces: Settings.user.modulePlaces, dateFormat: 'ddd d MMM', dateCase: 'uppercase', timeFormat: 'h:mm AP', timeCase: 'lowercase'};
                 check(Settings.dateFormat === 'ddd d MMM' && Settings.dateCase === 'uppercase', 'date format and casing are read');
                 check(Settings.timeFormat === 'h:mm AP' && Settings.timeCase === 'lowercase', 'time format and casing are read');
                 const sample = new Date(2026, 10, 3, 14, 5);
@@ -171,8 +171,7 @@ ShellRoot {
                     landed = landed || (timerModule.visible && timerModule.icon.opacity > 0.99
                         && timerModule.icon.glyph === Theme.glyph.timerPaused);
                 }
-                // Reduce Motion retracts every side pill in one step, with no flight to land.
-                check(landed || Theme.reduceMotion, 'the last timer lands in the central slot, as it was, before leaving');
+                check(landed, 'the last timer lands in the central slot, as it was, before leaving');
                 settle();
                 check(timerModule.stowed && !timerModule.visible, 'the empty slot folds away after landing');
                 Services.Timers.countdown(600000, 'Last Timer'); settle();
@@ -204,21 +203,20 @@ def main():
     qml = qml.replace('COUNTDOWN_PILL', block(source, 'id: countdownPill', 'SidePill {'))
     qml = qml.replace('ALARM_MODULE', block(source, 'id: alarmModule', 'Timers {'))
     qml = qml.replace('ALARM_PILL', block(source, 'id: alarmPill', 'SidePill {'))
-    for reduced in (False, True):
-        with tempfile.TemporaryDirectory(prefix='qs-datetime-modules-') as folder:
-            target = fixture_root(folder)
-            copy_shell(target)
-            (target / 'settings.json').write_text(json.dumps({'modulePlaces': {'centre': ['weather', 'time', 'email'], 'right': ['date', 'time', 'network', 'email']}}))
-            service = target / 'src/services/Timers.qml'
-            service.write_text(service.read_text().replace('["pw-play", root.alarmSound]', '["/usr/bin/true"]'))
-            (target / 'src/core/Notify.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function send(summary, body, options) {} }\n')
-            (target / 'src/services/PhoneAlarms.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string phoneWarning: ""; signal failed(string reason); signal acknowledged(string id, double firedAt); signal finished(); function hasLive(id, firedAt) { return false; } function notifyPhone(title, body, entry) {} function dismiss() {} }\n')
-            (target / 'shell.qml').write_text(qml.replace('REDUCED', str(reduced).lower()))
-            result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=shell_env(target), capture_output=True, text=True, timeout=60)
-            output = result.stdout + result.stderr
-            print(output, end='')
-            assert result.returncode == 0 and 'PASS: date and time modules' in output, output
-            assert not any(error in output for error in ('FAIL:', 'ReferenceError:', 'TypeError:', 'Binding loop', 'Unable to assign', 'Cannot assign', 'Failed to load configuration')), output
+    with tempfile.TemporaryDirectory(prefix='qs-datetime-modules-') as folder:
+        target = fixture_root(folder)
+        copy_shell(target)
+        (target / 'settings.json').write_text(json.dumps({'modulePlaces': {'centre': ['weather', 'time', 'email'], 'right': ['date', 'time', 'network', 'email']}}))
+        service = target / 'src/services/Timers.qml'
+        service.write_text(service.read_text().replace('["pw-play", root.alarmSound]', '["/usr/bin/true"]'))
+        (target / 'src/core/Notify.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function send(summary, body, options) {} }\n')
+        (target / 'src/services/PhoneAlarms.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property string phoneWarning: ""; signal failed(string reason); signal acknowledged(string id, double firedAt); signal finished(); function hasLive(id, firedAt) { return false; } function notifyPhone(title, body, entry) {} function dismiss() {} }\n')
+        (target / 'shell.qml').write_text(qml)
+        result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=shell_env(target), capture_output=True, text=True, timeout=60)
+        output = result.stdout + result.stderr
+        print(output, end='')
+        assert result.returncode == 0 and 'PASS: date and time modules' in output, output
+        assert not any(error in output for error in ('FAIL:', 'ReferenceError:', 'TypeError:', 'Binding loop', 'Unable to assign', 'Cannot assign', 'Failed to load configuration')), output
 
 
 if __name__ == '__main__':

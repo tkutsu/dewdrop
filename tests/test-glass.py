@@ -115,21 +115,10 @@ ShellRoot {
             check(pill.trackReveal > 0 && pill.trackReveal < 0.95, "track visibly fades through intermediate opacity after settling");
             test.wait(260);
             check(morph.value === 0 && pill.trackReveal === 1, "track fades back after the glass settles");
-            Settings.user = {reduceMotion: true};
-            bar.isOpen = false; test.wait(20);
-            check(morph.value === 0, "Reduce motion restores the pill immediately");
-            bar.isOpen = true; test.wait(20);
-            check(morph.value === 2, "Reduce motion also hides the popup owner's glass");
-            popup.requestedVisible = true; popup.visible = true; test.wait(40);
-            check(popup.opened && popup.landed && popup.ink === 1, "Reduce motion opens a complete popup without the drop animation");
-            popup.requestedVisible = false; popup.visible = false;
-            bar.isOpen = false; pill.contentOpacity = 1;
-            Settings.user = {}; test.wait(400);
+            pill.contentOpacity = 1;
+            test.wait(400);
             test.mousePress(button, 90, 15); test.wait(220);
             check(feedback.scale >= 0.92 && feedback.scale < 0.96, "held pill content shrinks slightly");
-            Settings.user = {reduceMotion: true};
-            check(feedback.scale === 1, "Reduce motion keeps pressed content at normal size");
-            Settings.user = {};
             test.mouseRelease(button, 90, 15);
             let enlarged = false;
             for (let ms = 0; ms < 1200; ms += 20) {
@@ -144,9 +133,6 @@ ShellRoot {
                 check(feedback.scale >= 0.98 && lost <= 2.000001 && lost > 0,
                     "text press stays within 2% and 2 px at width " + width);
             }
-            Settings.user = {reduceMotion: true};
-            check(feedback.scale === 1, "Reduce motion also keeps pressed text at normal size");
-            Settings.user = {};
             test.mouseRelease(button, button.width / 2, 15);
             test.wait(1200);
             check(Math.abs(feedback.scale - 1) < 0.001, "text release returns to normal size");

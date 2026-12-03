@@ -41,8 +41,6 @@ Singleton {
             root.down = false
     }
 
-    // Under Reduce motion the glass still lights, but the icon does not shrink.
-    readonly property bool pops: !Theme.reduceMotion
     readonly property real iconShrink: 0.08
 
     property real lit: down ? 1 : 0
@@ -98,6 +96,6 @@ Singleton {
     // How far `icon` is pressed in: the press's spring if it is the icon
     // pressed last, otherwise nothing.
     function popOf(icon: Item): real {
-        return root.pops && icon === root.item ? root.pop : 0;
+        return icon === root.item ? root.pop : 0;
     }
 }

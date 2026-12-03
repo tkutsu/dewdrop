@@ -60,12 +60,9 @@ ShaderEffect {
     property real trackReveal: 0
     onTrackReadyChanged: {
         trackFade.stop();
-        if (trackReady && !Theme.reduceMotion) {
-            trackReveal = 0;
+        trackReveal = 0;
+        if (trackReady)
             trackFade.start();
-        }
-        else
-            trackReveal = trackReady ? 1 : 0;
     }
     NumberAnimation {
         id: trackFade

@@ -220,7 +220,6 @@ QtObject {
     property int startMs: 10000; property int foldMs: 100; property int fadeMs: 120
     property int pressDip: 1; property int pinMarkSize: 6; property int pinGlyphSize: 6
     property color markRimTop: 'white'; property int iconSize: 12
-    property bool reduceMotion: false
     property real glassBend: 1
     property int markInset: 3; property int keyMarkWidth: 24
     property int focusDotSize: 3; property real focusDotLine: 22.5; property int markMs: 200; property int badgeSize: 12; property real focusDotClearance: 1.5
@@ -229,9 +228,9 @@ QtObject {
     property int glyphSize: 16
     property string bodyFont: 'sans'; property int bodyWeight: 400; property int rollMs: 300
     property var glyph: ({pin: 'p', nightOn: 'on', nightOff: 'off'})
-    function moduleOpacity(progress) { return reduceMotion ? progress : Math.min(1, progress / 0.55); }
-    function moduleScale(progress) { return reduceMotion ? 1 : 0.8 + 0.2 * progress; }
-    function moduleRetireScale(progress) { return reduceMotion ? 1 : 0.7 + 0.3 * progress; }
+    function moduleOpacity(progress) { return Math.min(1, progress / 0.55); }
+    function moduleScale(progress) { return 0.8 + 0.2 * progress; }
+    function moduleRetireScale(progress) { return 0.7 + 0.3 * progress; }
     function pillTop(height) { return (height - barHeight) / 2; }
     function mix(a, b, c) { return a; }
     function badgeBg(item) { return 'black'; }

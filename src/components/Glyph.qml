@@ -167,7 +167,7 @@ Item {
     // Off `shown` itself: `face` has not heard of it yet when this runs.
     onShownChanged: {
         const face = Theme.strikeFace(root.shown);
-        root._drawsStrike = face === root._strikeFace && root.visible && !Theme.reduceMotion;
+        root._drawsStrike = face === root._strikeFace && root.visible;
         root._strikeFace = face;
         root.strike = root.shown.startsWith("slash:") ? 1 : 0;
     }

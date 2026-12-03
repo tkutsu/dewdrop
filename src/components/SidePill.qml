@@ -42,10 +42,8 @@ Pill {
             root.holdingEmpty = false;
             root.retiring = false;
         } else if (root.closeWhenEmpty && root.emptyPopupOwner?.popupOpen) {
-            if (!Theme.reduceMotion) {
-                root.retiring = true;
-                root.holdingEmpty = true;
-            }
+            root.retiring = true;
+            root.holdingEmpty = true;
             OpenPopup.close(root.emptyPopupOwner);
             root.finishReturn();
         }
@@ -70,7 +68,7 @@ Pill {
 
     implicitWidth: retiring ? Math.round(Theme.barHeight * 2.8) : moduleHost.implicitWidth
     Behavior on implicitWidth {
-        enabled: root.retiring && !Theme.reduceMotion
+        enabled: root.retiring
         NumberAnimation {
             id: emptyWidthMotion
             duration: Theme.morphCloseMs
@@ -88,8 +86,8 @@ Pill {
     visible: root.control.reveal > 0
     contentOpacity: retiring ? 0 : (slidesContent ? 1 : geometry.contents(controlReveal)) * geometry.morphContents(morphValue)
     contentZoom: slidesContent ? 1 : Math.min(1, foldBox.z / Math.max(width, 1), foldBox.w / Theme.barHeight)
-        * (Theme.reduceMotion ? 1 : 0.96 + 0.04 * contentOpacity)
-    contentBlur: slidesContent || Theme.reduceMotion ? 0 : 1 - contentOpacity
+        * (0.96 + 0.04 * contentOpacity)
+    contentBlur: slidesContent ? 0 : 1 - contentOpacity
     contentShiftX: slidesContent ? 0 : foldBox.x + foldBox.z / 2 - width / 2
     contentScale: root.geometry.morph(Qt.vector4d(0, 0, width, Theme.barHeight), root.morphValue).z / Math.max(width, 1)
     contentSink: Theme.barHeight * Math.max(0, (root.morphValue - 0.5) / 1.5)

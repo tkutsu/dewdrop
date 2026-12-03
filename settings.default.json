@@ -60,7 +60,7 @@
     "weatherModel": "best_match",
 
     // Scroll overflowing track titles in the music pill and player.
-    // Off keeps titles truncated. Reduce motion also stops scrolling.
+    // Off keeps titles truncated.
     "scrollMusicTitles": true,
 
     // Show the Now Playing pill for apps that report media through MPRIS.
@@ -191,14 +191,8 @@
     "lockSmallAmPm": true,
     "lockCase": "normal",
 
-    // Two accessibility switches. Reduce motion takes the bounce out of
-    // every spring, stops the attention hop, the drawer's wind-up, the centre
-    // pill's recoil and the wallpaper's parallax, and opens popups, the
-    // launcher and the power menu in place rather than sliding or wiping them
-    // in; fades stay. Reduce
-    // transparency makes the pills and everything that hangs off the bar a
-    // solid dark surface instead of glass.
-    "reduceMotion": false,
+    // Reduce transparency makes the pills and everything that hangs off the
+    // bar a solid dark surface instead of glass.
     "reduceTransparency": false,
 
     // Darkens the pills, in percent: 0 is the standard glass, 100 a solid

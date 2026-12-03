@@ -147,16 +147,7 @@ ShellRoot {
                 check(drawerModule.reveal === 1 && Math.abs(right.stretch) < 0.01,
                       "interrupted spring settles open");
                 handoff(true); handoff(false);
-                Settings.set("reduceMotion", true);
-                drawer.open = false;
-                check(right.stretch === 0, "reduced motion disables drawer bounce");
-                mixed.stowed = true; wait(50);
-                check(drawerModule.reveal === 0 && right.stretch === 0, "reduced motion closes drawer without spring travel");
-                check(mixed.reveal === 0 && mixed.keyBox.opacity > 0 && mixed.keyBox.opacity < 1 && mixed._sink === 0,
-                      "reduced motion changes layout immediately and fades ink: reveal=" + mixed.reveal + ", opacity=" + mixed.keyBox.opacity);
-                check(mixed.appearanceScale === 1, "reduced motion disables icon scaling");
-                wait(250); check(!mixed.visible, "reduced motion finishes the fade");
-                console.log("PASS: full-size text, icon scaling, interruption, reduced motion and MPRIS handoff");
+                console.log("PASS: full-size text, icon scaling, interruption and MPRIS handoff");
             }
         }
         Timer { interval: 100; running: true; onTriggered: {
@@ -178,7 +169,7 @@ def main():
         output = result.stdout + result.stderr
         errors = ("FAIL:", "ReferenceError:", "TypeError:", "Binding loop", "Unable to assign", "Cannot assign", "Failed to load configuration")
         ok = result.returncode == 0 and "PASS: full-size text" in output and not any(e in output for e in errors)
-        print("PASS: full-size text, icon scaling, interruption, reduced motion and MPRIS handoff" if ok else output)
+        print("PASS: full-size text, icon scaling, interruption and MPRIS handoff" if ok else output)
         return 0 if ok else 1
 
 

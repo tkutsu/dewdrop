@@ -90,7 +90,7 @@ import QtQuick
 QtObject {
     id: root
     property string font: "Sans"; property string monoFont: "Monospace"
-    property bool reduceMotion: false; property bool reduceTransparency: false
+    property bool reduceTransparency: false
     property var values: ({}); property var saved: ({})
     property string batteryCommand: "gnome-power-statistics"
     property int displayOffMinutes: 10; property int sleepMinutes: 45

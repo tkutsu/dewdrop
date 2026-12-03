@@ -14,7 +14,7 @@ Rectangle {
     required property int index
 
     readonly property bool current: Launcher.index === row.index
-    readonly property real enterProgress: Theme.reduceMotion ? 1 : Math.max(0, Math.min(1, (row.menu.rowsReveal * row.menu.rowRevealMs - Math.min(row.index, row.menu.visibleRows - 1) * row.menu.rowStaggerMs) / 100))
+    readonly property real enterProgress: Math.max(0, Math.min(1, (row.menu.rowsReveal * row.menu.rowRevealMs - Math.min(row.index, row.menu.visibleRows - 1) * row.menu.rowStaggerMs) / 100))
 
     width: ListView.view.width
     height: row.menu.rowHeight
@@ -34,7 +34,7 @@ Rectangle {
     property real turn: 0
     Component.onCompleted: {
         const f = LauncherMusic.lastFold;
-        if (Theme.reduceMotion || !f.key || !Launcher.musicMode || !row.modelData.key)
+        if (!f.key || !Launcher.musicMode || !row.modelData.key)
             return;
         if (row.modelData.key === f.key) {
             row.turn = f.open ? 90 : -90;

@@ -144,10 +144,6 @@ ShellRoot {
                 check(!hud.open && NightMode.brightness === 53,
                     "scrolling with the full popup open adjusts brightness without a second popup");
                 OpenPopup.dismiss();test.wait(200);
-                Settings.user = Object.assign({}, Settings.user, {reduceMotion:true});
-                scroll(120);test.wait(80);
-                check(hud.open && hud.item.growX === 1 && hud.item.growY === 1,
-                    "brightness feedback respects Reduce Motion");
                 test.mouseClick(display, display.width / 2, display.height / 2, Qt.RightButton);
                 check(NightMode.on, "right click still toggles Night Mode");
                 console.log("DONE: display feedback");

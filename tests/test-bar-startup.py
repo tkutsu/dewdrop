@@ -47,35 +47,23 @@ ShellRoot {
                 wait(20);
                 centred('startup layout changes must settle immediately');
                 check(pill.scale === 1 && bar.contentItem.scale === 1, 'startup does not scale the bar');
-                if (Theme.reduceMotion) {
-                    // No wallpaper comes in this run.
-                    wait(Theme.materializeWaitMs);
-                    check(bar.contentItem.opacity === 1 && bar.materialZoom === 1 && bar.materialBend === Theme.glassBend,
-                        'a wallpaper that never comes is waited for only so long, and Reduce Motion shows the bar at once');
-                } else {
-                    wallpaperImage.renderer = ({ready: true, front: {glass: true}});
-                    check(bar.contentItem.opacity === 0, 'the bar waits for the strip under its glass to be read');
-                    wallpaperImage.sampled = true;
-                    wait(100);
-                    check(bar.contentItem.opacity > 0 && bar.contentItem.opacity < 1,
-                        'the complete bar fades in once its wallpaper is there');
-                    check(bar.materialZoom > 0.96 && bar.materialZoom < 1, 'contents grow the last few percent to size');
-                    check(bar.materialBend >= 0 && bar.materialBend < Theme.glassBend, 'the glass bends less while it materializes');
-                }
+                wallpaperImage.renderer = ({ready: true, front: {glass: true}});
+                check(bar.contentItem.opacity === 0, 'the bar waits for the strip under its glass to be read');
+                wallpaperImage.sampled = true;
+                wait(100);
+                check(bar.contentItem.opacity > 0 && bar.contentItem.opacity < 1,
+                    'the complete bar fades in once its wallpaper is there');
+                check(bar.materialZoom > 0.96 && bar.materialZoom < 1, 'contents grow the last few percent to size');
+                check(bar.materialBend >= 0 && bar.materialBend < Theme.glassBend, 'the glass bends less while it materializes');
                 wait(Theme.startMs + 50);
                 check(bar.contentItem.opacity === 1, 'startup fade finishes fully visible');
                 check(bar.materialZoom === 1 && bar.materialBend === Theme.glassBend, 'the bar materializes onto its resting zoom and glass');
-                Settings.user = {reduceMotion: false};
                 pill.centreAt = 150;
                 wait(30);
                 check(pill.animating, 'later content changes keep their normal position animation');
                 wait(Theme.foldMs + 50);
                 centred('normal animation lands on the centre');
-                Settings.user = {reduceMotion: true};
-                pill.centreAt = 80;
-                wait(20);
-                centred('Reduce Motion centres immediately');
-                console.log('PASS: startup stays centred; later motion and Reduce Motion work');
+                console.log('PASS: startup stays centred; later motion works');
             }
         }
     }
@@ -93,15 +81,13 @@ ShellRoot {
 def main():
     source = (ROOT / "src/bar/Bar.qml").read_text()
     fade = source[source.index('    // The bar materializes where it rests'):source.index('    readonly property var drops:')]
-    for reduced in (False, True):
-        run(fade, reduced)
+    run(fade)
 
 
-def run(fade, reduced):
+def run(fade):
     with tempfile.TemporaryDirectory(prefix="qs-bar-startup-") as folder:
         target = fixture_root(folder)
         copy_shell(target)
-        (target / "settings.json").write_text('{"reduceMotion": ' + str(reduced).lower() + '}\n')
         (target / "shell.qml").write_text(QML.replace('STARTUP_FADE', fade))
         result = subprocess.run(["qs", "-p", str(target), "--no-color"],
                                 env=shell_env(target), capture_output=True, text=True, timeout=15)
