@@ -25,7 +25,8 @@ Singleton {
     // False once the check turns out not to be installed: checkupdates on a
     // machine without pacman-contrib, or a command that is not there.
     property bool present: true
-    readonly property string icon: Theme.glyph.update
+    // The box opens once nothing is waiting.
+    readonly property string icon: pending > 0 ? Theme.glyph.update : Theme.glyph.upToDate
     // Held at 99 rather than spilling into "99+": the badge is for noticing
     // there is a pile, not for counting it.
     readonly property string label: pending === 0 ? "" : String(Math.min(pending, 99))

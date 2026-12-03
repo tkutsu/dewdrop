@@ -922,7 +922,8 @@ Singleton {
         ram: "\u{f035b}",
         disk: "\u{f02ca}",
 
-        update: "\u{f03d7}",
+        update: "\u{f03d7}",           // nf-md-package_variant_closed
+        upToDate: "\u{f03d6}",         // nf-md-package_variant (open)
         feeds: "\u{f1004}",          // nf-md-newspaper_variant_outline
         // A story's discussion, and the feeds popup's "Mark All Seen".
         comments: "\u{f0182}",       // nf-md-comment_outline
