@@ -406,6 +406,14 @@ class EmailTests(unittest.TestCase):
         self.assertEqual(base64.b64decode(self.js('return EmailText.standard(sut.transcodes[0].data);')), bytes([0xc3, 0xe5, 0xe9, 0xdc]))
         self.js('sut.transcodes[0].done("Γειά");')
         self.check('sut.fixtureText === "Γειά"')
+        # Gmail sends Outlook's Greek already in UTF-8, still labelled ISO-8859-7: read as it is.
+        self.js('sut.fixtureText = "pending"; sut.loadText("m", ' + json.dumps(part('iso-8859-7', encoded('Καλησπέρα σας'))) + ', t => sut.fixtureText = t, why => { throw Error(why); });')
+        self.check('sut.transcodes.length === 1 && sut.fixtureText === "Καλησπέρα σας"')
+        # A lone last letter, or one the part limit cut, is no proof of UTF-8.
+        for data in (bytes(b'Kala ') + bytes([0xdc]), bytes([0xe1, 0xe2])):
+            self.assertEqual(self.js(f'return EmailText.charset({json.dumps(part("iso-8859-7", ""))}, {json.dumps(base64.urlsafe_b64encode(data).decode())});'), 'iso-8859-7')
+        cut = base64.urlsafe_b64encode('Καλη'.encode()[:-1]).decode()
+        self.assertEqual(self.js(f'return EmailText.charset({json.dumps(part("iso-8859-7", ""))}, {json.dumps(cut)});'), '')
 
     def test_split_and_forwarded_parts(self):
         # Apple Mail's text either side of a picture is one mail.

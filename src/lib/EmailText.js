@@ -94,7 +94,10 @@ var charsets = {
 
 // The charset a part is written in, as iconv names it: its Content-Type's,
 // or else an HTML part's own <meta>. "" for UTF-8, which QML reads itself,
-// and for ASCII, which is UTF-8 too.
+// and for ASCII, which is UTF-8 too. Gmail hands a part over already in
+// UTF-8 but under the label its sender gave it (Outlook's Greek says
+// "iso-8859-7"), and iconv would read every letter as two, so a part
+// whose bytes are UTF-8 is read as UTF-8 whatever it says.
 function charset(part, data) {
     const type = (part.headers ?? []).find(h => h.name.toLowerCase() === "content-type")?.value ?? "";
     let name = type.match(/\bcharset\s*=\s*["']?([^"';\s]+)/i)?.[1];
@@ -102,7 +105,36 @@ function charset(part, data) {
         name = String.fromCharCode.apply(null, unbase64(data.slice(0, 4096))).match(/<meta\b[^<>]*?\bcharset\s*=\s*["']?([^"';\s\/>]+)/i)?.[1];
     name = (name ?? "").toLowerCase();
     name = charsets[name] ?? name;
-    return /^(?:utf-?8|(?:us-)?ascii)?$/.test(name) || !/^[a-z0-9][a-z0-9._:-]*$/.test(name) ? "" : name;
+    if (/^(?:utf-?8|(?:us-)?ascii)?$/.test(name) || !/^[a-z0-9][a-z0-9._:-]*$/.test(name))
+        return "";
+    return isUtf8(unbase64(data)) ? "" : name;
+}
+
+// Whether the bytes past ASCII are all UTF-8, with at least one of them.
+// A legacy charset's letters are single bytes, which UTF-8 never leaves
+// alone, so its text almost never passes. A sequence the part limit cut
+// short proves nothing either way.
+function isUtf8(bytes) {
+    let wide = false;
+    for (let i = 0; i < bytes.length; i++) {
+        if (bytes[i] < 0x80)
+            continue;
+        const n = trailing(bytes[i]);
+        if (n === 0)
+            return false;
+        for (let k = 1; k <= n && i + k < bytes.length; k++) {
+            if ((bytes[i + k] & 0xc0) !== 0x80)
+                return false;
+        }
+        wide = wide || i + n < bytes.length;
+        i += n;
+    }
+    return wide;
+}
+
+// How many continuation bytes a UTF-8 lead byte takes; 0 when it leads none.
+function trailing(b) {
+    return b >= 0xc2 && b <= 0xdf ? 1 : b >= 0xe0 && b <= 0xef ? 2 : b >= 0xf0 && b <= 0xf4 ? 3 : 0;
 }
 
 // Gmail's base64url in the standard alphabet, padded, as base64(1) reads it.
@@ -140,7 +172,7 @@ function utf8(bytes) {
             out += String.fromCharCode(b);
             continue;
         }
-        const n = b >= 0xc2 && b <= 0xdf ? 1 : b >= 0xe0 && b <= 0xef ? 2 : b >= 0xf0 && b <= 0xf4 ? 3 : 0;
+        const n = trailing(b);
         let cp = b & (n === 1 ? 0x1f : n === 2 ? 0x0f : 0x07);
         let valid = n > 0;
         for (let k = 1; k <= n && valid; k++) {
