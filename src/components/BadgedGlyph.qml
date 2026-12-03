@@ -27,7 +27,9 @@ Item {
     implicitWidth: icon.implicitWidth
     implicitHeight: Theme.barHeight
     readonly property real footX: icon.x + icon.footX
-    readonly property bool changing: icon.changing
+    // The icon rolling, or its count shrinking out: a module going quiet
+    // as its count reaches nought lets the count go first (BarItem).
+    readonly property bool changing: icon.changing || count.leaving
 
     RollingGlyph {
         id: icon

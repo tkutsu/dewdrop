@@ -66,6 +66,7 @@ Item {
         duration: 160
         easing.type: Theme.reduceMotion ? Easing.Linear : Easing.InQuad
     }
+    readonly property bool leaving: leave.running
 
     property string text: ""
     property bool dot: false
