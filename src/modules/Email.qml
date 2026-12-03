@@ -19,9 +19,12 @@ BarItem {
     popup: EmailPopup {}
     quiet: Email.count === 0
 
+    // The envelope rolls open as the last mail is read, and the module
+    // leaves once it has (BarItem waits for the roll).
     BadgedGlyph {
         Layout.fillHeight: true
         glyph: Email.icon
+        kind: Email.icon
         alternates: [Theme.glyph.mailUnread, Theme.glyph.mailRead]
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeShown("email") ? Email.label : ""
