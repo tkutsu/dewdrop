@@ -577,6 +577,13 @@ OverlayWindow {
                     ]
                 },
                 {
+                    title: "Sound",
+                    rows: [
+                        { type: "toggle", id: "groupAppSound", title: "Group Sound by App", keywords: "volume audio streams mixer", tooltip: "One slider for each app. Browsers keep one for each tab.",
+                            get: () => Settings.groupAppSound, set: v => Settings.set("groupAppSound", v) }
+                    ]
+                },
+                {
                     // Ranges that cannot cross, so neither slider has to push
                     // the other along.
                     title: "Thermometer",

@@ -34,6 +34,7 @@
     // and opened into one per window by a click. false gives every window its
     // own icon.
     "groupWindows": true,
+    "groupAppSound": true,
 
     // Drag modules between the central and right pills, or within a pill to
     // reorder them; where they are is kept in the state folder, not here.

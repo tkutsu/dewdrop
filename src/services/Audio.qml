@@ -110,6 +110,68 @@ Singleton {
         return props["application.name"] || node.description || node.name;
     }
 
+    // One row per app rather than per stream: a game under Wine opens one
+    // for its music and one for its effects, and two sliders both named
+    // after it read as a mistake. Browsers stay apart, one row a tab, as
+    // those are the sounds worth telling apart.
+    readonly property bool groupApps: Settings.groupAppSound
+
+    // By the binary that plays, which is the browser's own whatever it is
+    // packaged as: the Firefox and Chromium families and WebKit's.
+    readonly property var browserBinary: /^(firefox|librewolf|zen|floorp|waterfox|mullvad-browser|tor-browser|chrome|chromium|brave|vivaldi|opera|msedge|thorium|epiphany|webkitwebprocess)/i
+
+    function isBrowser(node): bool {
+        return root.browserBinary.test(String(node.properties?.["application.process.binary"] ?? ""));
+    }
+
+    // What a row is keyed by: the app when grouped, else the stream itself.
+    // The app is its process as well as its name, so two copies of one app
+    // keep a slider each. Keys rather than nodes, so a row keeps its place,
+    // and its slider its drag, while the streams under it change.
+    function appKey(node): string {
+        if (!root.groupApps || root.isBrowser(node))
+            return "stream:" + node.id;
+        return "app:" + (node.properties?.["application.process.id"] ?? "") + "/" + root.appName(node);
+    }
+
+    readonly property var apps: [...new Set(streams.map(n => root.appKey(n)))]
+
+    function appStreams(key: string): var {
+        return root.streams.filter(n => root.appKey(n) === key);
+    }
+
+    // A browser's row goes by its tab's title, where it gives one: Firefox
+    // names the stream after the tab, Chrome only calls it "Playback".
+    function rowName(nodes): string {
+        const node = nodes[0];
+        if (!node)
+            return "";
+        const title = String(node.properties?.["media.name"] ?? "");
+        return root.isBrowser(node) && title !== "" && title !== "Playback" ? title : root.appName(node);
+    }
+
+    // An app's streams read as their loudest, and are muted only when all
+    // of them are; moving or muting the row sets every one alike.
+    function groupVolume(nodes): int {
+        return Math.round(Math.max(0, ...nodes.map(n => n.audio?.volume ?? 0)) * 100);
+    }
+
+    function groupMuted(nodes): bool {
+        return nodes.length > 0 && nodes.every(n => n.audio?.muted ?? false);
+    }
+
+    function setGroupVolume(nodes, fraction: real): void {
+        for (const n of nodes)
+            if (n.audio)
+                n.audio.volume = fraction;
+    }
+
+    function setGroupMuted(nodes, isMuted: bool): void {
+        for (const n of nodes)
+            if (n.audio)
+                n.audio.muted = isMuted;
+    }
+
     function toggleMute(): void {
         if (sink?.audio)
             sink.audio.muted = !sink.audio.muted;
@@ -150,13 +212,18 @@ Singleton {
     // already past it (boosted in pavucontrol) stays put going up rather
     // than dropping to 100, and comes down five at a time.
     function stepNode(node, up: bool): void {
-        const audio = node?.audio;
-        if (!audio)
+        root.stepNodes(node ? [node] : [], up);
+    }
+
+    // The same for an app's streams together, stepping from the loudest.
+    function stepNodes(nodes, up: bool): void {
+        const live = nodes.filter(n => n?.audio);
+        if (live.length === 0)
             return;
-        const percent = Math.round(audio.volume * 100);
+        const percent = root.groupVolume(live);
         const next = up ? (Math.floor(percent / 5) + 1) * 5 : Math.floor((percent - 1) / 5) * 5;
-        audio.muted = false;
-        audio.volume = Math.max(0, Math.min(Math.max(100, percent), next)) / 100;
+        root.setGroupMuted(live, false);
+        root.setGroupVolume(live, Math.max(0, Math.min(Math.max(100, percent), next)) / 100);
     }
 
     function setVolume(fraction) {

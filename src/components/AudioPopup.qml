@@ -26,6 +26,11 @@ Popup {
     PopupHeader {
         width: root.bodyWidth
         title: "Sound"
+
+        SettingsGear {
+            page: "Bar"
+            section: "Sound"
+        }
     }
 
     // The wheel moves whichever volume is under the pointer: an app's over
@@ -45,11 +50,11 @@ Popup {
         acceptedButtons: Qt.NoButton
 
         onWheel: function (wheel) {
-            // The app rows and the input section carry a node; the outputs
-            // and master don't.
+            // The app rows and the input section carry their nodes; the
+            // outputs and master don't.
             const row = content.childAt(0, wheel.y) ?? content.childAt(0, wheel.y + content.spacing);
-            const node = row?.modelData ?? null;
-            const step = up => node ? Audio.stepNode(node, up) : Audio.step(up);
+            const nodes = row?.nodes ?? [];
+            const step = up => nodes.length > 0 ? Audio.stepNodes(nodes, up) : Audio.step(up);
             acc += wheel.angleDelta.y;
             while (acc >= 120) {
                 acc -= 120;
@@ -106,17 +111,21 @@ Popup {
                 title: "Apps"
             }
 
+            // A row an app, or a stream where the app is a browser or the
+            // grouping is off (Audio.appKey).
             Repeater {
                 model: ScriptModel {
-                    values: Audio.streams
+                    values: Audio.apps
                 }
 
                 delegate: Column {
                     id: app
 
-                    required property var modelData
-                    readonly property int volume: Math.round((modelData.audio?.volume ?? 0) * 100)
-                    readonly property bool muted: modelData.audio?.muted ?? false
+                    required property string modelData
+                    readonly property var nodes: Audio.appStreams(modelData)
+                    readonly property string name: Audio.rowName(nodes)
+                    readonly property int volume: Audio.groupVolume(nodes)
+                    readonly property bool muted: Audio.groupMuted(nodes)
 
                     spacing: 2
 
@@ -124,7 +133,7 @@ Popup {
                         width: root.bodyWidth
                         leftPadding: 32
                         elide: Text.ElideRight
-                        text: Audio.appName(app.modelData)
+                        text: app.name
                         color: Theme.label2
                         font.pixelSize: Theme.captionSize
                     }
@@ -133,17 +142,11 @@ Popup {
                     // the output's: struck through while it is silenced.
                     VolumeRow {
                         sliderWidth: root.sliderWidth
-                        name: Audio.appName(app.modelData)
+                        name: app.name
                         icon: Audio.level(app.volume, app.muted)
                         volume: app.volume
-                        onMoved: value => {
-                            if (app.modelData.audio)
-                                app.modelData.audio.volume = value;
-                        }
-                        onIconTapped: {
-                            if (app.modelData.audio)
-                                app.modelData.audio.muted = !app.muted;
-                        }
+                        onMoved: value => Audio.setGroupVolume(app.nodes, value)
+                        onIconTapped: Audio.setGroupMuted(app.nodes, !app.muted)
                     }
                 }
             }
@@ -153,14 +156,14 @@ Popup {
             // mic glyph its mute. Each part carries the source as its node,
             // so the wheel over any of it moves the mic.
             PopupSection {
-                readonly property var modelData: Audio.source
+                readonly property var nodes: Audio.source ? [Audio.source] : []
                 visible: Audio.availableSources.length > 0
                 width: root.bodyWidth
                 title: "Input"
             }
 
             Column {
-                readonly property var modelData: Audio.source
+                readonly property var nodes: Audio.source ? [Audio.source] : []
                 visible: Audio.availableSources.length > 0
 
                 Repeater {
@@ -182,7 +185,7 @@ Popup {
             }
 
             VolumeRow {
-                readonly property var modelData: Audio.source
+                readonly property var nodes: Audio.source ? [Audio.source] : []
                 visible: Audio.source !== null && Audio.availableSources.includes(Audio.source)
                 sliderWidth: root.sliderWidth
                 name: "Microphone"
