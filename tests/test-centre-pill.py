@@ -110,7 +110,7 @@ ShellRoot {
                 bar.check(destination.children.some(child => child._at !== undefined && !isNaN(child.target)), 'destination shows insertion line');
                 mouseRelease(destination, x, 20); settle();
                 bar.check(item.pill === destination && !source.dragging, key + ': same live module arrives');
-                bar.check(bar.movableModules.length === 17 && clockPill.modules.length + rightPill.modules.length === 18, 'every module has exactly one instance');
+                bar.check(bar.movableModules.length === 17 && clockPill.modules.length + rightPill.modules.length === 17, 'every module has exactly one instance');
                 bar.check(item.pinKey === key, 'pin controls remain available in either pill');
                 if (destination === rightPill) bar.check(DrawerPins.pinned(key), key + ': transfer automatically pins');
                 else bar.check(!item.stowed && item.visible, key + ': open drawer reveals central modules');
@@ -120,7 +120,7 @@ ShellRoot {
                 bar.check(OpenPopup.owner === item, key + ': popup still opens');
                 OpenPopup.dismiss();
             }
-            // The date, the time, Weather and Privacy can be reordered but never leave.
+            // The date, the time and Weather can be reordered but never leave.
             function checkFixed(item) {
                 const key = item.settingsKey;
                 const prior = JSON.stringify(ModulePlaces.places);
@@ -142,13 +142,16 @@ ShellRoot {
                 bar.check(bell.pill === clockPill && timerModule.pill === clockPill && bell.trailingControl && timerModule.trailingControl
                     && bell.settingsKey === '' && timerModule.settingsKey === '', 'the bell and timers are fused to the centre pill');
                 bar.check(![...ModulePlaces.centre, ...ModulePlaces.right].some(key => key === 'bell' || key === 'countdown'), 'fused modules are not ordered');
-                bar.check(recordingNote.pill === clockPill && recordingNote.settingsKey === 'privacy' && !recordingNote.leadingControl,
-                    'Privacy is one of the centre pill\'s own modules');
-                bar.check(centralItems().map(item => item.settingsKey).join(',') === 'date,time', 'Auto hides quiet central weather and idle privacy by default');
-                bar.check(weather.stowed && recordingNote.stowed && drawer.holding, 'quiet central modules are available through the drawer');
+                bar.check(recordingNote.pill === clockPill && recordingNote.settingsKey === '' && recordingNote.pinKey === '' && recordingNote.leadingControl,
+                    'Privacy is fused to the centre pill\'s left end with the players');
+                bar.check(![...ModulePlaces.centre, ...ModulePlaces.right].includes('privacy') && !bar.drawerRows.some(row => row.id === 'pin:privacy'),
+                    'Privacy is neither ordered nor pinned');
+                bar.check(centralItems().map(item => item.settingsKey).join(',') === 'date,time', 'Auto hides quiet central weather by default');
+                bar.check(weather.stowed && drawer.holding, 'quiet central modules are available through the drawer');
                 checkCentre('nothing pinned');
                 drawer.open = true; settle();
-                bar.check(centralItems()[0] === recordingNote && centralItems()[1] === day && centralItems()[2] === clock, 'Privacy starts left of the date, then the time');
+                bar.check(recordingNote.stowed, 'the open drawer leaves idle Privacy out, like the media notes');
+                bar.check(centralItems()[0] === day && centralItems()[1] === clock, 'the date, then the time');
                 bar.check(bell.pinKey === '' && timerModule.pinKey === '' && !bar.drawerRows.some(row => row.id === 'pin:bell' || row.id === 'pin:countdown'),
                     'the bell and timers have no pin, like the media notes');
                 // The timers stub is never idle by itself. (The bell has notices
@@ -156,7 +159,7 @@ ShellRoot {
                 timerModule.quiet = true; settle();
                 bar.check(timerModule.stowed, 'the open drawer leaves idle timers out, like the media notes');
                 timerModule.quiet = false; settle();
-                for (const item of [day, clock, weather, recordingNote]) {
+                for (const item of [day, clock, weather]) {
                     const key = item.pinKey;
                     mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(DrawerPins.pinned(key), 'middle click pins central ' + key);
@@ -167,13 +170,8 @@ ShellRoot {
                     mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(DrawerPins.mode(key) === 'auto', 'middle click unpins central ' + key);
                 }
-                for (const item of [day, clock, weather, recordingNote]) checkFixed(item);
-                // Privacy moves freely inside the centre pill.
-                ModulePlaces.move('privacy', 'centre', null, centralItems().map(item => item.settingsKey)); settle();
-                bar.check(centralItems()[centralItems().length - 1] === recordingNote, 'Privacy can move to the right of the other central modules');
-                ModulePlaces.move('privacy', 'centre', 'date', centralItems().map(item => item.settingsKey)); settle();
-                bar.check(centralItems().indexOf(recordingNote) === centralItems().indexOf(day) - 1, 'and back just before the date');
-                drawer.open = false; settle(); waitVisibility(weather, false); waitVisibility(recordingNote, false);
+                for (const item of [day, clock, weather]) checkFixed(item);
+                drawer.open = false; settle(); waitVisibility(weather, false);
 
                 // Centring on the pinned span.
                 DrawerPins.setMode('time', 'pinned'); settle();
@@ -202,26 +200,27 @@ ShellRoot {
                 clockPill.putOutside(bell); settle();
                 bar.check(bell.Layout.column > timerModule.Layout.column, 'the bell taking its notice back takes the outer edge');
                 checkCentre('trading the fused notes keeps the centre');
-                // The media notes keep the order they merged in, newest outside.
+                // Privacy and the media notes keep the order they merged in, newest outside.
                 clockPill.putOutside(musicNote);
+                clockPill.putOutside(recordingNote);
                 clockPill.putOutside(nowPlayingNote);
-                bar.check(clockPill.leadingOrder[0] === nowPlayingNote && clockPill.leadingOrder[1] === musicNote,
-                    'media notes stack newest first');
-                bar.check(nowPlayingNote.Layout.column < musicNote.Layout.column
-                    && musicNote.Layout.column < recordingNote.Layout.column, 'media notes come before the ordered modules, Privacy included, newest outermost');
+                bar.check(clockPill.leadingOrder[0] === nowPlayingNote && clockPill.leadingOrder[1] === recordingNote && clockPill.leadingOrder[2] === musicNote,
+                    'leading notes stack newest first');
+                bar.check(nowPlayingNote.Layout.column < recordingNote.Layout.column && recordingNote.Layout.column < musicNote.Layout.column
+                    && musicNote.Layout.column < Math.min(...centralItems().map(item => item.Layout.column)), 'leading notes come before the ordered modules, newest outermost');
                 clockPill.putOutside(musicNote);
-                bar.check(clockPill.leadingOrder[0] === musicNote && clockPill.leadingOrder[1] === nowPlayingNote,
-                    'a note merging again moves out');
+                bar.check(clockPill.leadingOrder.map(note => [nowPlayingNote, recordingNote, musicNote].indexOf(note)).join(',') === '2,0,1',
+                    'a note merging again moves out and the others keep their order');
 
                 // Other modules move both ways, and none is locked in.
                 drawer.open = true; settle();
                 transfer(audio, clockPill, clock);
                 checkCentre('an Auto module moved between the pinned ones');
                 transfer(network, clockPill, null);
-                bar.check(centralItems().length === 6, 'central modules gather round the date, the time, Weather and Privacy');
+                bar.check(centralItems().length === 5, 'central modules gather round the date, the time and Weather');
                 transfer(audio, rightPill, null);
                 transfer(network, rightPill, null);
-                bar.check(ModulePlaces.centre.slice().sort().join(',') === 'date,privacy,time,weather', 'the last movable module can leave the centre');
+                bar.check(ModulePlaces.centre.slice().sort().join(',') === 'date,time,weather', 'the last movable module can leave the centre');
                 DrawerPins.setMode('email', 'drawer');
                 transfer(email, clockPill, null);
                 bar.check(email.quiet && !email.stowed && email.pinKey === 'email', 'open drawer reveals pinnable quiet central module');
@@ -250,8 +249,8 @@ ShellRoot {
                 DrawerPins.setMode('tray:fixture', 'auto'); wait(10);
                 transfer(tray, rightPill, null);
 
-                // The date, the time, Weather, Privacy and a right module share the drawer modes.
-                for (const item of [day, clock, weather, recordingNote, audio]) {
+                // The date, the time, Weather and a right module share the drawer modes.
+                for (const item of [day, clock, weather, audio]) {
                     const key = item.pinKey;
                     if (DrawerPins.pinned(key)) mouseClick(item, item.width / 2, 20, Qt.MiddleButton);
                     bar.check(!DrawerPins.pinned(key), 'middle click unpins ' + key);
@@ -376,7 +375,7 @@ property var centreOrder: ModulePlaces.centre
 property var rightOrder: ModulePlaces.right
 property var pins: DrawerPins.pins
 Timer { interval: 150; running: true; onTriggered: {
-    if (centre.slice().sort().join(',') !== 'audio,date,privacy,time,weather' || !DrawerPins.kept('time') || JSON.stringify(centreOrder) !== 'CENTRE_ORDER' || JSON.stringify(rightOrder) !== 'RIGHT_ORDER') console.log('FAIL: saved layout or drawer mode: ' + centre.join(','));
+    if (centre.slice().sort().join(',') !== 'audio,date,time,weather' || !DrawerPins.kept('time') || JSON.stringify(centreOrder) !== 'CENTRE_ORDER' || JSON.stringify(rightOrder) !== 'RIGHT_ORDER') console.log('FAIL: saved layout or drawer mode: ' + centre.join(','));
     else console.log('PASS: module places and drawer modes survive restart');
     Qt.quit();
 } } }'''

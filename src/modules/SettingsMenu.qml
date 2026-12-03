@@ -317,7 +317,6 @@ OverlayWindow {
             date: { title: "Date", glyph: Theme.glyph.calendar },
             time: { title: "Clock", glyph: Theme.glyph.clock },
             weather: { title: "Weather", glyph: Theme.glyph.weather },
-            privacy: { title: "Privacy", glyph: Theme.glyph.mic },
             countdown: { title: "Timers", glyph: Theme.glyph.timer }
         })
 

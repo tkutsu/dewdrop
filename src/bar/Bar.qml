@@ -264,15 +264,12 @@ PanelWindow {
         visible: false
     }
 
-    // The modules the two pills order. The date, the time, Weather and Privacy never
-    // leave the centre pill (ModulePlaces.fixedCentre; Privacy is declared
-    // there, recordingNote); the bell, timers and alarms are fused to its right
-    // end instead, where they trade places the way the media notes do on its
-    // left.
+    // The modules the two pills order. The date, the time and Weather never
+    // leave the centre pill (ModulePlaces.fixedCentre). Privacy and the
+    // players are fused to its left end, the bell, timers and alarms to its
+    // right, each end trading places as its side pills merge.
     readonly property var movableModules: [day, clock, weather, audio, email, tasks, updater, feeds,
         idle, night, sys, drives, energy, bluetooth, network, tray, language]
-    // Everything with a drawer mode, in either pill.
-    readonly property var drawerModules: [...bar.movableModules, recordingNote]
     readonly property var centreKeys: ModulePlaces.centre
 
     // Reparent live modules without rebuilding their controls or service state.
@@ -398,24 +395,22 @@ PanelWindow {
         centreShift: notice.mergedIcon === bell.keyBox.children[0]
             ? -(bell.width + (bell.visible ? Math.floor(moduleGap / 2) - Theme.pillPad : 0)) : 0
 
-        // Privacy: one of the centre pill's own modules, ordered, pinned and
-        // kept in the drawer like Date & Time and Weather, and never moved to
-        // the right pill. Quiet captures rest here once the recording pill
-        // has merged into it; while that pill is out, it carries the icon.
+        // Privacy: fused to the pill's left end with the players, out only
+        // while something captures. Quiet captures rest here once the
+        // recording pill has merged into it, and the last one ending closes
+        // its controls.
         BarItem {
             id: recordingNote
             name: "Recording"
-            settingsKey: "privacy"
-            pinKey: "privacy"
-            quiet: !Services.Privacy.active
-            marksPin: drawer.out
+            leadingControl: true
             tooltip: Services.Privacy.summary || "No active captures"
-            stowed: !recording.iconInCentre || (!showsClosed && !drawer.out)
-            onStowedChanged: if (stowed)
-                OpenPopup.close(recordingNote)
-            // The last capture ending closes its controls, pinned or not.
-            onQuietChanged: if (quiet)
-                OpenPopup.close(recordingNote)
+            stowed: !Services.Privacy.active || !recording.iconInCentre
+            onStowedChanged: {
+                if (stowed)
+                    OpenPopup.close(recordingNote);
+                else if (recording.stowed && pill)
+                    pill.putOutside(recordingNote);
+            }
             handedOver: recording.iconHandoff.progress < 1
             implicitWidth: Math.round(_fullWidth * _fold * recording.iconHandoff.progress)
             popup: PrivacyPopup {}
@@ -878,7 +873,7 @@ PanelWindow {
             id: drawer
             leadingControl: true
             // A tray icon kept in counts, though the tray itself is out.
-            holding: bar.drawerModules.some(m => m.here && !m.showsClosed) || (tray.here && tray.tucks)
+            holding: bar.movableModules.some(m => m.here && !m.showsClosed) || (tray.here && tray.tucks)
             // Or a popup is open: one of the drawer's own modules would fold
             // away from under it.
             pointerNear: barHover.hovered || PopupPointer.hovered > 0 || OpenPopup.owner !== null || OpenPopup.selected !== null

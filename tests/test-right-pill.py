@@ -26,10 +26,11 @@ const plain = places => JSON.parse(JSON.stringify(places));
 const start = plain(normalise(null));
 equal(start, { centre: defaults.centre, right: defaults.right });
 for (const bad of [{}, 'audio', 42, { centre: 'audio', right: null }]) equal(normalise(bad), start);
-// Duplicates, unknown keys and keys in both pills keep their first place;
+// Duplicates and keys in both pills keep their first place, unknown keys
+// (Privacy, fused since) go;
 // fixed modules come back to the centre, missing ones go to their pill's end.
 equal(normalise({ centre: ['audio', 'weather', 'audio', 'obsolete'], right: ['privacy', 'network', 'audio'] }),
-    { centre: ['audio', 'weather', 'privacy', 'date', 'time'], right: ['network', ...defaults.right.filter(k => !['audio', 'network'].includes(k))] });
+    { centre: ['audio', 'weather', 'date', 'time'], right: ['network', ...defaults.right.filter(k => !['audio', 'network'].includes(k))] });
 // Within a pill: visible slots refill, hidden modules keep theirs.
 const visible = ['audio', 'tasks', 'network'];
 const moved = plain(move(start, 'audio', 'right', null, visible));
@@ -43,7 +44,7 @@ for (const noop of [['audio', 'tasks'], ['audio', 'audio'], ['email', null], ['a
 equal(move(start, 'audio', 'right', null, ['audio']), start);
 // Between pills: out of one list, into the other at the drop.
 const across = plain(move(start, 'audio', 'centre', 'date', [...defaults.centre, 'audio']));
-equal(across.centre, ['privacy', 'audio', 'date', 'time', 'weather']);
+equal(across.centre, ['audio', 'date', 'time', 'weather']);
 equal(across.right, defaults.right.filter(k => k !== 'audio'));
 const back = plain(move(across, 'audio', 'right', null, ['email', 'audio']));
 equal(back.centre, defaults.centre);
@@ -227,6 +228,7 @@ QtObject {
     property color selectionStrong: 'grey'; property color markLifted: 'white'
     property int glyphSize: 16
     property string bodyFont: 'sans'; property int bodyWeight: 400; property int rollMs: 300
+    property int twinMs: 300; property int foldLandMs: 192
     property var glyph: ({pin: 'p', nightOn: 'on', nightOff: 'off'})
     function moduleOpacity(progress) { return Math.min(1, progress / 0.55); }
     function moduleScale(progress) { return 0.8 + 0.2 * progress; }
@@ -469,7 +471,7 @@ import Quickshell
 import qs.src.core
 import qs.src.bar
 ShellRoot { Timer { interval: 150; running: true; onTriggered: {
-    if (ModulePlaces.right[0] !== 'audio' || ModulePlaces.right.length + ModulePlaces.centre.length !== 18 || ModulePlaces.right.includes('bell') || ModulePlaces.centre.includes('countdown')) console.log('FAIL: defaults');
+    if (ModulePlaces.right[0] !== 'audio' || ModulePlaces.right.length + ModulePlaces.centre.length !== 17 || ModulePlaces.right.includes('bell') || ModulePlaces.centre.includes('countdown')) console.log('FAIL: defaults');
     else if (ModulePlaces.move('audio', 'right', 'tasks', ['audio', 'tasks'])) console.log('FAIL: no-op');
     else console.log('PASS: defaults and no-op');
     Qt.quit();

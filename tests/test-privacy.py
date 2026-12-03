@@ -99,9 +99,8 @@ ShellRoot {
         Pill {
             id: centrePill
             side: Pill.Side.Centre
-            order: ["privacy", "clock"]
+            order: ["clock"]
             centreOn: clock.keyBox
-            QtObject { id: drawer; property bool out: false }
             RECORDING_NOTE
             BarItem { id: clock; settingsKey: "clock"; BarText { text: "Clock" } }
         }

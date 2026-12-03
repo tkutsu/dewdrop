@@ -1,11 +1,12 @@
 // Which pill each ordered module sits in, and in what order: one list per
-// pill, every module in exactly one of them. The bell and timers are not
-// among them: they are fused to the centre pill's right end (Bar.qml).
+// pill, every module in exactly one of them. Privacy, the players, the bell
+// and timers are not among them: they are fused to the centre pill's ends
+// (Bar.qml).
 
-// The date, the time, Weather and Privacy never leave the centre pill.
-const fixedCentre = ["privacy", "date", "time", "weather"];
+// The date, the time and Weather never leave the centre pill.
+const fixedCentre = ["date", "time", "weather"];
 const defaults = {
-    centre: ["privacy", "date", "time", "weather"],
+    centre: ["date", "time", "weather"],
     right: ["audio", "email", "tasks", "updater", "feeds", "idle",
         "night", "sys", "drives", "energy", "bluetooth", "network", "tray", "language"],
 };
