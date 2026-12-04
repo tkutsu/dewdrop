@@ -1056,6 +1056,7 @@ Singleton {
         notifRing: "\u{f009f}",
         notifSleep: "\u{f0a93}",
         close: "\u{f0156}",          // nf-md-close
+        clearField: "\u{f0159}",     // nf-md-close_circle, a search field's clear button
         check: "\u{f012c}",          // nf-md-check, the one in use in a list
         popUp: "\u{f054f}",          // nf-md-unfold_more_horizontal, a pop-up button's chevrons
 

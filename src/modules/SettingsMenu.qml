@@ -46,6 +46,12 @@ OverlayWindow {
 
     property int page: 0
     property string query: ""
+    // The Apps list's own search (SettingSearch), which a new page, a search
+    // over every page and a new opening start over from.
+    property string appQuery: ""
+    onPageChanged: root.appQuery = ""
+    onQueryChanged: if (root.query)
+        root.appQuery = ""
     // Whether a flat colour is the wallpaper, for its Colour row, and whether
     // a picture is, for its Framing: the colour itself changes on every step
     // of a drag, and the pages are rebuilt from whatever they read.
@@ -150,6 +156,10 @@ OverlayWindow {
         // keeps them. A field keeps Left and Right at either end.
         if (passed) {
             const focused = content.Window.activeFocusItem;
+            // A search field clicked into passes its Up, Down and Return on,
+            // so what it found is a key away.
+            if (!root.keyItem && focused?.parent?.searchField && [Qt.Key_Up, Qt.Key_Down, Qt.Key_Return, Qt.Key_Enter].includes(k))
+                root.setKey(focused.parent);
             if (!root.keyItem && focused !== list)
                 return false;
             if (focused?.cursorPosition !== undefined && (k === Qt.Key_Left || k === Qt.Key_Right))
@@ -209,6 +219,7 @@ OverlayWindow {
     // page and its scroll for the next opening (Preferences.page).
     onOpenedChanged: {
         if (root.opened) {
+            root.appQuery = "";
             Weather.compareModels();
             return;
         }
@@ -407,7 +418,9 @@ OverlayWindow {
             } }, look);
     }
 
+    // Narrowed to the names holding every word of the Apps search.
     readonly property var appRows: {
+        const terms = root.appQuery.toLowerCase().split(/\s+/).filter(t => t);
         const rows = [];
         for (const e of DesktopEntries.applications.values.slice().sort((a, b) => a.name.localeCompare(b.name))) {
             const icon = AppIcons.themed(e.icon);
@@ -417,7 +430,7 @@ OverlayWindow {
             for (const a of e.actions ?? [])
                 rows.push(root.shownInLauncher(e.id + ":" + a.id, e.name + " · " + a.name, { icon: a.icon || icon }));
         }
-        return rows;
+        return rows.filter(r => terms.every(t => r.title.toLowerCase().includes(t)));
     }
 
     // The symbol that starts each launcher mode. Cleared, a field goes back to
@@ -843,7 +856,9 @@ OverlayWindow {
                     title: "Apps",
                     rows: [
                         { type: "toggle", id: "showDesktopActions", title: "Include App Shortcuts", tooltip: "Such as New Private Window.", get: () => Settings.showDesktopActions, set: v => Settings.set("showDesktopActions", v) },
-                        ...root.appRows
+                        { type: "search", id: "appSearch", title: "", placeholder: "Search Apps", get: () => root.appQuery, set: v => root.appQuery = v },
+                        ...root.appRows,
+                        ...(root.appRows.length || !root.appQuery.trim() ? [] : [{ type: "info", id: "appSearchNone", title: "", text: `No results for “${root.appQuery.trim()}”` }])
                     ]
                 }
             ]
@@ -954,7 +969,10 @@ OverlayWindow {
             if (!terms.length && p !== root.page)
                 return;
             for (const section of page.sections) {
+                // A section's own search stands aside for this one.
                 const rows = terms.length ? section.rows.filter(r => {
+                    if (r.type === "search")
+                        return false;
                     const labels = r.type === "choice" ? r.options.map(o => o.label) : [];
                     const words = [page.title, section.title, r.title, r.text ?? "", r.tooltip ?? "", r.keywords ?? "", ...labels].join(" ").toLowerCase();
                     return terms.every(t => words.includes(t));
@@ -1245,6 +1263,9 @@ OverlayWindow {
                 // The page's keys are pageKey's, even when the focus falls back
                 // here from a control that went away.
                 keyNavigationEnabled: false
+                // And no current row: a view hands its current row the focus
+                // as rows go, which took it from a field filtering them.
+                currentIndex: -1
 
                 SmoothScroll { view: list }
                 Controls.ScrollBar.vertical: SettingsScrollBar {

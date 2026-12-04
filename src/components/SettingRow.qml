@@ -6,8 +6,8 @@ import qs.src.core
 //
 // A setting is a plain object, which is all a page has to write to add one:
 //
-//   type      "toggle", "choice", "dropdown", "slider", "text", "list" or
-//             "shortcuts"; "info" for words alone. ("notice", a caution
+//   type      "toggle", "choice", "dropdown", "slider", "text", "list",
+//             "shortcuts" or "search"; "info" for words alone. ("notice", a caution
 //             card above a setting, is SettingNotice's.)
 //   title     its name; empty for a full-width control that needs none
 //   text      what it does, optional
@@ -29,6 +29,8 @@ import qs.src.core
 //   list      placeholder, validate(value): an error message or an empty string
 //             optional getTitle(value), setTitle(value, title) for named entries
 //   shortcuts [{ key, name, url }], with one character per key or a blank default
+//   search    placeholder; a field over its section's rows, with no title,
+//             whose `set` takes every keystroke
 //   wallpapers, framing, colour
 //             the wallpaper's thumbnails, its parallax framing and its flat
 //             colour, which read and write services/Wallpaper themselves
@@ -60,6 +62,7 @@ Item {
             text: "SettingField.qml",
             list: "SettingList.qml",
             shortcuts: "SettingShortcuts.qml",
+            search: "SettingSearch.qml",
             wallpapers: "WallpaperGrid.qml",
             framing: "WallpaperFraming.qml",
             colour: "WallpaperColour.qml"
@@ -80,7 +83,7 @@ Item {
     readonly property bool hasMark: !!(root.setting.icon || root.setting.glyph)
     readonly property int lead: root.hasMark ? 32 : Theme.popupInset
     // Under their words and as wide as the row, rather than beside them.
-    readonly property bool listControl: ["list", "shortcuts", "wallpapers", "framing", "colour"].includes(root.kind)
+    readonly property bool listControl: ["list", "shortcuts", "search", "wallpapers", "framing", "colour"].includes(root.kind)
     readonly property bool stacked: root.listControl || control.implicitWidth > (root.width - root.lead - 24) / 2
 
     // Words above a stacked control, when it has any.
