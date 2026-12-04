@@ -9,10 +9,10 @@ import QtQuick.Shapes
 // Glyph draws one for any Theme.glyph entry spelled "wifi:<bars>", so every
 // place that shows a glyph can show this too.
 //
-// Laid out on whole pixels: the box is an odd number of pixels wide and the
-// dot's centre sits on a pixel's centre, so the dot comes out round and
-// sharp rather than smeared over four pixels, and the arcs fall evenly
-// either side of it.
+// Laid out on whole pixels: the box is an even number of pixels wide and the
+// dot's centre sits on a pixel corner, so the arcs fall evenly either side of
+// it. Even like the bar's other icons, so the focus dot (FocusDot), four
+// pixels across, centres under it rather than leaning half a pixel right.
 Item {
     id: root
 
@@ -27,16 +27,19 @@ Item {
     // bar's glyph size, spaced evenly out from the dot.
     readonly property real unit: size / 13
     readonly property real stroke: 1.5 * unit
-    readonly property real dot: 1.3 * unit
+    // Three pixels across on that corner: two whole pixels and a half one
+    // each side, the way the focus dot itself comes out. Four filled the gap
+    // to the inner arc and stood up as a stem; the old 2.6 shrank to a square.
+    readonly property real dot: 1.5 * unit
     readonly property real centreX: width / 2
-    readonly property real centreY: Math.floor(size - dot) + 0.5
+    readonly property real centreY: Math.floor(size - dot)
     readonly property real outer: centreY - stroke / 2
     readonly property real spacing: outer * 0.3165
 
     implicitHeight: size
     // Each arc spans a quarter turn about the vertical, so the outer one's
-    // ends set the width: the least odd number of pixels that holds them.
-    implicitWidth: 2 * Math.ceil(outer * Math.SQRT1_2 + stroke / 2 - 0.5) + 1
+    // ends set the width: the least even number of pixels that holds them.
+    implicitWidth: 2 * Math.ceil(outer * Math.SQRT1_2 + stroke / 2 - 0.01)
 
     // Part 0 is the dot, 1 to 3 the arcs from the inside out.
     function ink(part: int): color {

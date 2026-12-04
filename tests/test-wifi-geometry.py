@@ -59,7 +59,7 @@ ShellRoot {
                 for (let group = 0; group < 2; group++) {
                     const icon = icons.itemAt(group * 6);
                     const box = geometry(icon);
-                    check(box[0] > 0 && box[3] % 2 === 1, 'An odd width, for the dot to sit on a pixel: ' + box);
+                    check(box[0] > 0 && box[3] % 2 === 0, 'An even width, for the focus dot to centre under it: ' + box);
                     for (let index = 0; index < 6; index++) {
                         const other = icons.itemAt(group * 6 + index);
                         check(JSON.stringify(geometry(other)) === JSON.stringify(box),
