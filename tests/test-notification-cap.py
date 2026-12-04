@@ -131,7 +131,8 @@ def main():
         assert "property int keep: 200" in service
         service = service.replace("property int keep: 200", "property int keep: 3")
         (target / "src/services/Notifications.qml").write_text(service)
-        for name in ("src/core/Settings.qml", "settings.default.json"):
+        for name in ("src/core/Settings.qml", "src/core/StateFile.qml", "src/core/Paths.qml", "src/core/Notify.qml",
+                     "settings.default.json"):
             (target / name).write_text((ROOT / name).read_text())
         (target / "settings.json").write_text("{}\n")
         (target / "src/core/Theme.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property var glyph: ({notif: "N"}) }\n')

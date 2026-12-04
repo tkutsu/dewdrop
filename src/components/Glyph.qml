@@ -36,6 +36,9 @@ Item {
     // Degrees turned about the ink's own middle rather than the box's, so a
     // mark standing on a word's baseline spins in place. Font glyphs only.
     property real turn: 0
+    // Turned about the middle of the ink's top instead: a bell swings from
+    // its hanger.
+    property bool turnsFromTop: false
     property bool tightWidth: true
     // A y in this item for the ink's foot to stand on, as a word's letters
     // stand on its baseline; NaN leaves the ink centred.
@@ -234,7 +237,7 @@ Item {
                 nudge: root.nudge + root._lift
                 transform: Rotation {
                     origin.x: label.inkCentre.x
-                    origin.y: label.inkCentre.y
+                    origin.y: label.inkCentre.y - (root.turnsFromTop ? root.faceInk.height / 2 : 0)
                     angle: root.turn
                 }
             }

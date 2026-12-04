@@ -45,6 +45,8 @@ def main():
             (target / f"{name}.qml").write_text((ROOT / f"src/components/{name}.qml").read_text())
         (target / "PressGlass.qml").write_text('import QtQuick\nQtObject { required property Item icon; required property var area; property bool down: false; property bool textPress: false; property real scale: 1 }\n')
         (target / "SettingsGear.qml").write_text('import QtQuick\nItem { property string page; property string section }\n')
+        (target / "PopupSection.qml").write_text('import QtQuick\nItem { property string title; property bool ruled: true; default property alias controls: row.data; implicitHeight: 20; Row { id: row } }\n')
+        (target / "SettingSwitch.qml").write_text('import QtQuick\nItem { property string name; property bool checked; signal toggled; width: 30; height: 18 }\n')
         (target / "ScrollUnder.qml").write_text('import QtQuick\nItem { required property Flickable view; required property Item box }\n')
         (target / "src/core/Theme.qml").write_text('''pragma Singleton
 import QtQuick
@@ -101,6 +103,8 @@ QtObject {
     property var list: []
     readonly property int count: list.length
     property var centreFocus: null
+    property bool doNotDisturb: false
+    function toggleDoNotDisturb() { doNotDisturb = !doNotDisturb; }
     property int invoked: 0
     function iconFor(n) { return ""; }
     function url(s) { return s || ""; }

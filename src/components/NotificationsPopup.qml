@@ -223,6 +223,20 @@ Popup {
         Component.onCompleted: Qt.callLater(root.showFocus)
     }
 
+    // Arrivals held in here, quietly, rather than shown beside the clock
+    // (Notifications.doNotDisturb). The bell sleeps while it is on.
+    PopupSection {
+        width: root.bodyWidth
+        title: "Do Not Disturb"
+
+        SettingSwitch {
+            anchors.verticalCenter: parent.verticalCenter
+            name: "Do Not Disturb"
+            checked: Notifications.doNotDisturb
+            onToggled: Notifications.toggleDoNotDisturb()
+        }
+    }
+
     // Everything one sender has waiting. Closed, it is its newest card with
     // a count badge; open, a header and every card under it.
     component Group: Column {

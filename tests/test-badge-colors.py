@@ -93,10 +93,14 @@ ShellRoot {
                 wait(30);
                 check(strip.sampled, 'wallpaper colour grid is ready');
                 const icon = glyph.children[0];
-                const hole = () => glyph.children.find(item => item.visible === false && item.children.length === 1).children[0];
+                // The mask stands where the icon does, which reaches into the
+                // gaps when it has an overhang (the bell's), so the cut is
+                // compared in the badge's own frame.
+                const mask = () => glyph.children.find(item => item.visible === false && item.children.length === 1);
+                const hole = () => mask().children[0];
                 const disc = badge().children[0].children[0];
                 const cutIsDisc = () => hole().width === badge().width && hole().height === badge().height
-                    && hole().x === badge().x && hole().y === badge().y && hole().radius === badge().height / 2;
+                    && mask().x + hole().x === badge().x && hole().y === badge().y && hole().radius === badge().height / 2;
                 // Counts by default are dots now: show the figure.
                 Settings.user = {badgeCount: 'always'};
                 tryVerify(() => badge().morph === 1 && badge().tint === 1, 1500);
@@ -112,7 +116,7 @@ ShellRoot {
                 tryVerify(() => badge().morph === 0 && badge().tint === 0, 1000);
                 check(icon.layer.enabled, 'the dot cuts a clear gap out of the icon');
                 check(hole().width === badge().width + Theme.focusDotClearance * 2
-                    && hole().x + hole().width / 2 === badge().x + badge().width / 2
+                    && mask().x + hole().x + hole().width / 2 === badge().x + badge().width / 2
                     && hole().y + hole().height / 2 === badge().y + badge().height / 2,
                     'the cutout follows the dot with the left pill clearance');
                 const ink = () => icon.children.find(child => child instanceof Glyph).inkColor;

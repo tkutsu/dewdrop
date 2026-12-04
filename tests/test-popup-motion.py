@@ -15,6 +15,8 @@ QtObject {
     property var list: []
     readonly property int count: list.length
     property var centreFocus: null
+    property bool doNotDisturb: false
+    function toggleDoNotDisturb() { doNotDisturb = !doNotDisturb; }
     function url(s) { return s || ""; }
     function iconFor(n) { return ""; }
     function ago(n, now) { return "now"; }

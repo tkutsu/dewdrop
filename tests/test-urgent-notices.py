@@ -140,7 +140,36 @@ try:
         state = expect(showing=False)
         assert summary not in state["kept"], state
 
+    # Do Not Disturb keeps arrivals quietly in the centre, lets fleeting
+    # ones go unseen, and still shows an urgent one and a tagged toast.
+    ipc("dnd")
+    expect(dnd=True, showing=False)
+    send("Held", timeout=300)
+    time.sleep(0.3)
+    state = expect(showing=False)
+    assert "Held" in state["kept"], state
+    send("Fleeting held", transient=True, timeout=300)
+    time.sleep(0.3)
+    state = expect(showing=False)
+    assert "Fleeting held" not in state["kept"], state
+    send("Urgent through", urgency=2)
+    expect(latest="Urgent through", showing=True)
+    ipc("right")
+    expect(showing=False)
+    hints = {"urgency": GLib.Variant("y", 1), "x-canonical-private-synchronous": GLib.Variant("s", "volume")}
+    call("Notify", GLib.Variant("(susssasa{sv}i)", ("Fixture", 0, "", "Volume 40%", "", [], hints, 300)))
+    expect(latest="Volume 40%", showing=True)
+    expect(showing=False)
+    ipc("dnd")
+    expect(dnd=False)
+    send("After", timeout=300)
+    expect(latest="After", showing=True)
+    expect(showing=False)
+    saved = json.loads(Path(target, "state/quickshell/notifications.json").read_text())
+    assert saved["doNotDisturb"] is False, saved
+
     passed = True
+    print("PASS: Do Not Disturb holds arrivals in the centre, lets urgent ones and toasts through")
     print("PASS: urgent notices stay until answered and hand over to what waited behind them")
     print("PASS: ephemeral defaults, edited app lists, transient hints and centre retention")
 finally:
@@ -165,8 +194,12 @@ ShellRoot {
                 showing: Notifications.showing,
                 burst: Notifications.burst,
                 apps: Settings.ephemeralNotificationApps,
-                kept: Notifications.list.map(n => n.summary)
+                kept: Notifications.list.map(n => n.summary),
+                dnd: Notifications.doNotDisturb
             });
+        }
+        function dnd(): void {
+            Notifications.toggleDoNotDisturb();
         }
         // As modules/Notice.qml's buttons.
         function left(): void {
@@ -203,7 +236,8 @@ def main():
         service = (ROOT / "src/services/Notifications.qml").read_text()
         service = service.replace("NotificationUrgency.Low ? 3000 : 6000", "NotificationUrgency.Low ? 300 : 600")
         (target / "src/services/Notifications.qml").write_text(service)
-        for name in ("src/core/Settings.qml", "settings.default.json"):
+        for name in ("src/core/Settings.qml", "src/core/StateFile.qml", "src/core/Paths.qml", "src/core/Notify.qml",
+                     "settings.default.json"):
             (target / name).write_text((ROOT / name).read_text())
         (target / "settings.json").write_text("{}\n")
         (target / "src/core/Theme.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property var glyph: ({notif: "N"}) }\n')

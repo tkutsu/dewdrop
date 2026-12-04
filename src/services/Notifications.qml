@@ -417,6 +417,12 @@ Singleton {
                     other.dismiss();
         }
 
+        // Under Do Not Disturb, kept and counted on the bell, or let go.
+        if (root.doNotDisturb && !tag && n.urgency !== NotificationUrgency.Critical && root.latest !== n) {
+            root.letGo(n);
+            return;
+        }
+
         // Behind an urgent notice, what arrives waits its turn. What is only
         // for the moment (a fleeting one, a volume toast) has had its moment
         // by then, so it is let go instead.
@@ -495,6 +501,36 @@ Singleton {
     onLatestChanged: if (!latest)
         root.dismissNotice()
 
+    // --- Do Not Disturb ------------------------------------------------------
+    // Arrivals go quietly into the centre, counted on the bell, with no
+    // notice beside the clock and no ring; one that would only have been a
+    // notice is let go unseen (announce). An urgent one still comes
+    // through, since it waits on an answer, as a critical alert does
+    // through a Focus; so do the volume and mic toasts, which answer
+    // something just done. Kept across restarts, as a Focus is.
+    property alias doNotDisturb: stored.doNotDisturb
+    property bool _restored: false
+    onDoNotDisturbChanged: if (root._restored)
+        saved.writeAdapter()
+
+    function toggleDoNotDisturb(): void {
+        root.doNotDisturb = !root.doNotDisturb;
+    }
+
+    StateFile {
+        id: saved
+        path: Paths.state("notifications.json")
+        blockLoading: true
+        printErrors: false
+        onLoaded: root._restored = true
+        onLoadFailed: root._restored = true
+        JsonAdapter {
+            id: stored
+            property bool doNotDisturb: false
+        }
+    }
+    Component.onCompleted: saved.text()
+
     NotificationServer {
         id: server
 
@@ -508,9 +544,13 @@ Singleton {
         onNotification: n => root.receive(n)
     }
 
-    //   qs ipc call notifications toggle | clear | latest
+    //   qs ipc call notifications toggle | clear | latest | doNotDisturb
     IpcHandler {
         target: "notifications"
+
+        function doNotDisturb(): void {
+            root.toggleDoNotDisturb();
+        }
 
         function toggle(): void {
             root.toggleCentre();

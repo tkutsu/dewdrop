@@ -13,6 +13,9 @@ Item {
     property alias alternates: icon.alternates
     // Faces that dissolve into each other rather than roll (RollingGlyph.twins).
     property alias twins: icon.twins
+    // The icon turned under the badge, which stands still (Glyph.turn).
+    property alias turn: icon.turn
+    property alias turnsFromTop: icon.turnsFromTop
     property string badge: ""
     property bool dot: false
     // Passed through for the handful of glyphs whose ink box misreports.
@@ -20,6 +23,11 @@ Item {
     // What the icon says, for one that rolls from face to face
     // (RollingGlyph.kind); empty, it swaps in place.
     property string kind: ""
+
+    // Room either side of the slot for ink that leaves it for a moment (the
+    // bell's waves, and its swing), drawn into the gap rather than kept
+    // open on the bar for good, and not cut off at the slot's edge.
+    property int overhang: 0
 
     readonly property bool badged: badge !== ""
 
@@ -35,6 +43,8 @@ Item {
 
     RollingGlyph {
         id: icon
+        x: -root.overhang
+        width: implicitWidth + 2 * root.overhang
         height: root.height
         text: root.glyph
         kind: root.kind
@@ -78,7 +88,16 @@ Item {
         y: root._discTop + (1 - morph) * (Theme.badgeSize - height - Theme.badgeDotLift)
         settle: Qt.point(root._countLeft - x, root._discTop - y)
     }
-    readonly property int _discLeft: Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2)
+    // Held where it stood while a face that only flashes by is on show and
+    // going (the bell ringing, whose waves widen its ink), so the count
+    // does not step aside and back. Read as the hold begins, before the
+    // icon has taken the new face.
+    property bool holdBadge: false
+    property real _heldInk: 0
+    onHoldBadgeChanged: if (holdBadge)
+        _heldInk = icon.inkWidth
+    readonly property real _badgeInk: holdBadge ? _heldInk : icon.inkWidth
+    readonly property int _discLeft: Math.round(Math.floor((icon.implicitWidth + _badgeInk) / 2) - Theme.badgeSize / 2)
     readonly property int _countLeft: _discLeft + (_lastBadge.length > 1 ? -2 : 0)
     // A fixed line rather than the icon's own top, so every badge on the
     // bar sits at the same height whatever size its icon is — measured
@@ -92,15 +111,17 @@ Item {
     // count's gap is its disc exactly, as the opaque disc covered it.
     readonly property bool cutting: count.visible
 
+    // As big as the icon and where it is, since it is the icon's mask.
     Item {
         id: hole
-        width: root.width
+        x: icon.x
+        width: icon.width
         height: root.height
         visible: false
         layer.enabled: root.cutting
 
         DotCut {
-            around: Qt.rect(count.x, count.y, count.width, count.height)
+            around: Qt.rect(count.x - hole.x, count.y, count.width, count.height)
             grow: count.grow
             clearance: Theme.focusDotClearance * Math.max(0, 1 - count.morph)
         }

@@ -25,6 +25,9 @@ Item {
     property real nudge: 0
     // Glyph.shifts, given to both faces so each keeps its own.
     property var shifts: ({})
+    // Glyph.turn and Glyph.turnsFromTop, for both faces.
+    property real turn: 0
+    property bool turnsFromTop: false
     // What the icon says, as against how it draws it; "" rolls every change.
     property string kind: ""
     property string shownKind: ""
@@ -177,6 +180,8 @@ Item {
         alternates: root.alternates
         nudge: root.nudge
         shifts: root.shifts
+        turn: root.turn
+        turnsFromTop: root.turnsFromTop
         color: root.color
         y: -root.travel * (1 - root.b)
         scale: 0.4 + 0.6 * root.g
@@ -201,6 +206,8 @@ Item {
         alternates: root.alternates
         nudge: root.nudge
         shifts: root.shifts
+        turn: root.turn
+        turnsFromTop: root.turnsFromTop
         color: root.color
         visible: root.rolling
         y: root.fading ? 0 : root.travel * root.b
