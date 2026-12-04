@@ -118,7 +118,7 @@ def main():
         # Substitute the Wayland surface; keep the real menu, rows and controls.
         (target / 'src/components/OverlayWindow.qml').write_text('import QtQuick\nimport QtQuick.Window\nWindow { required property bool shown; required property string name; required property Item inputItem; property Item dropdown: null; signal dismissed; readonly property bool opened: shown; width: 1100; height: 800; visible: true }')
         (target / 'src/components/BackdropProbe.qml').write_text('import QtQuick\nItem { property var screen; property rect area; property bool active; property bool ringOnly: false; property real luma: 0.5 }')
-        (target / 'src/components/HoverPopup.qml').write_text('import QtQuick\nItem { property Item anchorItem; property real anchorHeight; property bool hovered; property string text; property var item: null }')
+        (target / 'src/components/HoverPopup.qml').write_text('import QtQuick\nItem { property Item anchorItem; property real anchorHeight; property bool hovered; property bool pressed; property string text; property var item: null }')
         (target / 'shell.qml').write_text(SHELL)
         result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=shell_env(target, XDG_DATA_DIRS=str(target / 'system-data')),
                                 capture_output=True, text=True, timeout=20)

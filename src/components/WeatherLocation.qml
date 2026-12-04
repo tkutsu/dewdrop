@@ -7,6 +7,8 @@ Column {
     id: root
 
     property bool choosing: !Weather.location
+    // Its setting's phrase, shown in a tag as every settings row's is.
+    property string tooltip: ""
     spacing: 8
     Component.onDestruction: Weather.query = ""
 
@@ -16,11 +18,32 @@ Column {
         rightPadding: Theme.popupInset
         spacing: 12
 
+        HoverHandler {
+            id: hover
+        }
+
+        PointHandler {
+            id: press
+            acceptedButtons: Qt.AllButtons
+        }
+
         PopupText {
+            id: place
             width: parent.width - parent.leftPadding - parent.rightPadding - parent.spacing - change.width
             anchors.verticalCenter: parent.verticalCenter
             text: Weather.location?.label ?? "No location selected"
             elide: Text.ElideRight
+
+            // In here rather than in the row, where it would take a place.
+            HoverPopup {
+                anchorItem: place
+                anchorHeight: place.height
+                hovered: hover.hovered && root.visible
+                pressed: press.active
+                text: root.tooltip
+                onItemChanged: if (item)
+                    item.chromeItem.color = Qt.binding(() => Theme.solid)
+            }
         }
 
         PopupButton {

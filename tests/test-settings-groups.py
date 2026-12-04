@@ -105,7 +105,10 @@ ShellRoot {
 
             menu.query = "weather model"; wait(80);
             const weatherModel = () => find(menu.contentItem, i => i.setting?.id === "weatherModel" && i.controls !== undefined);
-            check(weatherModel().setting.tooltip.startsWith("Open-Meteo picks"), "Auto's summary is in the weather model's tooltip");
+            check(weatherModel().setting.tooltip.includes("Open-Meteo picks"), "Auto's summary is in the weather model's tooltip");
+            const bare = [].concat(...menu.pages.map(p => [].concat(...p.sections.map(s => s.rows))))
+                .filter(r => r.title && r.type !== "notice" && !r.tooltip).map(r => r.id);
+            check(bare.length === 0, "every titled setting has a hover phrase: " + bare.join(", "));
             row("weatherModel").set("gfs_seamless"); wait(80);
             check(weatherModel().setting.tooltip.includes("US National Weather Service"), "choosing a model shows who runs it");
             Settings.set("weatherModel", "best_match");

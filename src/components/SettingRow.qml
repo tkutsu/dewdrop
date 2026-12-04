@@ -11,7 +11,8 @@ import qs.src.core
 //             card above a setting, is SettingNotice's.)
 //   title     its name; empty for a full-width control that needs none
 //   text      what it does, optional
-//   tooltip   extra help shown on info-icon hover, optional
+//   tooltip   a phrase on what it is for, shown in a tag once the pointer
+//             rests on the row; a format field's token list follows it
 //   needs     { feature, programs }: what it is missing, with an Install
 //             link, shown under the text while one is (NeedsNote); optional
 //   icon      an icon name or path, or glyph, a Theme.glyph value; optional
@@ -47,6 +48,7 @@ Item {
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: root.setting.title
+    Accessible.description: root.setting.tooltip ?? ""
     Accessible.ignored: root.setting.type !== "toggle"
     Accessible.checked: root.setting.type === "toggle" && root.setting.get() === true
     Accessible.onPressAction: if (root.setting.type === "toggle" && root.enabled && root.visible)
@@ -103,10 +105,26 @@ Item {
         id: hover
     }
 
+    // Any press on the row, its control's included, answers the tag.
+    PointHandler {
+        id: press
+        acceptedButtons: Qt.AllButtons
+    }
+
+    // The row's help tag, the way macOS gives a control one: rest the pointer
+    // anywhere on the row and it hangs under the title, clear of the row.
+    Item {
+        id: tagAnchor
+        x: words.x
+        width: title.visible ? title.width : words.width
+        height: root.height
+    }
+
     HoverPopup {
-        anchorItem: info
-        anchorHeight: info.height
-        hovered: infoHover.containsMouse && root.visible && root.enabled
+        anchorItem: tagAnchor
+        anchorHeight: tagAnchor.height
+        hovered: hover.hovered && root.visible && root.enabled
+        pressed: press.active
         text: root.setting.tooltip ?? ""
         // Settings help sits over other text, so its fill must hide what is behind it.
         onItemChanged: if (item)
@@ -156,48 +174,13 @@ Item {
         width: root.stacked ? root.width - x - Theme.popupInset : control.x - 16 - x
         spacing: 2
 
-        Item {
-            width: parent.width
-            height: Math.max(title.implicitHeight, info.visible ? info.height : 0)
+        PopupText {
+            id: title
+
+            width: Math.min(implicitWidth, parent.width)
             visible: !!root.setting.title
-
-            PopupText {
-                id: title
-
-                width: Math.min(implicitWidth, parent.width - (info.visible ? 22 : 0))
-                anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideRight
-                text: root.setting.title
-            }
-
-            Item {
-                id: info
-
-                x: title.width + 6
-                anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                visible: !!root.setting.tooltip
-
-                Glyph {
-                    anchors.centerIn: parent
-                    height: parent.height
-                    text: "\u{f02fd}" // nf-md-information_outline
-                    fontSize: Theme.popupGlyphSize
-                    color: Theme.label2
-                }
-
-                ClickArea {
-                    id: infoHover
-
-                    anchors.fill: parent
-                    acceptedButtons: Qt.NoButton
-                    hoverEnabled: true
-                    hovers: true
-                    name: root.setting.title + " help"
-                    hint: root.setting.tooltip ?? ""
-                }
-            }
+            elide: Text.ElideRight
+            text: root.setting.title
         }
 
         PopupText {
