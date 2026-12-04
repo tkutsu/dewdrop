@@ -964,12 +964,8 @@ Singleton {
         // and struck through.
         wifiOff: slashed("wifi:off"),
         wired: "\u{f0200}",
-        // Mullvad, whose own icon is a solid padlock filling its box with a
-        // status dot on it. The same outlined hand as the cone: shut while the
-        // tunnel is up, the shackle swung open otherwise (nf-md-lock_outline,
-        // nf-md-lock_open_variant_outline).
-        vpn: "\u{f0341}",
-        vpnOff: "\u{f0fc7}",
+        // A VPN app's tray icon is drawn in code (VpnLock), so its shackle
+        // can swing shut.
         // The Bluetooth module, in place of blueman's theme drawing: a thin
         // rune in the theme's own blue, narrow enough to read a size down once
         // scaled to the row. Struck through when disabled, and with a dot
@@ -1052,8 +1048,13 @@ Singleton {
         mailUnsubscribe: "\u{f0ee6}",  // nf-md-email_minus_outline
         attachment: "\u{f03e2}",       // nf-md-paperclip
 
-        // One bell whatever the count: the badge carries the number.
+        // One bell whatever the count: the badge carries the number. The
+        // same bell ringing, a moment as one comes in, and asleep under Do
+        // Not Disturb; near twins, so each dissolves into the next
+        // (nf-md-bell_outline, _ring_outline, _sleep_outline).
         notif: "\u{f009c}",
+        notifRing: "\u{f009f}",
+        notifSleep: "\u{f0a93}",
         close: "\u{f0156}",          // nf-md-close
         check: "\u{f012c}",          // nf-md-check, the one in use in a list
         popUp: "\u{f054f}",          // nf-md-unfold_more_horizontal, a pop-up button's chevrons

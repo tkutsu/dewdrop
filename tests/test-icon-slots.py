@@ -10,7 +10,6 @@ from test_support import ROOT, copy_shell, shell_env
 
 # Each icon the bar swaps, as the module spells its states and its size.
 GROUPS = {
-    "vpn": ("[Theme.glyph.vpn, Theme.glyph.vpnOff]", "Theme.trayGlyphSize - 1"),
     "bluetooth": ("[Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]", "Theme.trayGlyphSize"),
     "network": ("[Theme.glyph.wifiStrength[4], Theme.glyph.wifiOff, Theme.glyph.wired]", "Theme.trayGlyphSize"),
     "caffeine": ("[Theme.glyph.idleOn, Theme.glyph.idleOff]", "Theme.glyphSizeLarge"),
@@ -92,21 +91,20 @@ def main():
             print(f"{'PASS' if ok else 'FAIL'}: {name}: inks {bare} share a slot of {slotted}")
         # The modules ask for these slots, in the words the groups above use.
         sources = {
-            "Tray.qml": "alternates: entry.glyph ? [Theme.glyph.vpn, Theme.glyph.vpnOff] : []",
-            "Bluetooth.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
-            "Network.qml": "alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]",
-            "IdleInhibit.qml": "alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]",
-            "NightMode.qml": "alternates: [Theme.glyph.nightOn, Theme.glyph.nightOff]",
-            "Email.qml": "alternates: [Theme.glyph.mailUnread, Theme.glyph.mailRead]",
-            "Timers.qml": "alternates: root.side.glyphs",
-            "Countdown.qml": "alternates: root.side.glyphs",
-            "Recording.qml": "alternates: [Theme.glyph.mic, Theme.glyph.micMuted, Theme.glyph.screenShare]",
-            "Music.qml": "alternates: [Theme.glyph.playing, Theme.glyph.paused]",
-            "NowPlaying.qml": "alternates: [Theme.glyph.playing, Theme.glyph.paused]",
-            "Weather.qml": "alternates: Object.keys(Services.Weather.tints)",
+            "modules/Network.qml": "alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]",
+            "components/BluetoothRune.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
+            "modules/IdleInhibit.qml": "alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]",
+            "modules/NightMode.qml": "alternates: [Theme.glyph.nightOn, Theme.glyph.nightOff]",
+            "modules/Email.qml": "alternates: [Theme.glyph.mailUnread, Theme.glyph.mailRead]",
+            "modules/Timers.qml": "alternates: root.side.glyphs",
+            "modules/Countdown.qml": "alternates: root.side.glyphs",
+            "modules/Recording.qml": "alternates: [Theme.glyph.mic, Theme.glyph.micMuted, Theme.glyph.screenShare]",
+            "modules/Music.qml": "alternates: [Theme.glyph.playing, Theme.glyph.paused]",
+            "modules/NowPlaying.qml": "alternates: [Theme.glyph.playing, Theme.glyph.paused]",
+            "modules/Weather.qml": "alternates: Object.keys(Services.Weather.tints)",
         }
         for module, line in sources.items():
-            ok = line in (ROOT / "src/modules" / module).read_text()
+            ok = line in (ROOT / "src" / module).read_text()
             failed += not ok
             print(f"{'PASS' if ok else 'FAIL'}: {module} reserves its icon's slot")
     return 1 if failed else 0

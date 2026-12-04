@@ -41,18 +41,17 @@ BarItem {
     dotUnder: OpenPopup.owner?.tray === root ? OpenPopup.owner : null
 
     // Where the theme's artwork is at odds with the bar, the bar draws its own
-    // glyph in its place. (nm-applet and blueman were the first two; the bar
-    // has its own Network and Bluetooth modules now.) Anything unmatched
-    // keeps its artwork; this is a correction, not a reimplementation of
-    // somebody else's tray icon.
-    function glyphFor(item) {
-        // Mullvad is an Electron app and hands over a bare pixmap with no
-        // name at all, a solid padlock at that. Its tooltip is where the
-        // state lives: "Connected. Paris, France" while the tunnel is up,
-        // and something else while it is coming up or down.
-        if (item.id.startsWith("Mullvad VPN"))
-            return item.tooltipTitle.startsWith("Connected") ? Theme.glyph.vpn : Theme.glyph.vpnOff;
-        return "";
+    // in its place. (nm-applet and blueman were the first two; the bar has
+    // its own Network and Bluetooth modules now.) Anything unmatched keeps
+    // its artwork; this is a correction, not a reimplementation of somebody
+    // else's tray icon.
+    //
+    // A VPN app (Mullvad, Proton, a WireGuard front end) is the drawn
+    // padlock (VpnLock), shut while the internet goes through a tunnel,
+    // whichever app made it (Vpn). Mullvad hands over a bare pixmap, a
+    // solid padlock filling its box, and the others their own logos.
+    function isVpn(item): bool {
+        return /vpn|wireguard/i.test(item.id);
     }
 
     // Tray artwork too busy for the bar, redrawn on the tray's pixel grid
@@ -104,7 +103,7 @@ BarItem {
             // popups (Pill.step), which stops at each icon as at a module.
             readonly property Item tray: root
             readonly property Item pill: root.pill
-            readonly property real footX: entry.glyph ? substitute.x + substitute.footX : icon.x + icon.footX
+            readonly property real footX: entry.vpn ? lock.x + lock.footX : icon.x + icon.footX
 
             // SNI has a status for this, but Telegram — the one app here that
             // ever asks — says it by swapping its icon for the attention
@@ -112,16 +111,16 @@ BarItem {
             readonly property bool attention: modelData.status === Status.NeedsAttention
                 || String(modelData.icon).includes("-attention")
 
-            // Empty when the theme's own artwork is what gets drawn.
-            readonly property string glyph: root.glyphFor(modelData)
+            // Drawn as the padlock rather than the app's own artwork.
+            readonly property bool vpn: root.isVpn(modelData)
 
             // A tray app says it is switched off by renaming its icon —
             // blueman-disabled, nm-no-connection, anything wired "-offline" —
             // and the bar says the same by dimming it, as it does with a
-            // module that is off or has nothing loaded yet. Mullvad has no
-            // name to rename, so its open lock stands for the same thing.
+            // module that is off or has nothing loaded yet. A VPN app's
+            // open lock stands for the same thing.
             readonly property bool off: /disabled|offline|no-connection|-off\b/.test(String(modelData.icon))
-                || glyph === Theme.glyph.vpnOff
+                || vpn && !Vpn.up
 
             // Where the icon is drawn against its line, bouncing for attention.
             readonly property real shift: bounce.offset
@@ -168,14 +167,7 @@ BarItem {
             // either side; blueman's drawing carries 4px, so the tray stood a
             // pixel further from its left neighbour than from its right.
             Layout.fillHeight: true
-            // Mullvad's closed lock stands in the open lock's slot and reads as
-            // sitting right of it, so it is drawn back towards the left; the
-            // open one less so. Both take the same room, so the row holds still.
-            readonly property bool isMullvad: modelData.id.startsWith("Mullvad VPN")
-            readonly property bool lockOpen: glyph === Theme.glyph.vpnOff
-            Layout.leftMargin: !isMullvad ? 0 : lockOpen ? -1 : -3
-            Layout.rightMargin: !isMullvad ? 0 : lockOpen ? -1 : 1
-            implicitWidth: Math.round((entry.glyph ? substitute.implicitWidth : entry.slot) * entry.out)
+            implicitWidth: Math.round((entry.vpn ? lock.implicitWidth : entry.slot) * entry.out)
 
             // An app changes its artwork with its state too (Telegram's
             // attention variant), and one drawing's ink need not span what
@@ -192,8 +184,8 @@ BarItem {
                 id: icon
                 x: Math.floor((entry.slot - inkWidth) / 2) - inkX
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !entry.glyph
-                source: entry.glyph ? "" : entry.drawing
+                visible: !entry.vpn
+                source: entry.vpn ? "" : entry.drawing
                     ? Theme.panel(entry.drawing)
                     : entry.modelData.icon
                 opacity: Theme.barInk(entry, Qt.rgba(1, 1, 1, 1)).a
@@ -240,7 +232,7 @@ BarItem {
                     property int steps: 0
                     readonly property bool whole: mine && Torrents.complete && steps === 18
                     readonly property real unit: icon.drawn / 20
-                    visible: !entry.glyph
+                    visible: !entry.vpn
                     opacity: whole || mine && Torrents.fast ? 1 : 0.3
                     x: Math.floor((icon.implicitWidth - icon.drawn) / 2) + Math.round(4 * unit)
                     y: Math.floor((icon.implicitHeight - icon.drawn) / 2) + Math.round(4 * unit)
@@ -292,24 +284,18 @@ BarItem {
                 }
             }
 
-            // Full height rather than centred: a Glyph centres its ink against
-            // its own height, and the bar's is what every other glyph on it is
-            // centred against. The shackle swings shut or open where it
-            // stands as the tunnel comes up or goes down (RollingGlyph.twins).
-            RollingGlyph {
-                id: substitute
+            // Full height rather than centred: the lock stands on the bar's
+            // middle, as every glyph on it does. The shackle swings shut or
+            // open where it stands as the tunnel comes up or goes down.
+            VpnLock {
+                id: lock
                 height: parent.height
-                visible: !!entry.glyph
-                text: entry.glyph
-                kind: entry.glyph
-                // Both locks, so the tunnel coming up does not move the row.
-                alternates: entry.glyph ? [Theme.glyph.vpn, Theme.glyph.vpnOff] : []
-                twins: alternates
-                fontSize: Theme.trayGlyphSize - (entry.glyph === Theme.glyph.vpn || entry.glyph === Theme.glyph.vpnOff ? 1 : 0)
-                nudge: entry.glyph === Theme.glyph.vpn || entry.glyph === Theme.glyph.vpnOff ? -1 : 0
-                transform: Translate {
-                    y: entry.shift
-                }
+                visible: entry.vpn
+                shut: Vpn.up
+                transform: [
+                    ModuleIconScale { icon: lock },
+                    Translate { y: entry.shift }
+                ]
             }
 
             Bounce {
