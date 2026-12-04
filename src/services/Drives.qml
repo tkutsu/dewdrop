@@ -20,8 +20,11 @@ Singleton {
 
     // [{ disk, name, size, used, total, volumes: [{ path, mounted, mountpoint }], unlocked: [path] }]
     property var drives: []
-    // The disks being taken out, by path, for the row's spinner.
+    // The disks being taken out, by path, for the row's spinner and the
+    // bar's eject face. One powered off stays here until it has left the
+    // list (or a few seconds pass), so it is never shown back as in.
     property var ejecting: ({})
+    property var _powered: []
 
     readonly property var batteries: UPower.devices.values.filter(d => d.isPresent && !d.isLaptopBattery && d.type !== UPowerDeviceType.LinePower && !d.nativePath.includes("bluez"))
 
@@ -74,17 +77,35 @@ Singleton {
                 id: err
             }
             onExited: function (code) {
-                if (code === 0)
+                if (code === 0) {
                     root.notify(`${proc.drive.name} can be unplugged`, "");
-                else
+                    root._powered = root._powered.concat(proc.drive.disk);
+                    lingering.restart();
+                } else {
                     root.notify(`Could not remove ${proc.drive.name}`, err.text.trim().split(": ").pop());
-                const next = Object.assign({}, root.ejecting);
-                delete next[proc.drive.disk];
-                root.ejecting = next;
+                    root.release([proc.drive.disk]);
+                }
                 root.refresh();
                 proc.destroy();
             }
         }
+    }
+
+    function release(disks): void {
+        if (disks.length === 0)
+            return;
+        const next = Object.assign({}, root.ejecting);
+        for (const disk of disks)
+            delete next[disk];
+        root.ejecting = next;
+        root._powered = root._powered.filter(d => !disks.includes(d));
+    }
+
+    // A drive that stays listed once powered off (some readers do).
+    Timer {
+        id: lingering
+        interval: 4000
+        onTriggered: root.release(root._powered)
     }
 
     function refresh(): void {
@@ -100,7 +121,12 @@ Singleton {
         command: ["lsblk", "-J", "--tree", "-b", "-o", "PATH,TYPE,TRAN,RM,HOTPLUG,SIZE,LABEL,VENDOR,MODEL,FSTYPE,FSSIZE,FSUSED,MOUNTPOINT"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: root.drives = root.parse(text)
+            // The list first, then the disks gone from it, so the bar
+            // sees the last one leave while it still reads as ejecting.
+            onStreamFinished: {
+                root.drives = root.parse(text);
+                root.release(root._powered.filter(disk => !root.drives.some(d => d.disk === disk)));
+            }
         }
     }
 

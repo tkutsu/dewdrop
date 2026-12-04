@@ -26,9 +26,23 @@ BarItem {
     }
     popup: DrivesPopup {}
 
-    Glyph {
+    // The USB mark rolls to eject while a disk is being taken out, and
+    // keeps that face as the last one leaves the bar, so the roll says why
+    // it goes. The service lets go of a disk only once it has left the
+    // list (Drives.ejecting); the hold carries the face through the exit.
+    readonly property bool _busy: Object.keys(Drives.ejecting).length > 0
+    on_BusyChanged: if (!_busy && !Drives.present)
+        held.restart()
+    Timer {
+        id: held
+        interval: 1000
+    }
+
+    RollingGlyph {
         Layout.fillHeight: true
-        text: Theme.glyph.drive
+        text: root._busy || held.running ? Theme.glyph.eject : Theme.glyph.drive
+        kind: text
+        alternates: [Theme.glyph.drive, Theme.glyph.eject]
         fontSize: Theme.trayGlyphSize - 1
         nudge: -1
     }
