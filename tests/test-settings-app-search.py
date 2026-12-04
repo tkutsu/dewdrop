@@ -29,7 +29,11 @@ ShellRoot {
             for (const child of item.children ?? []) { const hit = find(child, predicate); if (hit) return hit; }
             return null;
         }
-        function apps() { return menu.entries.filter(e => e.section === 'Apps' && e.setting?.id.startsWith('launcher:')).map(e => e.setting.title); }
+        function group(section) { return menu.entries.filter(e => e.section === section && e.setting?.id.startsWith('launcher:')).map(e => e.setting.title).join('|'); }
+        function apps() { return ['Apps', 'Hidden', 'Shown'].map(group).filter(g => g).join('|').split('|').filter(t => t); }
+        function headings() { return menu.entries.filter(e => e.heading !== undefined).map(e => e.section).join('|'); }
+        function flip(id, on) { menu.entries.find(e => e.setting?.id === id).setting.set(on); wait(20); }
+        function reopen() { const at = menu.page; menu.page = 0; menu.page = at; wait(50); }
         function shown(id) { return menu.entries.some(e => e.setting?.id === id); }
         function field() { return find(menu.auditList.contentItem, i => i.searchField === true); }
         function run() {
@@ -39,9 +43,15 @@ ShellRoot {
             tryVerify(() => DesktopEntries.applications.values.length === 3, 2000);
             menu.page = menu.pages.findIndex(p => p.title === 'Launcher Results');
             wait(50);
-            check(apps().join('|') === 'Files|Firefox|Firefox · New Private Window|Fireworks', 'every app is listed, sorted by name: ' + apps().join('|'));
-            const ids = menu.entries.map(e => e.setting?.id);
-            check(ids.indexOf('showDesktopActions') + 1 === ids.indexOf('appSearch') && ids.indexOf('appSearch') + 1 === ids.indexOf('launcher:files'), 'the search sits between the shortcuts switch and the apps');
+            check(headings() === 'Quick Controls|Power Commands|Apps|Hidden|Shown', 'a hidden app splits the list: ' + headings());
+            check(group('Hidden') === 'Fireworks' && group('Shown') === 'Files|Firefox|Firefox · New Private Window', 'the hidden come first, each list sorted by name');
+            const ids = menu.entries.map(e => e.setting?.id ?? e.id);
+            check(ids.indexOf('showDesktopActions') + 1 === ids.indexOf('appSearch') && ids[ids.indexOf('appSearch') + 1] === '#Launcher Results/Hidden', 'the search sits over both lists');
+
+            flip('launcher:files', false); flip('launcher:fireworks', true);
+            check(Settings.hiddenApps.includes('files') && !Settings.hiddenApps.includes('fireworks') && group('Hidden') === 'Fireworks' && group('Shown') === 'Files|Firefox|Firefox · New Private Window', 'a flipped switch leaves its row where it is');
+            reopen();
+            check(group('Hidden') === 'Files' && group('Shown') === 'Firefox|Firefox · New Private Window|Fireworks', 'the lists sort again when the page comes up');
 
             menu.auditList.positionViewAtEnd();
             tryVerify(() => field() !== null, 1000);
@@ -49,6 +59,7 @@ ShellRoot {
             const input = menu.auditContent.Window.activeFocusItem;
             for (const c of 'fire') press(c);
             check(menu.appQuery === 'fire' && apps().join('|') === 'Firefox|Firefox · New Private Window|Fireworks', 'typing narrows the list as it goes');
+            check(headings() === 'Quick Controls|Power Commands|Apps|Shown', 'a list with nothing found goes with its heading');
             check(menu.auditContent.Window.activeFocusItem === input, 'the field keeps the keys as rows leave the list');
             press(' '); press('p');
             check(apps().join('|') === 'Firefox · New Private Window', 'every word has to match');
@@ -58,7 +69,7 @@ ShellRoot {
             check(menu.appQuery === '' && apps().length === 4 && Preferences.shown, 'Escape clears the search and keeps the window');
 
             for (const c of 'zzz') press(c);
-            check(apps().length === 0 && menu.live['Launcher Results/appSearchNone']?.setting.text === 'No results for “zzz”', 'nothing found says so');
+            check(apps().length === 0 && headings() === 'Quick Controls|Power Commands|Apps' && menu.live['Launcher Results/appSearchNone']?.setting.text === 'No results for “zzz”', 'nothing found says so');
             const clear = find(field(), i => i.Accessible.name === 'Clear');
             check(clear !== null && clear.visible, 'the clear button shows with something to clear');
             menu.appQuery = '';
@@ -77,6 +88,11 @@ ShellRoot {
             menu.appQuery = 'fire';
             menu.page = 0;
             check(menu.appQuery === '', 'a new page starts it over');
+
+            menu.page = menu.pages.findIndex(p => p.title === 'Launcher Results');
+            flip('launcher:files', true);
+            reopen();
+            check(headings() === 'Quick Controls|Power Commands|Apps' && group('Apps') === 'Files|Firefox|Firefox · New Private Window|Fireworks', 'with none hidden, one list under the search');
             console.log('PASS: settings app search complete');
         }
     }
@@ -94,7 +110,7 @@ def main():
         (applications / 'fireworks.desktop').write_text('[Desktop Entry]\nType=Application\nName=Fireworks\nExec=true\n')
         (applications / 'files.desktop').write_text('[Desktop Entry]\nType=Application\nName=Files\nExec=true\n')
         (target / 'system-data').mkdir()
-        (target / 'settings.json').write_text('{"showDesktopActions": true}')
+        (target / 'settings.json').write_text('{"showDesktopActions": true, "hiddenApps": ["fireworks"]}')
         menu = target / 'src/modules/SettingsMenu.qml'
         source = menu.read_text().replace('id: root', 'id: root\n    property alias auditContent: content\n    property alias auditList: list', 1)
         source = source.replace('layer.enabled: contentHeight + topMargin + bottomMargin > height', 'layer.enabled: false')

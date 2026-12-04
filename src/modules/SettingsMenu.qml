@@ -49,9 +49,21 @@ OverlayWindow {
     // The Apps list's own search (SettingSearch), which a new page, a search
     // over every page and a new opening start over from.
     property string appQuery: ""
-    onPageChanged: root.appQuery = ""
     onQueryChanged: if (root.query)
         root.appQuery = ""
+    // The apps hidden when the page came up, listed apart above the rest.
+    // Taken then and not followed, so a switch flipped on either list
+    // leaves its row where it is under the pointer.
+    property var hiddenAtOpen: []
+    // Kept when unchanged: a new list rebuilds every page, the tabs too.
+    function keepHidden(): void {
+        if (JSON.stringify(Settings.hiddenApps) !== JSON.stringify(root.hiddenAtOpen))
+            root.hiddenAtOpen = Settings.hiddenApps.slice();
+    }
+    onPageChanged: {
+        root.appQuery = "";
+        root.keepHidden();
+    }
     // Whether a flat colour is the wallpaper, for its Colour row, and whether
     // a picture is, for its Framing: the colour itself changes on every step
     // of a drag, and the pages are rebuilt from whatever they read.
@@ -220,6 +232,7 @@ OverlayWindow {
     onOpenedChanged: {
         if (root.opened) {
             root.appQuery = "";
+            root.keepHidden();
             Weather.compareModels();
             return;
         }
@@ -273,7 +286,10 @@ OverlayWindow {
         flashTimer.restart();
     }
 
-    Component.onCompleted: Preferences.target ? root.takeTarget() : root.resume()
+    Component.onCompleted: {
+        root.keepHidden();
+        Preferences.target ? root.takeTarget() : root.resume();
+    }
 
     Connections {
         target: Preferences
@@ -418,19 +434,26 @@ OverlayWindow {
             } }, look);
     }
 
-    // Narrowed to the names holding every word of the Apps search.
+    // Every app, the hidden apart (hiddenAtOpen), each list narrowed to the
+    // names holding every word of the Apps search.
     readonly property var appRows: {
         const terms = root.appQuery.toLowerCase().split(/\s+/).filter(t => t);
-        const rows = [];
+        const out = { hidden: [], shown: [], split: false };
+        const add = (id, title, icon) => {
+            const hidden = root.hiddenAtOpen.includes(id);
+            out.split = out.split || hidden;
+            if (terms.every(t => title.toLowerCase().includes(t)))
+                out[hidden ? "hidden" : "shown"].push(root.shownInLauncher(id, title, { icon }));
+        };
         for (const e of DesktopEntries.applications.values.slice().sort((a, b) => a.name.localeCompare(b.name))) {
             const icon = AppIcons.themed(e.icon);
-            rows.push(root.shownInLauncher(e.id, e.name, { icon: icon }));
+            add(e.id, e.name, icon);
             if (!Settings.showDesktopActions)
                 continue;
             for (const a of e.actions ?? [])
-                rows.push(root.shownInLauncher(e.id + ":" + a.id, e.name + " · " + a.name, { icon: a.icon || icon }));
+                add(e.id + ":" + a.id, e.name + " · " + a.name, a.icon || icon);
         }
-        return rows.filter(r => terms.every(t => r.title.toLowerCase().includes(t)));
+        return out;
     }
 
     // The symbol that starts each launcher mode. Cleared, a field goes back to
@@ -857,10 +880,16 @@ OverlayWindow {
                     rows: [
                         { type: "toggle", id: "showDesktopActions", title: "Include App Shortcuts", tooltip: "Such as New Private Window.", get: () => Settings.showDesktopActions, set: v => Settings.set("showDesktopActions", v) },
                         { type: "search", id: "appSearch", title: "", placeholder: "Search Apps", get: () => root.appQuery, set: v => root.appQuery = v },
-                        ...root.appRows,
-                        ...(root.appRows.length || !root.appQuery.trim() ? [] : [{ type: "info", id: "appSearchNone", title: "", text: `No results for “${root.appQuery.trim()}”` }])
+                        ...(root.appRows.split ? [] : root.appRows.shown),
+                        ...(root.appRows.hidden.length || root.appRows.shown.length || !root.appQuery.trim() ? [] : [{ type: "info", id: "appSearchNone", title: "", text: `No results for “${root.appQuery.trim()}”` }])
                     ]
-                }
+                },
+                // With any hidden, the hidden first, so they are not
+                // looked for among the rest.
+                ...(root.appRows.split ? [
+                        { title: "Hidden", rows: root.appRows.hidden },
+                        { title: "Shown", rows: root.appRows.shown }
+                    ] : [])
             ]
         },
         {
@@ -1167,6 +1196,8 @@ OverlayWindow {
 
                     // Keyboard tab changes keep the selected tab within view.
                     function revealPage(): void {
+                        // Laid out first: rebuilt pages bring new tabs.
+                        tabsColumn.forceLayout();
                         const tab = tabs.itemAt(root.page);
                         if (!tab) return;
                         sidebar.cancelFlick();

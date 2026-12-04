@@ -72,7 +72,7 @@ ShellRoot {
             check(hits("sunrise").includes("weatherLocation"), "search finds the location used for Auto Night Mode");
             wait(80);
             check(find(menu.contentItem, item => item.choosing !== undefined) !== null, "the relocated location picker renders inside Settings");
-            check(sections("Launcher") === "Search Field|Mode Symbols|File Search|Web Search" && sections("Launcher Results") === "Quick Controls|Power Commands|Apps", "the launcher's short settings, then what its results show");
+            check(sections("Launcher") === "Search Field|Mode Symbols|File Search|Web Search" && /^Quick Controls[|]Power Commands[|]Apps([|]Hidden[|]Shown)?$/.test(sections("Launcher Results")), "the launcher's short settings, then what its results show, the hidden apps apart");
             check(sections("Mail, Tasks & Feeds") === "Mail|Inbox Tabs|Tasks|Feeds", "mail preferences stay together");
             check(hits("accessibility").includes("reduceTransparency") && hits("system monitor").includes("monitorCommand") && hits("right click").includes("networkCommand"), "search finds moved rows by what they were");
             check(hits("mail primary").includes("mail:primary"), "search includes section context");
