@@ -63,6 +63,14 @@ BarItem {
         qBittorrent: "qbittorrent-tray"
     })
 
+    // The other well-known torrent clients take qBittorrent's magnet too,
+    // known by the name in their tray id ("ktorrent", "deluge",
+    // "transmission"). Only qBittorrent's fills; nobody asks the others
+    // how far their downloads have come.
+    function drawingFor(id: string): string {
+        return root.drawings[id] ?? (/torrent|transmission|deluge|tixati|tribler/i.test(id) ? "qbittorrent-tray" : "");
+    }
+
     // An empty tray still has a place in the open drawer, so it can be moved.
     Glyph {
         visible: root.entries.length === 0
@@ -85,7 +93,7 @@ BarItem {
             required property int index
             readonly property bool inkLit: true
             readonly property bool isSteam: modelData.id === "steam"
-            readonly property string drawing: root.drawings[modelData.id] ?? ""
+            readonly property string drawing: root.drawingFor(modelData.id)
 
             // A tray menu is one of the bar's popups like any other: one up at
             // a time, closed by a click elsewhere, handed over as the pointer
