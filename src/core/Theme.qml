@@ -965,7 +965,7 @@ Singleton {
         wifiOff: slashed("wifi:off"),
         wired: "\u{f0200}",
         // A VPN app's tray icon is drawn in code (VpnLock), so its shackle
-        // can swing shut.
+        // can turn shut.
         // The Bluetooth module, in place of blueman's theme drawing: a thin
         // rune in the theme's own blue, narrow enough to read a size down once
         // scaled to the row. Struck through when disabled, and with a dot

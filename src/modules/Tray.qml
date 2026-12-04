@@ -285,7 +285,7 @@ BarItem {
             }
 
             // Full height rather than centred: the lock stands on the bar's
-            // middle, as every glyph on it does. The shackle swings shut or
+            // middle, as every glyph on it does. The shackle turns shut or
             // open where it stands as the tunnel comes up or goes down.
             VpnLock {
                 id: lock
