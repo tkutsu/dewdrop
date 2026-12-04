@@ -29,6 +29,10 @@ Singleton {
     readonly property var screens: root.values.screens ?? []
     readonly property bool groupWindows: root.values.groupWindows === true
     readonly property bool groupAppSound: root.values.groupAppSound !== false
+    // The focus dot (FocusDot) under the focused window's app, and under the
+    // module whose popup is open.
+    readonly property bool windowFocusDot: root.values.windowFocusDot !== false
+    readonly property bool moduleFocusDot: root.values.moduleFocusDot === true
     readonly property string weatherDisplay: ["hour", "average", "worst", "day"].includes(root.values.weatherDisplay)
         ? root.values.weatherDisplay : "hour"
     readonly property string weatherFormat: root.values.weatherFormat || "{icon}{temp}°"

@@ -499,8 +499,8 @@ ClickArea {
         }
     }
 
-    // The module whose popup is open wears the workspaces' focus dot under
-    // its contents, cutting the same gap in them. A dot under a word lands
+    // With moduleFocusDot set, the module whose popup is open wears the
+    // workspaces' focus dot under its contents, cutting the same gap in them. A dot under a word lands
     // between two letters and reads as a stray full stop, so a module that
     // shows text (`textual`) keeps its ink lit white instead, the press's
     // brightening held for as long as the popup is open (Theme.barInk).
@@ -541,7 +541,7 @@ ClickArea {
 
     FocusDot {
         id: focusDot
-        shown: !root.textual && root.dotUnder !== null && root.present
+        shown: Settings.moduleFocusDot && !root.textual && root.dotUnder !== null && root.present
         centreX: root._dotAt ? root._footIn(root._dotAt) : 0
     }
 

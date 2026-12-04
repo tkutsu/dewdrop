@@ -92,6 +92,11 @@ ShellRoot {
         }
 
         function run() {
+            OpenPopup.owner = item;
+            wait(600);
+            check(holes() === 0, "with the module dot off, as by default, an open popup cuts nothing");
+            OpenPopup.owner = null;
+            Settings.user = {moduleFocusDot: true};
             wait(1000);
             const closed = grabImage(window.contentItem);
             const foot = cupFoot(closed);

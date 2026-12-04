@@ -46,7 +46,7 @@ ShellRoot {
             const missing = Object.keys(Settings.defaults).filter(key => !covered.has(key));
             check(missing.length === 0, "every default preference is reachable (missing: " + missing.join(", ") + ")");
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
-            check(sections("Bar") === "Displays|Workspaces|Keyboard Layout|Keyboard Layout Labels|Now Playing|Sound|Thermometer", "Bar: " + sections("Bar"));
+            check(sections("Bar") === "Displays|Workspaces|Focus Dot|Keyboard Layout|Keyboard Layout Labels|Now Playing|Sound|Thermometer", "Bar: " + sections("Bar"));
             check(sections("Bar Items") === "Shown on the Bar|Tray Icons", "Bar Items holds the long lists alone");
             check(sections("Apps") === "Default Apps|Opened by Right Click|Music Player Daemon|Before Logging Out" && sections("Lock Screen") === "On the Lock Screen|Lock Screen Clock|Password|When Idle", "module settings join the pages they belong to");
             function sectionRows(page, section) { return menu.pages.find(p => p.title === page).sections.find(s => s.title === section).rows.map(r => r.id).join("|"); }

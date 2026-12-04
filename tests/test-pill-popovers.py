@@ -76,6 +76,11 @@ ShellRoot {
             const dot = module.children.find(item => item.color !== undefined && item.width === Theme.focusDotSize && item.radius === Theme.focusDotSize / 2);
             check(dot && dot.opacity === 0, "a module with no popup open has no dot");
             OpenPopup.set(module);
+            wait(600);
+            check(dot.opacity === 0, "nor one with its popup open while the module dot is off, as by default");
+            OpenPopup.set(null);
+            Settings.user = {moduleFocusDot: true};
+            OpenPopup.set(module);
             tryVerify(() => dot.opacity === 1, 1000);
             check(dot.y === Math.round(Theme.pillTop(module.height) + Theme.focusDotLine - dot.height / 2),
                   "the open module wears the dot on the left pill's line");

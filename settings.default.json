@@ -36,6 +36,11 @@
     "groupWindows": true,
     "groupAppSound": true,
 
+    // A dot under the focused window's app in the left pill, and under the
+    // module whose popup is open.
+    "windowFocusDot": true,
+    "moduleFocusDot": false,
+
     // Drag modules between the central and right pills, or within a pill to
     // reorder them; where they are is kept in the state folder, not here.
     // Moving to the right pins the module; Drawer settings can return it to

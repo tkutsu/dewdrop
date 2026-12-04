@@ -170,7 +170,7 @@ Item {
     FocusDot {
         id: dot
 
-        shown: root.focused
+        shown: root.focused && Settings.windowFocusDot
         centreX: root.hasIcon ? art.x + art.inkX + art.inkWidth / 2 : fallback.x + fallback.width / 2
     }
 }

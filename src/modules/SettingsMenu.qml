@@ -599,6 +599,14 @@ OverlayWindow {
                     ]
                 },
                 {
+                    title: "Focus Dot",
+                    text: "A dot under the icon in front.",
+                    rows: [
+                        { type: "toggle", id: "windowFocusDot", title: "Focused Window", keywords: "underdot indicator workspaces app", tooltip: "Puts the dot under the app whose window has focus.", get: () => Settings.windowFocusDot, set: v => Settings.set("windowFocusDot", v) },
+                        { type: "toggle", id: "moduleFocusDot", title: "Open Popup", keywords: "underdot indicator module", tooltip: "Puts the dot under the module whose popup is open.", get: () => Settings.moduleFocusDot, set: v => Settings.set("moduleFocusDot", v) }
+                    ]
+                },
+                {
                     title: "Keyboard Layout",
                     rows: [
                         { type: "toggle", id: "layoutChangeBounce", title: "Show on Change", tooltip: "Brings the layout up for three seconds, with a bounce, whenever it changes.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
