@@ -27,9 +27,13 @@ BarItem {
     // zero because nothing has come back yet must not read as a clear list.
     opacity: Tasks.stale ? Theme.dimOpacity : 1
 
+    // A clear list is a check: ticking off the last one rolls the list to
+    // it, which says why the module goes (BarItem waits for the roll).
     BadgedGlyph {
         Layout.fillHeight: true
-        glyph: Tasks.icon
+        glyph: Tasks.loaded && Tasks.count === 0 ? Theme.glyph.checkAll : Tasks.icon
+        kind: glyph
+        alternates: [Tasks.icon, Theme.glyph.checkAll]
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeShown("tasks") ? Tasks.label : ""
         dot: Settings.badgeDot(root.containsMouse)

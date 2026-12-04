@@ -23,9 +23,12 @@ BarItem {
         }
     }
 
+    // All seen is a check, as a clear task list is (Tasks).
     BadgedGlyph {
         Layout.fillHeight: true
-        glyph: Feeds.icon
+        glyph: Feeds.loaded && Feeds.count === 0 ? Theme.glyph.checkAll : Feeds.icon
+        kind: glyph
+        alternates: [Feeds.icon, Theme.glyph.checkAll]
         glyphSize: Theme.glyphSizeLarge
         badge: Settings.badgeShown("feeds") ? Feeds.label : ""
         dot: Settings.badgeDot(root.containsMouse)
