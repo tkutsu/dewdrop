@@ -6,7 +6,7 @@ Scale {
     required property Item icon
     readonly property Item module: {
         for (let item = icon.parent; item; item = item.parent) {
-            if (item instanceof Glyph || item instanceof AppIcon || item instanceof BadgedGlyph)
+            if (item instanceof Glyph || item instanceof AppIcon || item instanceof BadgedGlyph || item instanceof BluetoothRune)
                 return null;
             if (item instanceof BarItem)
                 return item;

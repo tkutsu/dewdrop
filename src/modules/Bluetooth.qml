@@ -35,16 +35,13 @@ BarItem {
     }
 
     // The tray's size for the glyphs it drew in place of an applet's
-    // artwork, so the rune is the one it replaces to the pixel. Room is kept
-    // for the connected rune's dots, so a device coming and going never
-    // moves the modules beside it; every change of the three rolls.
-    RollingGlyph {
+    // artwork, so the rune is the one it replaces to the pixel. The radio
+    // going off draws the slash across it; a device connecting springs the
+    // drawn dots in either side of it (BluetoothRune).
+    BluetoothRune {
         Layout.fillHeight: true
-        text: Bluetooth.icon
-        kind: Bluetooth.icon
-        alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]
-        // The connected dots come and go on the rune where it stands.
-        twins: alternates
+        on: Bluetooth.on
+        connected: Bluetooth.on && Bluetooth.connected.length > 0
         fontSize: Theme.trayGlyphSize
     }
 

@@ -1,0 +1,80 @@
+import QtQuick
+import qs.src.core
+
+// The Bluetooth rune, with a dot drawn either side of it while a device is
+// connected. The font's connected rune is a second glyph, so connecting
+// could only dissolve the whole icon into its twin; drawn, the rune stands
+// still and the dots spring in on the snappy spring, the left one first,
+// and go the same way.
+//
+// Scaled as one icon (ModuleIconScale), as BadgedGlyph is with its badge,
+// so the dots shrink and sink with the rune rather than each about itself.
+Item {
+    id: root
+    transform: ModuleIconScale { icon: root }
+
+    property bool on: true
+    property bool connected: false
+    property int fontSize: Theme.trayGlyphSize
+
+    // Room for the font's connected rune, as before the dots were drawn,
+    // so the modules beside it stand where they did.
+    implicitWidth: rune.implicitWidth
+    implicitHeight: Theme.barHeight
+    readonly property real footX: rune.x + rune.footX
+    readonly property bool changing: rune.changing
+
+    RollingGlyph {
+        id: rune
+        height: root.height
+        text: root.on ? Theme.glyph.bluetooth : Theme.glyph.bluetoothOff
+        kind: text
+        alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]
+        fontSize: root.fontSize
+    }
+
+    // At the rune's waist, the crossing at its middle, which stands right of
+    // the middle of its box; and as far clear of it each side as the font's
+    // own dots are, 2.5px. Squares turned on end, as the font's are.
+    readonly property real waist: rune.width / 2 + 0.6
+    readonly property real reach: 5.4
+
+    Repeater {
+        model: [-1, 1]
+
+        Rectangle {
+            id: dot
+            required property int modelData
+            required property int index
+            property real k: root.connected ? 1 : 0
+            property bool _springs: false
+
+            width: 2.6
+            height: 2.6
+            rotation: 45
+            antialiasing: true
+            color: Theme.barInk(dot, Theme.fg, true)
+            x: root.waist + modelData * root.reach - width / 2
+            y: root.height / 2 - height / 2
+            scale: k
+            opacity: Math.min(1, k * 1.6)
+            visible: k > 0
+
+            // A fresh mount or a hidden icon starts where it rests.
+            Component.onCompleted: _springs = true
+            Behavior on k {
+                enabled: dot._springs && root.visible
+                SequentialAnimation {
+                    PauseAnimation {
+                        duration: 70 * dot.index
+                    }
+                    SpringAnimation {
+                        spring: Theme.snappy.spring
+                        damping: Theme.snappy.damping
+                        epsilon: 0.001
+                    }
+                }
+            }
+        }
+    }
+}
