@@ -62,12 +62,13 @@ BarItem {
         qBittorrent: "qbittorrent-tray"
     })
 
-    // The other well-known torrent clients take qBittorrent's magnet too,
-    // known by the name in their tray id ("ktorrent", "deluge",
-    // "transmission"). Only qBittorrent's fills; nobody asks the others
-    // how far their downloads have come.
+    // KTorrent, Transmission and Deluge, the other torrent clients with a
+    // tray icon in wide use, take qBittorrent's magnet as a plain icon,
+    // known by the name in their tray id; the theme has no artwork for
+    // them. Only qBittorrent's fills: nobody asks the others how far
+    // their downloads have come.
     function drawingFor(id: string): string {
-        return root.drawings[id] ?? (/torrent|transmission|deluge|tixati|tribler/i.test(id) ? "qbittorrent-tray" : "");
+        return root.drawings[id] ?? (/torrent|transmission|deluge/i.test(id) ? "qbittorrent-tray" : "");
     }
 
     // An empty tray still has a place in the open drawer, so it can be moved.
