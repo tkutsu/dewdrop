@@ -10,6 +10,7 @@ from test_support import ROOT, copy_shell, shell_env
 
 # Each icon the bar swaps, as the module spells its states and its size.
 GROUPS = {
+    "vpn": ("[Theme.glyph.vpn, Theme.glyph.vpnOff]", "Theme.trayGlyphSize - 1"),
     "bluetooth": ("[Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]", "Theme.trayGlyphSize"),
     "network": ("[Theme.glyph.wifiStrength[4], Theme.glyph.wifiOff, Theme.glyph.wired]", "Theme.trayGlyphSize"),
     "caffeine": ("[Theme.glyph.idleOn, Theme.glyph.idleOff]", "Theme.glyphSizeLarge"),
@@ -91,6 +92,7 @@ def main():
             print(f"{'PASS' if ok else 'FAIL'}: {name}: inks {bare} share a slot of {slotted}")
         # The modules ask for these slots, in the words the groups above use.
         sources = {
+            "modules/Tray.qml": "alternates: [Theme.glyph.vpn, Theme.glyph.vpnOff]",
             "modules/Network.qml": "alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]",
             "components/BluetoothRune.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
             "modules/IdleInhibit.qml": "alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]",

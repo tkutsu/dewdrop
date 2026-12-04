@@ -46,10 +46,10 @@ BarItem {
     // its artwork; this is a correction, not a reimplementation of somebody
     // else's tray icon.
     //
-    // A VPN app (Mullvad, Proton, a WireGuard front end) is the drawn
-    // padlock (VpnLock), shut while the internet goes through a tunnel,
-    // whichever app made it (Vpn). Mullvad hands over a bare pixmap, a
-    // solid padlock filling its box, and the others their own logos.
+    // A VPN app (Mullvad, Proton, a WireGuard front end) is the outlined
+    // padlock, shut while the internet goes through a tunnel, whichever app
+    // made it (Vpn). Mullvad hands over a bare pixmap, a solid padlock
+    // filling its box, and the others their own logos.
     function isVpn(item): bool {
         return /vpn|wireguard/i.test(item.id);
     }
@@ -168,6 +168,10 @@ BarItem {
             // either side; blueman's drawing carries 4px, so the tray stood a
             // pixel further from its left neighbour than from its right.
             Layout.fillHeight: true
+            // The lock's slot is the open one's, its shackle hanging out to
+            // the right, so a pixel either side is given back to the gaps.
+            Layout.leftMargin: entry.vpn ? -1 : 0
+            Layout.rightMargin: entry.vpn ? -1 : 0
             implicitWidth: Math.round((entry.vpn ? lock.implicitWidth : entry.slot) * entry.out)
 
             // An app changes its artwork with its state too (Telegram's
@@ -285,18 +289,28 @@ BarItem {
                 }
             }
 
-            // Full height rather than centred: the lock stands on the bar's
-            // middle, as every glyph on it does. The shackle turns shut or
-            // open where it stands as the tunnel comes up or goes down.
-            VpnLock {
+            // Full height rather than centred: a Glyph centres its ink against
+            // its own height, and the bar's is what every other glyph on it is
+            // centred against. The two locks dissolve into each other where
+            // they stand as the tunnel comes up or goes down (RollingGlyph.twins).
+            RollingGlyph {
                 id: lock
                 height: parent.height
                 visible: entry.vpn
-                shut: Vpn.up
-                transform: [
-                    ModuleIconScale { icon: lock },
-                    Translate { y: entry.shift }
-                ]
+                text: Vpn.up ? Theme.glyph.vpn : Theme.glyph.vpnOff
+                kind: text
+                // Both locks, so the tunnel coming up does not move the row.
+                alternates: [Theme.glyph.vpn, Theme.glyph.vpnOff]
+                twins: alternates
+                // Centred in the open lock's wider slot, the shut one's body
+                // would stand a pixel right of the open one's; drawn back,
+                // only the shackle changes as they dissolve.
+                shifts: ({ [Theme.glyph.vpn]: -1 })
+                fontSize: Theme.trayGlyphSize - 1
+                nudge: -1
+                transform: Translate {
+                    y: entry.shift
+                }
             }
 
             Bounce {

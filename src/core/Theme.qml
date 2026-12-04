@@ -964,8 +964,12 @@ Singleton {
         // and struck through.
         wifiOff: slashed("wifi:off"),
         wired: "\u{f0200}",
-        // A VPN app's tray icon is drawn in code (VpnLock), so its shackle
-        // can turn shut.
+        // A VPN app's tray icon, whose own art is anything from Mullvad's
+        // solid padlock filling its box to a logo. The same outlined hand as
+        // the cone: shut while the tunnel is up, the shackle swung open
+        // otherwise (nf-md-lock_outline, nf-md-lock_open_variant_outline).
+        vpn: "\u{f0341}",
+        vpnOff: "\u{f0fc7}",
         // The Bluetooth module, in place of blueman's theme drawing: a thin
         // rune in the theme's own blue, narrow enough to read a size down once
         // scaled to the row. Struck through when disabled, and with a dot
