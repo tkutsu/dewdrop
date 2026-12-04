@@ -68,6 +68,11 @@ Singleton {
     }
 
     readonly property bool online: wiredUp || !!current
+    // Joined, but NetworkManager's check finds no way out: a captive
+    // portal, or a router whose line is down. Unknown (no check set up)
+    // is never taken for trouble.
+    readonly property bool limited: online && (NM.Networking.connectivity === NM.NetworkConnectivity.Limited
+            || NM.Networking.connectivity === NM.NetworkConnectivity.Portal)
 
     function toggleWifi(): void {
         NM.Networking.wifiEnabled = !NM.Networking.wifiEnabled;

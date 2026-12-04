@@ -17,9 +17,9 @@ BarItem {
     present: Network.present
     tooltip: {
         if (Network.wiredUp)
-            return "Ethernet";
+            return Network.limited ? "Ethernet, no internet" : "Ethernet";
         if (Network.current)
-            return Network.current.name;
+            return Network.limited ? `${Network.current.name}, no internet` : Network.current.name;
         if (Network.joining)
             return "Joining…";
         return Network.wifiOn ? "Not connected" : "Wi-Fi off";
@@ -47,13 +47,38 @@ BarItem {
     // A change of kind rolls (onto the cable, off it), except the radio
     // going off, which draws a slash across the fan where it stands; the
     // signal lighting the fan's arcs a step at a time swaps in place.
+    // While joining, the arcs light one after another from the dot out, the
+    // bar's one looping motion, and only for as long as the join takes;
+    // each step is the same kind, so it swaps in place.
+    readonly property bool sweeping: Network.joining && Network.wifiOn && !Network.wiredUp
+    property int sweep: 1
+    Timer {
+        interval: 280
+        repeat: true
+        running: root.sweeping
+        onRunningChanged: root.sweep = 1
+        onTriggered: root.sweep = root.sweep % 4 + 1
+    }
+
+    // A change of kind rolls (onto the cable, off it), except the radio
+    // going off, which draws a slash across the fan where it stands; the
+    // signal lighting the fan's arcs a step at a time swaps in place.
+    // Joined with no way out, it turns the warning colour, as a low
+    // battery does.
     RollingGlyph {
         Layout.fillHeight: true
-        text: Network.icon
+        text: root.sweeping ? Theme.glyph.wifiStrength[root.sweep] : Network.icon
         kind: Network.wiredUp ? "wired" : Network.wifiOn ? "wifi" : "off"
         alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]
         fontSize: Theme.trayGlyphSize
         nudge: root.cone ? -1 : 0
+        color: Network.limited ? Theme.warn : Theme.fg
+
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.fadeMs
+            }
+        }
     }
 
     // Left is the popup (BarItem.popupButton); right is networkCommand, or
