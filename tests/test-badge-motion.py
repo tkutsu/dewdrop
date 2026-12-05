@@ -103,6 +103,7 @@ ShellRoot {
             const cut = peek.children.find(item => item.visible === false && item.children.length === 1 && item.children[0].radius !== undefined).children[0];
             check(disc.width === Theme.badgeDotSize && peek.children[0].layer.enabled && !digits.visible, "a hover badge at rest is a cut-out dot");
             const dotX = disc.x, dotY = disc.y;
+            check(Number.isInteger(dotX) && Number.isInteger(dotY), "the dot rests on whole pixels: " + dotX + ", " + dotY);
 
             peek.dot = false;
             wait(Theme.badgePeekMs - 60);

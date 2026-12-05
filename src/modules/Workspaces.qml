@@ -938,7 +938,7 @@ BarItem {
                                     shown: app.visible && app.icon.addresses.length > 1
                                     dot: true
                                     readonly property point localAt: Qt.point(
-                                        Math.round(app.inkLeft + app.inkWidth - Theme.badgeSize / 2) + (Theme.badgeSize - width) / 2,
+                                        Math.round(app.inkLeft + app.inkWidth - Theme.badgeSize / 2) + Theme.badgeDotInset,
                                         Math.round(Theme.pillTop(app.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
                                             + Theme.badgeSize - height - Theme.badgeDotLift)
                                     // Follow layout and folding while drawing above the selection's

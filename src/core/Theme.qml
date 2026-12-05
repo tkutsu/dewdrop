@@ -234,6 +234,10 @@ Singleton {
     // so the figure lands on whole pixels.
     readonly property int badgeSize: 10
     readonly property int badgeDotSize: 5
+    // How far in from the disc's left a dot stands: the middle, with the odd
+    // pixel left over going right, so the dot rests on whole pixels. Centred
+    // exactly, it fell on a half and blurred a column into each side.
+    readonly property int badgeDotInset: Math.floor((badgeSize - badgeDotSize) / 2)
     // 10 rather than 9: at 9 a figure's ink came out half a pixel right of
     // the disc's middle (a 3 by 0.4px), at 10 it lands within a fifth of one.
     readonly property int badgeTextSize: 10

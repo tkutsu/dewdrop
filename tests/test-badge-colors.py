@@ -131,7 +131,7 @@ ShellRoot {
                     'and after moving pills and under parallax');
                 check(badge().width === Theme.badgeDotSize && badge().height === Theme.badgeDotSize, 'the dot is the corner dot size');
                 const discLeft = Math.round(Math.floor((icon.implicitWidth + icon.inkWidth) / 2) - Theme.badgeSize / 2);
-                check(badge().x === discLeft + (Theme.badgeSize - badge().width) / 2, 'the dot sits in the middle of where the count would be');
+                check(badge().x === discLeft + Theme.badgeDotInset, 'the dot sits in the middle of where the count would be, on whole pixels');
                 check(badge().y === Math.round(Theme.pillTop(glyph.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2) + Theme.badgeSize - badge().height - Theme.badgeDotLift,
                     'the dot sits at the foot of the count, as the workspace group dot does');
                 check(glyph.implicitWidth === iconWidth, 'changing indicator style preserves icon spacing');

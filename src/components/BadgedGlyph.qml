@@ -84,7 +84,7 @@ Item {
         // workspace group dot does; one opening into its count moves from
         // the one place to the other as it grows, and its figure waits
         // where the count will rest (Badge.settle).
-        x: root._discLeft + (1 - morph) * (Theme.badgeSize - width) / 2 + morph * (root._countLeft - root._discLeft)
+        x: root._discLeft + (1 - morph) * (Theme.badgeDotInset - (width - Theme.badgeDotSize) / 2) + morph * (root._countLeft - root._discLeft)
         y: root._discTop + (1 - morph) * (Theme.badgeSize - height - Theme.badgeDotLift)
         settle: Qt.point(root._countLeft - x, root._discTop - y)
     }
