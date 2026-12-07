@@ -16,6 +16,11 @@ import qs.src.core
 Item {
     id: root
 
+    // A toolbar on the accessibility bus rather than a bare item Qt skips, so
+    // a hit test over the rows scrolled under it answers with the header.
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: root.title
+
     property string title: ""
     default property alias buttons: row.data
     // The title's inset from the popup's edge, level with the text of the rows
