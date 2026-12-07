@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.src.core
 
 // One setting in the settings window: what it is on the left, a line or two
@@ -154,7 +155,9 @@ Item {
             width: 16
             height: 16
             sourceSize: Qt.size(32, 32)
-            source: !root.setting.icon ? "" : String(root.setting.icon).includes("/") ? root.setting.icon : "image://icon/" + root.setting.icon
+            // A name no theme answers comes back empty and leaves the glyph,
+            // as in the launcher; image://icon would draw its checkerboard.
+            source: !root.setting.icon ? "" : String(root.setting.icon).includes("/") ? root.setting.icon : Quickshell.iconPath(root.setting.icon, true)
             visible: status === Image.Ready
         }
 
