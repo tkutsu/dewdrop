@@ -463,8 +463,10 @@ OverlayWindow {
 
                     TextMenu {}
 
+                    // The field is named for it.
                     Text {
                         id: placeholder
+                        Accessible.ignored: true
                         x: input.leftPadding + 1
                         anchors.verticalCenter: parent.verticalCenter
                         // Gives way to the whole line of mode hints when both
@@ -548,10 +550,13 @@ OverlayWindow {
                                 model: Launcher.queryHints
                                 Row {
                                     required property var modelData
+                                    Accessible.role: Accessible.StaticText
+                                    Accessible.name: modelData.prefix + " " + modelData.hint
                                     // A symbol sits against its word; a word needs a space.
                                     spacing: modelData.prefix.length > 1 ? 4 : 2
                                     height: root.inputHeight
                                     Text {
+                                        Accessible.ignored: true
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: parent.modelData.prefix
                                         color: Theme.label2
@@ -560,6 +565,7 @@ OverlayWindow {
                                         font.weight: Font.Black
                                     }
                                     Text {
+                                        Accessible.ignored: true
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: parent.modelData.hint
                                         color: Theme.label2
@@ -751,7 +757,7 @@ OverlayWindow {
                     }
                 }
 
-                Text {
+                PopupText {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.barActions.filter(action => action.live).length > 1
@@ -979,7 +985,7 @@ OverlayWindow {
                     view: reader
                 }
 
-                Text {
+                PopupText {
                     id: body
 
                     // Set in where a row's title is, so the text starts under

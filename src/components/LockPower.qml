@@ -73,7 +73,9 @@ Row {
                 }
             }
 
+            // The button is named by it.
             Text {
+                Accessible.ignored: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: button.modelData.name
                 color: button.armed ? Theme.warn : Theme.fg

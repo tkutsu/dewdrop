@@ -215,7 +215,7 @@ Item {
             color: Theme.selectionStrong
         }
 
-        Text {
+        PopupText {
             id: body
 
             width: bodyView.width

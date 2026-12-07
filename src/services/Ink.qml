@@ -336,8 +336,10 @@ Singleton {
                 }
             }
 
+            // Drawn off screen to be grabbed, never seen.
             Text {
                 id: glyph
+                Accessible.ignored: true
 
                 // A fractional grab width rescales the text and shifts its pixel edges.
                 width: Math.ceil(implicitWidth)

@@ -77,8 +77,10 @@ Row {
             // Laid out under a run of figures too, for the line's height and
             // baseline. Rich text for the small runs, its spaces kept as
             // no-break spaces: rich text drops a run's leading space.
+            // One run of many; the line's owner names it whole.
             Text {
                 id: words
+                Accessible.ignored: true
                 opacity: run.piece.figures ? 0 : 1
                 textFormat: Text.RichText
                 text: run.piece.figures ? "&nbsp;" : Settings.timeMarkup({

@@ -446,6 +446,8 @@ Popup {
                 Badge {
                     visible: card.others.length > 0
                     text: String(card.others.length + 1)
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: `${card.others.length + 1} notifications`
                     x: parent.width - width / 2
                     y: -height / 2
                 }

@@ -175,6 +175,8 @@ Item {
                     color: Theme.label
                     fontSize: 18
                     weight: Font.DemiBold
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: date.display.text
                 }
 
                 // This hour's weather in the date line's weather half: the icons
@@ -211,6 +213,12 @@ Item {
                         return part.replace(/\{desc\}/g, weather.hour?.description ?? "")
                             .replace(/\{avgdesc\}/g, Weather.average?.description ?? "");
                     }
+
+                    // One line to a screen reader, the icons read as what
+                    // they picture.
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: weather.parts.map(part => part in weather.icons ? ` ${weather.icons[part]?.description ?? ""} `
+                        : part in weather.figures ? weather.figures[part] : weather.words(part)).join("").replace(/\s+/g, " ").trim()
 
                     // Every piece is one line of the words tall, top to top, so an
                     // icon can stand on their baseline the way a letter would
@@ -255,9 +263,10 @@ Item {
                             }
 
                             // Laid out even beside an icon or a figure, for the
-                            // baseline it gives.
+                            // baseline it gives. The row speaks for it.
                             Text {
                                 id: words
+                                Accessible.ignored: true
                                 opacity: piece.icon || piece.figure ? 0 : 1
                                 text: piece.icon || piece.figure ? " " : weather.words(piece.modelData)
                                 color: Theme.label
@@ -290,6 +299,8 @@ Item {
                 fontSize: 104
                 weight: Font.DemiBold
                 letterSpacing: -2
+                Accessible.role: Accessible.StaticText
+                Accessible.name: time.display.text
             }
         }
 
@@ -343,6 +354,8 @@ Item {
                         height: Math.max(0, noticesBox.height - notices.tail - content.spacing)
                         interactive: false
                         spacing: 6
+                        Accessible.role: Accessible.List
+                        Accessible.name: "Notifications"
                         // Diffed rather than rebuilt, so only the cards that came or
                         // went move (NotificationsPopup does the same).
                         model: ScriptModel {
@@ -438,7 +451,7 @@ Item {
                                     width: parent.width
                                     height: app.implicitHeight
 
-                                    Text {
+                                    PopupText {
                                         id: app
                                         width: parent.width - ago.implicitWidth - 8
                                         text: card.n?.appName || "Notification"
@@ -449,7 +462,7 @@ Item {
                                         font.weight: Theme.bodyWeight
                                     }
 
-                                    Text {
+                                    PopupText {
                                         id: ago
                                         anchors.right: parent.right
                                         text: card.n ? Notifications.ago(card.n, WallClock.now) : ""
@@ -460,7 +473,7 @@ Item {
                                     }
                                 }
 
-                                Text {
+                                PopupText {
                                     width: parent.width
                                     visible: card.preview && text !== ""
                                     text: Notifications.plain(card.n?.summary)
@@ -471,7 +484,7 @@ Item {
                                     font.weight: Font.DemiBold
                                 }
 
-                                Text {
+                                PopupText {
                                     width: parent.width
                                     visible: card.preview && text !== ""
                                     text: Notifications.plain(card.n?.body)
@@ -487,7 +500,7 @@ Item {
                         }
                     }
 
-                    Text {
+                    PopupText {
                         id: rest
 
                         visible: notices.more > 0
@@ -535,8 +548,10 @@ Item {
                             border.color: Qt.tint(Theme.stroke, Qt.rgba(Theme.failure.r, Theme.failure.g, Theme.failure.b, field.alarm))
                         }
 
-                        // Just after the caret, which waits at the start.
+                        // Just after the caret, which waits at the start. The
+                        // field takes it as its name.
                         Text {
+                            Accessible.ignored: true
                             x: 22
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Lock.password === ""
@@ -555,6 +570,12 @@ Item {
                             width: trail.x - 8 - well.x
                             height: parent.height
                             clip: true
+
+                            Accessible.role: Accessible.EditableText
+                            // Qt empties a password field's name; the
+                            // prompt rides on the description.
+                            Accessible.description: "Enter Password"
+                            Accessible.passwordEdit: true
 
                             PasswordDots {
                                 id: dots
@@ -608,6 +629,12 @@ Item {
                                     anchors.fill: parent
                                     radius: width / 2
                                     color: go.live && hover.hovered ? Theme.selectionLifted : Theme.selectionStrong
+
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: "Unlock"
+                                    Accessible.ignored: !go.live
+                                    Accessible.onPressAction: if (go.live)
+                                        Lock.submit()
                                     opacity: Lock.checking ? 0 : go.live ? 1 : 0.4
                                     Behavior on opacity {
                                         NumberAnimation { duration: Theme.fadeMs }
@@ -655,6 +682,10 @@ Item {
                         width: 200
                         height: 4
                         visible: Lock.automaticReady || pin.holding
+
+                        Accessible.role: Accessible.EditableText
+                        Accessible.description: "Enter PIN"
+                        Accessible.passwordEdit: true
 
                         Rectangle {
                             anchors.fill: parent
@@ -763,7 +794,9 @@ Item {
                     }
                 }
 
-                Text {
+                // Announced as it comes, the way a wrong password is.
+                PopupText {
+                    Accessible.role: Accessible.AlertMessage
                     width: parent.width
                     visible: Lock.message !== ""
                     text: Lock.message
@@ -814,6 +847,8 @@ Item {
         Glyph {
             objectName: "capitals"
             visible: Lock.capsLock || root.shiftHeld
+            Accessible.role: Accessible.StaticText
+            Accessible.name: Lock.capsLock ? "Caps Lock On" : "Shift Held"
             implicitHeight: layoutName.implicitHeight
             inkBase: layoutName.baselineOffset
             text: Theme.glyph.capsLock
@@ -824,6 +859,12 @@ Item {
         Row {
             visible: Keyboard.layouts.length > 1
             spacing: 5
+
+            // Named by what it shows, as a bar module is (ClickArea.shows).
+            Accessible.role: Accessible.StaticText
+            Accessible.name: layoutName.text
+            Accessible.description: "Keyboard Layout"
+            Accessible.onPressAction: Keyboard.next()
 
             Glyph {
                 implicitHeight: layoutName.implicitHeight
@@ -836,6 +877,7 @@ Item {
             // Laid out with one layout too, for the line the marks stand on.
             Text {
                 id: layoutName
+                Accessible.ignored: true
                 text: Keyboard.short || "EN"
                 color: switcher.hovered ? Theme.fg : Theme.label2
                 font.family: Theme.bodyFont

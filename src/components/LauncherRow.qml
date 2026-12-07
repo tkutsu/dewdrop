@@ -60,8 +60,10 @@ Rectangle {
         easing.type: Easing.InOutCubic
     }
 
+    // The row's button (below) speaks for its title, subtitle and badge.
     Text {
         id: title
+        Accessible.ignored: true
 
         // Rows are other people's words: a copied line, a window title, a
         // mail's subject. None of it is markup, whatever it looks like.
@@ -113,6 +115,7 @@ Rectangle {
     // a path is the part that identifies it — ".../hypr/configs"
     // says more than "/home/you/.config/...".
     Text {
+        Accessible.ignored: true
         textFormat: Text.PlainText
         anchors {
             left: title.right
@@ -229,6 +232,7 @@ Rectangle {
         // goes here instead, so "." then "y" shows you
         // landing on YouTube as you type it.
         Text {
+            Accessible.ignored: true
             textFormat: Text.PlainText
             anchors.centerIn: parent
             visible: !!row.modelData.badge
@@ -239,8 +243,10 @@ Rectangle {
             font.weight: Font.Bold
         }
 
-        // An emoji is its own picture, drawn at the icon's size.
+        // An emoji is its own picture, drawn at the icon's size; the
+        // row's title names it.
         Text {
+            Accessible.ignored: true
             textFormat: Text.PlainText
             anchors.centerIn: parent
             visible: !!row.modelData.emoji
@@ -281,9 +287,10 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        Accessible.role: Accessible.Button
-        Accessible.name: row.modelData.title || row.modelData.subtitle || "Launcher result"
-        Accessible.ignored: row.modelData.kind === "note" && !row.modelData.install
+        // A note with nothing to install is words, not a button.
+        Accessible.role: row.modelData.kind === "note" && !row.modelData.install ? Accessible.StaticText : Accessible.Button
+        Accessible.name: title.text || row.modelData.subtitle || "Launcher result"
+        Accessible.description: [title.text ? row.modelData.subtitle ?? "" : "", row.modelData.badge ?? ""].filter(line => line !== "").join("\n")
         Accessible.expandable: !!row.modelData.foldable
         Accessible.expanded: !!row.modelData.opened
         Accessible.onPressAction: if (enabled && visible)

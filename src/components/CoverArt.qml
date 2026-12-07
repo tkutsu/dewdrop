@@ -150,7 +150,7 @@ Item {
         // repetition for its own sake: a row is one line and cuts a long
         // album's name off in the middle of it, and the whole reason to look
         // at the panel is to find out which record this actually is.
-        Text {
+        PopupText {
             width: parent.width
             text: root.title
             color: Theme.menuText
@@ -162,7 +162,7 @@ Item {
             elide: Text.ElideRight
         }
 
-        Text {
+        PopupText {
             width: parent.width
             visible: text !== ""
             text: root.subtitle

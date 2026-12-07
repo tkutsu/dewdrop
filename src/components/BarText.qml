@@ -147,8 +147,11 @@ Item {
         ? root._x - inkPad + (inked.foot ?? (inked.left + inked.right + 1) / 2)
         : inkCentre.x
 
+    // Spoken by what owns it: a bar module through ClickArea.shows, a
+    // glyph or a count through its own name.
     Text {
         id: drawn
+        Accessible.ignored: true
 
         x: root._x - root.inkPad
         y: root._y - root.inkPad

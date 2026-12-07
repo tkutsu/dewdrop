@@ -284,6 +284,9 @@ PanelWindow {
 
                         Accessible.role: Accessible.EditableText
                         Accessible.name: placeholder.text
+                        // Qt empties a password field's name, so the prompt
+                        // rides on the description as well.
+                        Accessible.description: placeholder.text
                         Accessible.passwordEdit: echoMode === TextInput.Password
 
                         anchors.fill: parent
@@ -393,14 +396,21 @@ PanelWindow {
                         Glyph {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: (root.capsLock || root.shift) && !root.checking
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: root.capsLock ? "Caps Lock On" : "Shift Held"
                             text: Theme.glyph.capsLock
                             fontSize: Theme.popupGlyphSize
                             color: Theme.label2
                         }
 
+                        // Named by what it shows, as a bar module is (ClickArea.shows).
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: Keyboard.layouts.length > 1 && !root.checking
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: text
+                            Accessible.description: "Keyboard Layout"
+                            Accessible.onPressAction: Keyboard.next()
                             text: Keyboard.short
                             color: switcher.hovered ? Theme.fg : Theme.label2
                             font.family: Theme.bodyFont
