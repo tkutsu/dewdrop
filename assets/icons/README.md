@@ -18,3 +18,8 @@ links, as a 1px outline on half-pixel lines. Both tray drawings sit in a
 20x20 box with ink 12px tall, so the tray draws them 1:1. 13px is too many:
 Ink measures a smoothed 4x grab, which adds a sliver above and below, and
 the icon gets shrunk to 19px and blurred.
+
+sunshine-tray.svg is our own drawing: a rounded-square sun with eight
+rays. Its ink is 11px, centred on a pixel rather than between two, so
+the 1px rays land on whole pixels; at 12px every ray split across two.
+Themis has the same drawing on its 16-unit grid as apps/sunshine.svg.

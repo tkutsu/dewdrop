@@ -56,10 +56,12 @@ BarItem {
 
     // Tray artwork too busy for the bar, redrawn on the tray's pixel grid
     // (assets/icons) and drawn 1:1, by tray id. qBittorrent hands over a
-    // bare pixmap, so there is no name to theme.
+    // bare pixmap, so there is no name to theme, and Sunshine hands over
+    // file paths into its own package.
     readonly property var drawings: ({
         steam: "steam-tray",
-        qBittorrent: "qbittorrent-tray"
+        qBittorrent: "qbittorrent-tray",
+        Sunshine: "sunshine-tray"
     })
 
     // KTorrent, Transmission and Deluge, the other torrent clients with a
