@@ -77,7 +77,11 @@ Singleton {
     property bool missed: false
     readonly property bool automaticReady: Settings.lockAsTyped && Settings.lockPasswordLength > 0 && !root.missed
 
+    // Off in Settings, every way of locking (the key, the menu, hypridle's
+    // lock_cmd, sleep) asks this and gets nothing.
     function lock(): void {
+        if (kept.phase === "" && !Settings.lockEnabled)
+            return;
         if (kept.phase === "") {
             Launcher.hide();
             OpenPopup.dismiss();

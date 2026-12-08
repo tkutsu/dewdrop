@@ -15,7 +15,7 @@ Singleton {
     readonly property string script: Quickshell.shellPath("scripts/power.sh")
 
     // In this order: sleep, restart, shut down, lock, then log
-    // out. `confirm` marks the ones that ask twice — the irreversible ones —
+    // out (Lock only while the lock screen is on). `confirm` marks the ones that ask twice — the irreversible ones —
     // and `question` is what is asked before each of them. `name` is what
     // the launcher and the settings page both call it.
     //
@@ -68,7 +68,7 @@ Singleton {
             arg: "--kill",
             confirm: false
         }
-    ]
+    ].filter(action => action.key !== "lock" || Settings.lockEnabled)
 
     // Locking is the shell's own lock screen, not the script's. Sleep covers
     // the screen first and locks as it wakes (Lock.qml has why), so a wake
@@ -78,6 +78,8 @@ Singleton {
         LockTrace.note("power " + arg);
         if (arg === "--lock")
             Lock.lock();
+        else if (arg === "--suspend" && !Settings.lockEnabled)
+            root.start(arg);
         else if (arg === "--suspend") {
             Lock.sleep();
             coverThenSleep.restart();

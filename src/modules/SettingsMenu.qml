@@ -106,6 +106,12 @@ OverlayWindow {
 
     // What a date and time format takes: the clock's, and the lock's.
     readonly property string dateTokens: "Date and time tokens can be combined.\nH/HH: 24h hour. h/hh: 12h hour with AP/ap.\nm/mm: minutes. s/ss: seconds.\nAP/ap: upper/lowercase AM/PM.\nd/dd: day. ddd/dddd: short/full weekday.\nM/MM: month. MMM/MMMM: short/full month name.\nyy/yyyy: year. Names use your locale.\nz/zzz: fractional seconds. t: time zone.\ntt/ttt: UTC offset without/with colon.\ntttt: full time zone name.\nPut literal text in single quotes.\nHour Format rewrites the hours here."
+
+    // The lock screen's own rows, dimmed while the lock screen is off.
+    function whileLocking(rows: var): var {
+        return rows.map(row => Object.assign({}, row, { enabled: Settings.lockEnabled && (row.enabled ?? true) }));
+    }
+
     // Why a weather format is refused: a braced word that is none of `tokens`
     // (a typo would show as typed), or no token at all unless they are
     // `optional`.
@@ -763,17 +769,28 @@ OverlayWindow {
             title: "Lock Screen",
             sections: [
                 {
-                    title: "On the Lock Screen",
+                    title: "Locking",
                     rows: [
+                        { type: "toggle", id: "lockEnabled", title: "Lock the Screen", keywords: "disable password security",
+                            tooltip: "Off, nothing locks the screen: not Lock Screen, its key, idle or sleep.",
+                            get: () => Settings.lockEnabled, set: v => Settings.set("lockEnabled", v) },
+                        // The risk, while it is taken.
+                        ...(Settings.lockEnabled ? [] : [{ type: "notice", id: "lockOffRisk", title: "Anyone at This Computer Can Use It",
+                            text: "Waking from sleep opens straight onto the desktop." }])
+                    ]
+                },
+                {
+                    title: "On the Lock Screen",
+                    rows: root.whileLocking([
                         { type: "toggle", id: "lockClock", title: "Time", tooltip: "The time, large, on the lock screen.", get: () => Settings.lockClock, set: v => Settings.set("lockClock", v) },
                         { type: "toggle", id: "lockNotifications", title: "Notifications", tooltip: "Notifications that arrive while the screen is locked.", get: () => Settings.lockNotifications, set: v => Settings.set("lockNotifications", v) },
                         { type: "toggle", id: "lockPreviews", title: "Show Previews", tooltip: "What each notification says, readable without unlocking.", text: "Off shows only the app and when.", enabled: Settings.lockNotifications, get: () => Settings.lockPreviews, set: v => Settings.set("lockPreviews", v) },
                         { type: "toggle", id: "lockPower", title: "Power Buttons", keywords: "sleep restart shut down", tooltip: "Sleep, Restart and Shut Down, without unlocking first. Restart and Shut Down ask twice.", get: () => Settings.lockPower, set: v => Settings.set("lockPower", v) }
-                    ]
+                    ])
                 },
                 {
                     title: "Lock Screen Clock",
-                    rows: [
+                    rows: root.whileLocking([
                         { type: "choice", id: "lockTwelveHour", title: "Hour Format", tooltip: "Whether the lock screen's time reads 14:00 or 2:00 PM.", enabled: Settings.lockClock,
                             options: [{ value: false, label: "24h" }, { value: true, label: "12h" }], get: () => Settings.lockTwelveHour, set: v => Settings.setLockTwelveHour(v) },
                         { type: "toggle", id: "lockSmallAmPm", title: "Smaller AM/PM", tooltip: "Sets AM and PM in smaller type beside the lock screen's time.", enabled: Settings.lockClock && Settings.lockTwelveHour,
@@ -787,11 +804,11 @@ OverlayWindow {
                             get: () => Settings.lockTimeFormat, set: v => Settings.set("lockTimeFormat", v) },
                         { type: "choice", id: "lockCase", title: "Letter Case", tooltip: "How the lock screen's date and time are capitalised.",
                             options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.lockCase, set: v => Settings.set("lockCase", v) }
-                    ]
+                    ])
                 },
                 {
                     title: "Password",
-                    rows: [
+                    rows: root.whileLocking([
                         { type: "toggle", id: "lockAsTyped", title: "PIN Mode", tooltip: "Unlocks the moment the last character is typed.",
                             text: Settings.lockAsTyped && !Settings.lockPasswordLength ? "Type your password's length below to start." : "Unlocks without Return, like a phone's PIN.",
                             get: () => Settings.lockAsTyped, set: v => Settings.set("lockAsTyped", v) },
@@ -803,7 +820,7 @@ OverlayWindow {
                             enabled: Settings.lockAsTyped,
                             validate: v => v === "" || /^[0-9]+$/.test(v) && Number(v) >= 1 && Number(v) <= 256 ? "" : "A number of characters, like 12.",
                             get: () => Settings.lockPasswordLength || "", set: v => Settings.set("lockPasswordLength", Number(v) || 0) }
-                    ]
+                    ])
                 },
                 {
                     // Caffeine and playing video hold both off.

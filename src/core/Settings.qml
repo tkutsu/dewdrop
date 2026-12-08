@@ -135,6 +135,7 @@ Singleton {
     // The lock screen: what the glass shows, whether the picture follows the
     // pointer, and PIN Mode: whether the password is checked without Return
     // once it is lockPasswordLength long.
+    readonly property bool lockEnabled: root.values.lockEnabled !== false
     readonly property bool lockClock: root.values.lockClock !== false
     readonly property bool lockNotifications: root.values.lockNotifications !== false
     readonly property bool lockPreviews: root.values.lockPreviews === true

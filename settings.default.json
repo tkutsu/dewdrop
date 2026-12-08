@@ -171,6 +171,8 @@
     // Every check goes through the system's login stack, faillock included.
     // Anyone at the lock can count the length off, so keep it to long
     // passwords.
+    // Off, nothing locks the screen: not the key, the menu, idle or sleep.
+    "lockEnabled": true,
     "lockClock": true,
     "lockNotifications": true,
     // A notice's words over the password, not only its app and time. Off by
