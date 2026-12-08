@@ -524,7 +524,8 @@ Singleton {
             const connecting = device.state === BlueZ.BluetoothDeviceState.Connecting;
             const disconnecting = device.state === BlueZ.BluetoothDeviceState.Disconnecting;
             const title = (connecting ? "Connecting to " : disconnecting ? "Disconnecting " : device.connected ? "Disconnect " : "Connect ") + device.name;
-            const status = connecting ? "Connecting…" : disconnecting ? "Disconnecting…" : device.pairing ? "Pairing…" : device.connected ? "Connected" : "Disconnected";
+            const failed = !connecting && Bluetooth.connectFailed(device);
+            const status = connecting ? "Connecting…" : disconnecting ? "Disconnecting…" : device.pairing ? "Pairing…" : device.connected ? "Connected" : failed ? "Couldn't connect. Is it on and in range?" : "Disconnected";
             const aliases = "bluetooth wireless connect disconnect" + (device.icon?.startsWith("audio-") ? " headphones headset audio" : "");
             const m = terms.length ? Fuzzy.matchScore(terms, [[device.name, 1], ["Connect " + device.name, 1], ["Disconnect " + device.name, 1], [aliases, 0.8]]) : 0;
             if (m !== null)
@@ -537,6 +538,7 @@ Singleton {
                         title,
                         sortTitle: device.name,
                         subtitle: "Bluetooth · " + status,
+                        warn: failed,
                         glyph: Theme.glyph.bluetooth
                     }
                 });

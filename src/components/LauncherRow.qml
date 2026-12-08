@@ -127,14 +127,16 @@ Rectangle {
         visible: text !== ""
         text: row.modelData.subtitle ?? ""
         // An armed power row's question is the one subtitle meant
-        // to be read before Enter, so it is the warning colour at
+        // to be read before Enter, and a device that would not
+        // connect says why, so both are the warning colour at
         // full strength.
-        color: row.modelData.armed ? Theme.warn : Theme.menuText
+        readonly property bool loud: !!row.modelData.armed || !!row.modelData.warn
+        color: loud ? Theme.warn : Theme.menuText
         // Under the title even on the row you are on: it is
         // context, not the thing you picked. Further under it
         // on a row the history has never seen — see `dim` in
         // services/Launcher.qml.
-        opacity: row.modelData.armed ? 1 : row.modelData.dim ? 0.4 : 0.6
+        opacity: loud ? 1 : row.modelData.dim ? 0.4 : 0.6
         font.family: Theme.bodyFont
         font.pixelSize: Theme.captionSize
         horizontalAlignment: Text.AlignRight

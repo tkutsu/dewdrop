@@ -26,6 +26,8 @@ Popup {
     function detail(device): string {
         if (!device.paired)
             return "Pair";
+        if (Bluetooth.connectFailed(device))
+            return "Couldn't Connect";
         const battery = Bluetooth.battery(device);
         return device.connected && battery >= 0 ? battery + "%" : "";
     }
@@ -125,7 +127,7 @@ Popup {
                     text: root.detail(row.modelData)
                     // Low enough to want charging before the next call.
                     readonly property int battery: row.modelData.connected ? Bluetooth.battery(row.modelData) : -1
-                    color: battery >= 0 && battery < 20 ? Theme.warn : Theme.label2
+                    color: Bluetooth.connectFailed(row.modelData) || battery >= 0 && battery < 20 ? Theme.warn : Theme.label2
                     font.pixelSize: Theme.captionSize
                 }
 

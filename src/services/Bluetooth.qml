@@ -113,14 +113,52 @@ Singleton {
     // One click does whatever the row is waiting for: drop it, bring it
     // back, stop a pairing that is going nowhere, or pair it.
     function activate(device): void {
+        root.markFailed(device.address, false);
         if (device.connected)
             device.disconnect();
         else if (device.paired)
-            device.connect();
+            connect(device);
         else if (device.pairing)
             device.cancelPair();
         else
             pair(device);
+    }
+
+    // Addresses whose last connect ended without a connection: headphones
+    // still in their case, or held by a phone. Quickshell only logs why, and
+    // a row that quietly goes back to Connect reads as nothing having
+    // happened. A device that turns up connected after all wins over it.
+    property var failed: ({})
+
+    function connectFailed(device): bool {
+        return !device.connected && !!root.failed[device.address];
+    }
+
+    function markFailed(address: string, value: bool): void {
+        if (!!root.failed[address] === value)
+            return;
+        const next = Object.assign({}, root.failed);
+        if (value)
+            next[address] = true;
+        else
+            delete next[address];
+        root.failed = next;
+    }
+
+    // Connecting while BlueZ pages the device, then back to Disconnected
+    // if it never answered (25 s) or BlueZ was still busy with the last try.
+    function connect(device): void {
+        const address = device.address;
+        root.markFailed(address, false);
+        const settle = () => {
+            if (device.state === BlueZ.BluetoothDeviceState.Connecting)
+                return;
+            device.stateChanged.disconnect(settle);
+            root.markFailed(address, !device.connected);
+        };
+        device.stateChanged.connect(settle);
+        device.connect();
+        settle();
     }
 
     // Paired is not connected, and a device that has just been paired is

@@ -45,6 +45,8 @@ MOCKS = {
         property string icon: "bluetooth"
         property var devices: []
         property int activations: 0
+        property var failed: ({})
+        function connectFailed(device) { return !device.connected && !!failed[device.address]; }
         function toggle() { on = !on; }
         function activate(device) {
             activations++;
@@ -212,6 +214,10 @@ ShellRoot {
         headphones.connected = false;
         headphones.state = BlueZ.BluetoothDeviceState.Disconnected;
         check(bluetoothRow().title === "Connect Sony WH-1000XM5", "disconnected device updates action");
+        Bluetooth.failed = ({[headphones.address]: true});
+        check(bluetoothRow().subtitle.includes("Couldn't connect") && bluetoothRow().warn, "failed connect says so in warn");
+        Bluetooth.failed = ({});
+        check(!bluetoothRow().warn && bluetoothRow().subtitle.includes("Disconnected"), "cleared failure reads disconnected");
         Launcher.actions.bluetooth(staleDisconnect, 0);
         check(Bluetooth.activations === 2, "stale disconnect cannot reconnect device");
         headphones.pairing = true;
