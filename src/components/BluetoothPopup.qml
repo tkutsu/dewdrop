@@ -20,7 +20,7 @@ Popup {
     Component.onDestruction: Bluetooth.scan(false)
 
     function busy(device): bool {
-        return device.pairing || device.state === BlueZ.BluetoothDeviceState.Connecting || device.state === BlueZ.BluetoothDeviceState.Disconnecting;
+        return device.pairing || Bluetooth.connecting(device) || device.state === BlueZ.BluetoothDeviceState.Disconnecting;
     }
 
     function detail(device): string {

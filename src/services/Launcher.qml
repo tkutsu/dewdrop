@@ -521,10 +521,10 @@ Singleton {
         for (const device of Bluetooth.devices) {
             if (!device.paired)
                 continue;
-            const connecting = device.state === BlueZ.BluetoothDeviceState.Connecting;
+            const connecting = Bluetooth.connecting(device);
             const disconnecting = device.state === BlueZ.BluetoothDeviceState.Disconnecting;
             const title = (connecting ? "Connecting to " : disconnecting ? "Disconnecting " : device.connected ? "Disconnect " : "Connect ") + device.name;
-            const failed = !connecting && Bluetooth.connectFailed(device);
+            const failed = Bluetooth.connectFailed(device);
             const status = connecting ? "Connecting…" : disconnecting ? "Disconnecting…" : device.pairing ? "Pairing…" : device.connected ? "Connected" : failed ? "Couldn't connect. Is it on and in range?" : "Disconnected";
             const aliases = "bluetooth wireless connect disconnect" + (device.icon?.startsWith("audio-") ? " headphones headset audio" : "");
             const m = terms.length ? Fuzzy.matchScore(terms, [[device.name, 1], ["Connect " + device.name, 1], ["Disconnect " + device.name, 1], [aliases, 0.8]]) : 0;
@@ -552,7 +552,7 @@ Singleton {
         if (!Bluetooth.present || !Bluetooth.on)
             return;
         const device = Bluetooth.devices.find(d => d.address === row.address && d.paired);
-        if (!device || device.pairing || device.state === BlueZ.BluetoothDeviceState.Connecting || device.state === BlueZ.BluetoothDeviceState.Disconnecting || row.connect === device.connected)
+        if (!device || device.pairing || Bluetooth.connecting(device) || device.state === BlueZ.BluetoothDeviceState.Disconnecting || row.connect === device.connected)
             return;
         root.heldBumps.push("bluetooth:" + device.address);
         Bluetooth.activate(device);

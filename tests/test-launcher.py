@@ -47,6 +47,7 @@ MOCKS = {
         property int activations: 0
         property var failed: ({})
         function connectFailed(device) { return !device.connected && !!failed[device.address]; }
+        function connecting(device) { return device.state === BlueZ.BluetoothDeviceState.Connecting; }
         function toggle() { on = !on; }
         function activate(device) {
             activations++;
@@ -1461,7 +1462,7 @@ def main():
         assert 'command: ["hyprctl", "binds", "-j"]' in keys_source
         (services / "LauncherKeys.qml").write_text(keys_source.replace('command: ["hyprctl", "binds", "-j"]', "command: " + json.dumps(["cat", str(target / "binds.json")])))
         for name, body in MOCKS.items():
-            imports = 'import "TimersParse.js" as Parse\n' if name == "Timers" else ""
+            imports = {"Timers": 'import "TimersParse.js" as Parse\n', "Bluetooth": 'import Quickshell.Bluetooth as BlueZ\n'}.get(name, "")
             (services / (name + ".qml")).write_text("pragma Singleton\nimport QtQuick\n" + imports + "QtObject {\n" + body + "\n}\n")
         (services / "TimersParse.js").write_text((ROOT / "src/services/TimersParse.js").read_text())
         for name in ("src/lib/Fuzzy.js", "src/lib/HyprExec.js", "src/lib/EmailText.js", "src/lib/EmailEntities.js", "src/components/Linger.qml"):
