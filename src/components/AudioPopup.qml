@@ -133,11 +133,15 @@ Popup {
                     id: app
 
                     required property string modelData
+                    required property int index
                     readonly property var nodes: Audio.appStreams(modelData)
                     readonly property string name: Audio.rowName(nodes)
                     readonly property int volume: Audio.groupVolume(nodes)
                     readonly property bool muted: Audio.groupMuted(nodes)
 
+                    // Air between one app and the next, so each name stays
+                    // with its own slider; the first sits under the heading.
+                    topPadding: index > 0 ? 6 : 0
                     spacing: 2
 
                     PopupText {

@@ -1,11 +1,11 @@
 import QtQuick
 import qs.src.core
 
-// A mute button, normalized volume slider and percentage, as wide as it is set.
+// A mute, normalized volume slider and percentage, as wide as it is set.
 //
-// The mute is a round button, the way Control Center draws a toggle: filled
-// while the sound is off, with the speaker struck through. A bare glyph read
-// as a label for the slider rather than a control.
+// The mute is the speaker itself, struck through while the sound is off, a
+// size up from the text so it reads as something to press rather than as
+// the slider's label.
 Item {
     id: volumeRow
 
@@ -20,21 +20,35 @@ Item {
 
     implicitHeight: 22
 
-    // On the lists' grid (ChoiceRow): the button centred on the tick's
-    // column, the track starting where the names do.
-    PopupButton {
+    // On the lists' grid (ChoiceRow): the speaker centred on the tick's
+    // column, the track starting where the names do. A fixed box with the
+    // glyph centred in it: the struck-out speaker is not the width of the
+    // others, and must not shift anything when it comes or goes.
+    Item {
         id: mute
-        x: Theme.popupInset + 9 - width / 2
+        x: Theme.popupInset
         anchors.verticalCenter: parent.verticalCenter
-        width: 22
+        width: 18
         height: 22
-        framed: true
-        round: true
-        lit: volumeRow.muted
-        glyph: volumeRow.icon
-        glyphSize: Theme.popupTextSize
-        name: (volumeRow.muted ? "Unmute " : "Mute ") + volumeRow.name.toLowerCase()
-        onTapped: volumeRow.muteTapped()
+
+        Glyph {
+            anchors.centerIn: parent
+            height: parent.height
+            text: volumeRow.icon
+            // 16, even, so the symbol font lands on the pixel grid.
+            fontSize: 16
+        }
+
+        Accessible.role: Accessible.Button
+        Accessible.name: (volumeRow.muted ? "Unmute " : "Mute ") + volumeRow.name.toLowerCase()
+        Accessible.onPressAction: if (enabled && visible)
+            volumeRow.muteTapped()
+        readonly property var keyPress: () => volumeRow.muteTapped()
+
+        TapHandler {
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: volumeRow.muteTapped()
+        }
     }
 
     Slider {
