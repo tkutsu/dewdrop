@@ -33,11 +33,12 @@ Item {
         fontSize: root.fontSize
     }
 
-    // At the rune's waist, the crossing at its middle, which stands right of
-    // the middle of its box; and as far clear of it each side as the font's
-    // own dots are, 2.5px. Squares turned on end, as the font's are.
-    readonly property real waist: rune.width / 2 + 0.6
-    readonly property real reach: 5.4
+    // Squares turned on end, as the font's are, at the height of the rune's
+    // crossing, each as far clear of the rune's ink as the font's own dot
+    // is. The arms reach further left of the spine than the arrowheads do
+    // right, so the pair centres a little right of the spine, not on it.
+    readonly property real waist: rune.width / 2 + 0.37
+    readonly property real reach: 5.5
 
     Repeater {
         model: [-1, 1]
