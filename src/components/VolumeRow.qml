@@ -1,72 +1,47 @@
 import QtQuick
 import qs.src.core
 
-// A mute control, normalized volume slider and percentage shared by audio and music.
-Row {
+// A mute button, normalized volume slider and percentage, as wide as it is set.
+//
+// The mute is a round button, the way Control Center draws a toggle: filled
+// while the sound is off, with the speaker struck through. A bare glyph read
+// as a label for the slider rather than a control.
+Item {
     id: volumeRow
 
     property string icon
     property int volume
+    property bool muted: false
     property string name: "Output"
-    property bool iconBeforeReadout: false
-    property alias sliderWidth: slider.width
-    property alias readoutWidth: readoutSpace.width
     property alias wheelStep: slider.wheelStep
     property alias wheelSnap: slider.wheelSnap
     signal moved(real value)
-    signal iconTapped
+    signal muteTapped
 
-    // On the lists' grid (ChoiceRow): the speaker in the tick's column,
-    // the track starting where the names do.
-    leftPadding: Theme.popupInset
-    rightPadding: Theme.popupInset
-    spacing: Theme.popupInset * 2
+    implicitHeight: 22
 
-    Item {
-        id: leadingSpeaker
+    // On the lists' grid (ChoiceRow): the button centred on the tick's
+    // column, the track starting where the names do.
+    PopupButton {
+        id: mute
+        x: Theme.popupInset + 9 - width / 2
         anchors.verticalCenter: parent.verticalCenter
-        visible: !volumeRow.iconBeforeReadout
-        width: speaker.width
-        height: speaker.height
-    }
-
-    // A fixed box, with the speaker against its left edge: the struck-out
-    // speaker is not the width of the others, and a glyph sized to its
-    // own ink shoved the slider along whenever it came or went. Two
-    // pixels past the font size holds either.
-    Item {
-        id: speaker
-        parent: volumeRow.iconBeforeReadout ? readoutSpace : leadingSpeaker
-
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: volumeRow.iconBeforeReadout ? readout.left : undefined
-        anchors.rightMargin: volumeRow.spacing
-        width: Theme.popupTextSize + 2
-        height: Theme.popupTextSize + 4
-
-        Glyph {
-            id: glyph
-            anchors.right: volumeRow.iconBeforeReadout ? parent.right : undefined
-            height: parent.height
-            text: volumeRow.icon
-            fontSize: Theme.popupTextSize
-        }
-
-        Accessible.role: Accessible.Button
-        Accessible.name: "Toggle " + volumeRow.name.toLowerCase() + " mute"
-        Accessible.onPressAction: if (enabled && visible)
-            volumeRow.iconTapped()
-        readonly property var keyPress: () => volumeRow.iconTapped()
-
-        TapHandler {
-            gesturePolicy: TapHandler.ReleaseWithinBounds
-            onTapped: volumeRow.iconTapped()
-        }
+        width: 22
+        height: 22
+        framed: true
+        round: true
+        lit: volumeRow.muted
+        glyph: volumeRow.icon
+        glyphSize: Theme.popupTextSize
+        name: (volumeRow.muted ? "Unmute " : "Mute ") + volumeRow.name.toLowerCase()
+        onTapped: volumeRow.muteTapped()
     }
 
     Slider {
         id: slider
+        x: 32
         anchors.verticalCenter: parent.verticalCenter
+        width: readout.x - 12 - x
         name: volumeRow.name + " volume"
         value: volumeRow.volume / 100
         // PipeWire takes the change directly — no pamixer round trip,
@@ -74,19 +49,13 @@ Row {
         onMoved: value => volumeRow.moved(value)
     }
 
-    Item {
-        id: readoutSpace
+    PopupText {
+        id: readout
+        anchors.right: parent.right
+        anchors.rightMargin: Theme.popupInset
         anchors.verticalCenter: parent.verticalCenter
         width: 34
-        height: Math.max(readout.implicitHeight, volumeRow.iconBeforeReadout ? speaker.height : 0)
-
-        PopupText {
-            id: readout
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: volumeRow.iconBeforeReadout ? implicitWidth : parent.width
-            horizontalAlignment: Text.AlignRight
-            text: volumeRow.volume + "%"
-        }
+        horizontalAlignment: Text.AlignRight
+        text: volumeRow.volume + "%"
     }
 }

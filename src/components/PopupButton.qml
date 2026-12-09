@@ -37,6 +37,9 @@ Item {
     // on under the pointer about to press it. The label stays the same either
     // way; the fill is the state.
     property bool lit: false
+    // A circle rather than a rounded square, for a toggle standing beside a
+    // slider (VolumeRow's mute), the way Control Center draws its toggles.
+    property bool round: false
     // A framed one is a popup header's (PopupHeader), a size down from the
     // controls on a row.
     property int glyphSize: framed ? Theme.captionSize : Theme.popupTextSize
@@ -121,7 +124,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: root.framed || root.lit || root.chosen
-        radius: Theme.selectionRadius
+        radius: root.round ? height / 2 : Theme.selectionRadius
         color: root.chosen ? (root.blinkOn ? Theme.selection : "transparent") : root.lit ? (root.hovered ? Theme.selectionLifted : Theme.selectionStrong) : root.hovered ? Theme.selection : "transparent"
         border.width: Theme.pillBorder
         border.color: Theme.stroke

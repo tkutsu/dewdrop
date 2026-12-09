@@ -87,7 +87,7 @@ ShellRoot {
                 check(Audio.connected, "plugging the default output also updates the bar icon");
                 check(rows(popup)[0] === 'Front Headphones', "selected output sorts ahead of other devices");
                 const selected = find(popup, item => item.modelData === Audio.sink && item.current === true);
-                const master = find(popup, item => item.name === 'Output' && item.sliderWidth !== undefined);
+                const master = find(popup, item => item.name === 'Output' && item.muteTapped !== undefined);
                 check(selected.mapToItem(master.parent, 0, 0).y === master.y + master.height + popup.spacing,
                     "ticked output sits directly below its volume slider (" + selected.mapToItem(master.parent, 0, 0).y
                     + " vs " + (master.y + master.height + popup.spacing) + ")");

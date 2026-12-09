@@ -19,13 +19,23 @@ Popup {
     }
 
     readonly property int bodyWidth: Theme.popupWidth
-    // The track takes what the row's speaker, readout and gaps leave
-    // (VolumeRow: the inset, the speaker, two gaps, the readout, the inset).
-    readonly property real sliderWidth: root.bodyWidth - Theme.popupInset * 6 - (Theme.popupTextSize + 2) - 34
 
     PopupHeader {
         width: root.bodyWidth
         title: "Sound"
+
+        // The output's mute, for the whole popup: an option, so the fill
+        // says it is on and the word stays put.
+        PopupButton {
+            anchors.verticalCenter: parent.verticalCenter
+            framed: true
+            label: "Mute"
+            glyph: Theme.glyph.audioOff
+            name: Audio.muted ? "Unmute output" : "Mute output"
+            lit: Audio.muted
+            live: Audio.connected
+            onTapped: Audio.toggleMute()
+        }
 
         SettingsGear {
             page: "Bar"
@@ -72,11 +82,12 @@ Popup {
 
             VolumeRow {
                 id: master
-                sliderWidth: root.sliderWidth
+                width: root.bodyWidth
                 icon: Audio.icon
+                muted: Audio.muted
                 volume: Audio.volume
                 onMoved: value => Audio.setVolume(value)
-                onIconTapped: Audio.toggleMute()
+                onMuteTapped: Audio.toggleMute()
             }
 
             PopupNote {
@@ -138,15 +149,16 @@ Popup {
                         font.pixelSize: Theme.captionSize
                     }
 
-                    // The speaker is the app's mute, the way the bar's is
+                    // The button is the app's mute, the way the bar's is
                     // the output's: struck through while it is silenced.
                     VolumeRow {
-                        sliderWidth: root.sliderWidth
+                        width: root.bodyWidth
                         name: app.name
                         icon: Audio.level(app.volume, app.muted)
+                        muted: app.muted
                         volume: app.volume
                         onMoved: value => Audio.setGroupVolume(app.nodes, value)
-                        onIconTapped: Audio.setGroupMuted(app.nodes, !app.muted)
+                        onMuteTapped: Audio.setGroupMuted(app.nodes, !app.muted)
                     }
                 }
             }
@@ -187,15 +199,16 @@ Popup {
             VolumeRow {
                 readonly property var nodes: Audio.source ? [Audio.source] : []
                 visible: Audio.source !== null && Audio.availableSources.includes(Audio.source)
-                sliderWidth: root.sliderWidth
+                width: root.bodyWidth
                 name: "Microphone"
                 icon: Audio.micMuted ? Theme.glyph.micMuted : Theme.glyph.mic
+                muted: Audio.micMuted
                 volume: Audio.micVolume
                 onMoved: value => {
                     if (Audio.source?.audio)
                         Audio.source.audio.volume = value;
                 }
-                onIconTapped: Audio.toggleMic()
+                onMuteTapped: Audio.toggleMic()
             }
         }
     }
