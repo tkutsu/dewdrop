@@ -771,8 +771,8 @@ OverlayWindow {
                 {
                     title: "Locking",
                     rows: [
-                        { type: "toggle", id: "lockEnabled", title: "Lock the Screen", keywords: "disable password security",
-                            tooltip: "Off, nothing locks the screen: not Lock Screen, its key, idle or sleep.",
+                        { type: "toggle", id: "lockEnabled", title: "Require Password", keywords: "lock disable security",
+                            tooltip: "Asks for your password to get back in. Off, nothing locks the screen: not Lock Screen, its key, idle or sleep.",
                             get: () => Settings.lockEnabled, set: v => Settings.set("lockEnabled", v) },
                         // The risk, while it is taken.
                         ...(Settings.lockEnabled ? [] : [{ type: "notice", id: "lockOffRisk", title: "Anyone at This Computer Can Use It",
