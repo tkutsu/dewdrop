@@ -23,12 +23,13 @@ PanelWindow {
     // It waits for the wallpaper behind it, which this shell draws too:
     // glass that came up first showed whatever was there before, then went
     // dark until the strip under it had been read. A flat colour has no
-    // strip to read; a wallpaper that never comes is waited for only so long.
+    // strip to read; a wallpaper that never comes is waited for only so long,
+    // and one left to another app not at all.
     property real materialized: 0
     readonly property real materialZoom: 0.96 + 0.04 * bar.materialized
     readonly property real materialBend: Theme.glassBend * bar.materialized * bar.materialized
     contentItem.opacity: bar.materialized
-    readonly property bool backdropReady: wallpaperImage.renderer?.ready === true
+    readonly property bool backdropReady: !Settings.wallpaperEnabled || wallpaperImage.renderer?.ready === true
         && (wallpaperImage.sampled || !wallpaperImage.renderer.front.glass)
     function materialize(): void {
         if (bar.materialized === 0 && !materializing.running)

@@ -869,6 +869,7 @@ Singleton {
 
     readonly property var glyph: ({
         warning: "\u{f002a}",         // nf-md-alert_outline
+        info: "\u{f02fd}",            // nf-md-information_outline
         // Drawn in code (SearchMark) rather than nf-md-magnify:
         // that glyph centred on its ink sat the lens a pixel and a half up and
         // left of centre, with the long handle pulling the box the other way.

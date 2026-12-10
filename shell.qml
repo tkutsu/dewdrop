@@ -74,9 +74,10 @@ ShellRoot {
     }
 
     // Per screen for the same reason, and below everything else the shell puts
-    // up: the wallpaper, an image or a flat colour, is drawn here.
+    // up: the wallpaper, an image or a flat colour, is drawn here. Unless
+    // Settings leaves it to another app.
     Variants {
-        model: Quickshell.screens
+        model: Settings.wallpaperEnabled ? Quickshell.screens : []
 
         Backdrop {}
     }

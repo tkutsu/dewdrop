@@ -133,6 +133,10 @@ Singleton {
     readonly property string wallpaperDir: root.expand(root.values.wallpaperDir ?? "")
     readonly property string wallpaperCommand: (root.values.wallpaperCommand ?? "").trim()
     readonly property real wallpaperParallaxZoom: Math.max(1, Number(root.values.wallpaperParallaxZoom ?? 1) || 1)
+    // Jobs the bar can leave to another app (Rivals.qml says which it finds).
+    readonly property bool wallpaperEnabled: root.values.wallpaperEnabled !== false
+    readonly property bool notificationsEnabled: root.values.notificationsEnabled !== false
+    readonly property bool polkitEnabled: root.values.polkitEnabled !== false
     // The lock screen: what the glass shows, whether the picture follows the
     // pointer, and PIN Mode: whether the password is checked without Return
     // once it is lockPasswordLength long.

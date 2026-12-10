@@ -107,9 +107,25 @@ OverlayWindow {
     // What a date and time format takes: the clock's, and the lock's.
     readonly property string dateTokens: "Date and time tokens can be combined.\nH/HH: 24h hour. h/hh: 12h hour with AP/ap.\nm/mm: minutes. s/ss: seconds.\nAP/ap: upper/lowercase AM/PM.\nd/dd: day. ddd/dddd: short/full weekday.\nM/MM: month. MMM/MMMM: short/full month name.\nyy/yyyy: year. Names use your locale.\nz/zzz: fractional seconds. t: time zone.\ntt/ttt: UTC offset without/with colon.\ntttt: full time zone name.\nPut literal text in single quotes.\nHour Format rewrites the hours here."
 
+    // Rows dimmed while `on` is false: a job's own rows while the bar leaves
+    // the job to another app.
+    function dimUnless(on: bool, rows: var): var {
+        return rows.map(row => Object.assign({}, row, { enabled: on && (row.enabled ?? true) }));
+    }
+
     // The lock screen's own rows, dimmed while the lock screen is off.
     function whileLocking(rows: var): var {
-        return rows.map(row => Object.assign({}, row, { enabled: Settings.lockEnabled && (row.enabled ?? true) }));
+        return root.dimUnless(Settings.lockEnabled, rows);
+    }
+
+    // A card under a job's switch naming the other app found doing that job
+    // (Rivals.qml), worded by whether the bar's switch is on: [title, text]
+    // for each. Nothing until the look has answered, or when none was found.
+    function otherApp(id: string, other: string, on: bool, whileOn: var, whileOff: var): var {
+        if (!Rivals.ready || other === "")
+            return [];
+        const [title, text] = on ? whileOn : whileOff;
+        return [{ type: "notice", tone: "info", id: id, title: title, text: text }];
     }
 
     // Why a weather format is refused: a braced word that is none of `tokens`
@@ -293,6 +309,7 @@ OverlayWindow {
     }
 
     Component.onCompleted: {
+        Rivals.refresh();
         root.keepHidden();
         Preferences.target ? root.takeTarget() : root.resume();
     }
@@ -692,6 +709,12 @@ OverlayWindow {
                 {
                     title: "Wallpaper",
                     rows: [
+                        { type: "toggle", id: "wallpaperEnabled", title: "Show on Desktop", keywords: "hyprpaper swww swaybg background draw",
+                            text: "Draws the picture behind your windows. Off, another app can; the lock screen keeps this picture.",
+                            get: () => Settings.wallpaperEnabled, set: v => Settings.set("wallpaperEnabled", v) },
+                        ...root.otherApp("wallpaperOther", Rivals.wallpaper, Settings.wallpaperEnabled,
+                            [`${Rivals.wallpaper} Is Drawing It Too`, `Whichever draws last covers the other. Turn Show on Desktop off to leave the desktop to ${Rivals.wallpaper}.`],
+                            [`${Rivals.wallpaper} Draws the Desktop`, "The bar's glass shows a plain tint over it: it can see through only to a wallpaper it draws."]),
                         // What only Monochrome or Parallax uses unfolds under its switch.
                         { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "One calm colour of your choosing instead of a picture.",
                             enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
@@ -700,9 +723,11 @@ OverlayWindow {
                         // The thumbnails and the framing speak for themselves, so
                         // no titles: each reads as part of the setting above it.
                         { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
-                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces, for a sense of depth.",
-                            get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
-                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : []),
+                        ...root.dimUnless(Settings.wallpaperEnabled, [
+                            { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces, for a sense of depth.",
+                                get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
+                            ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : [])
+                        ]),
                         { type: "text", id: "wallpaperCommand", title: "On Change", text: "Runs after you pick a wallpaper, with its path or #colour last, to keep a login screen matching.", placeholder: "None",
                             keywords: "command script hook login greeter", get: () => Settings.values.wallpaperCommand ?? "", set: v => Settings.set("wallpaperCommand", v.trim()) }
                     ]
@@ -778,19 +803,22 @@ OverlayWindow {
                     title: "Locking",
                     rows: [
                         { type: "toggle", id: "lockEnabled", title: "Require Password", keywords: "lock disable security",
-                            text: "Asks for your password to get back in. Off, nothing locks the screen, not even idle or sleep.",
+                            text: "Asks for your password to get back in. Off, this lock screen never comes up, not for idle or sleep either.",
                             get: () => Settings.lockEnabled, set: v => Settings.set("lockEnabled", v) },
-                        // The risk, while it is taken.
-                        ...(Settings.lockEnabled ? [] : [{ type: "notice", id: "lockOffRisk", title: "Anyone at This Computer Can Use It",
-                            text: "Waking from sleep opens straight onto the desktop." }])
+                        // The risk, while it is taken and no other locker takes it on.
+                        ...(Settings.lockEnabled || Rivals.lock !== "" ? [] : [{ type: "notice", id: "lockOffRisk", title: "Anyone at This Computer Can Use It",
+                            text: "Waking from sleep opens straight onto the desktop." }]),
+                        ...root.otherApp("lockOther", Rivals.lock, Settings.lockEnabled,
+                            [`hypridle Locks with ${Rivals.lock}`, `Idle and sleep bring up ${Rivals.lock} rather than this lock screen. Set hypridle's lock_cmd to qs ipc call lock lock, or turn Require Password off to leave locking to ${Rivals.lock}.`],
+                            [`${Rivals.lock} Locks the Screen`, "hypridle brings it up when idle and before sleep."])
                     ]
                 },
                 {
                     title: "On the Lock Screen",
                     rows: root.whileLocking([
                         { type: "toggle", id: "lockClock", title: "Time", text: "The time, large, on the lock screen.", get: () => Settings.lockClock, set: v => Settings.set("lockClock", v) },
-                        { type: "toggle", id: "lockNotifications", title: "Notifications", text: "Notifications that arrive while the screen is locked.", get: () => Settings.lockNotifications, set: v => Settings.set("lockNotifications", v) },
-                        { type: "toggle", id: "lockPreviews", title: "Show Previews", text: "What each notification says, readable without unlocking. Off shows only the app and when.", enabled: Settings.lockNotifications, get: () => Settings.lockPreviews, set: v => Settings.set("lockPreviews", v) },
+                        { type: "toggle", id: "lockNotifications", title: "Notifications", text: "Notifications that arrive while the screen is locked.", enabled: Settings.notificationsEnabled, get: () => Settings.lockNotifications, set: v => Settings.set("lockNotifications", v) },
+                        { type: "toggle", id: "lockPreviews", title: "Show Previews", text: "What each notification says, readable without unlocking. Off shows only the app and when.", enabled: Settings.notificationsEnabled && Settings.lockNotifications, get: () => Settings.lockPreviews, set: v => Settings.set("lockPreviews", v) },
                         { type: "toggle", id: "lockPower", title: "Power Buttons", keywords: "sleep restart shut down", text: "Sleep, Restart and Shut Down, without unlocking first. Restart and Shut Down ask twice.", get: () => Settings.lockPower, set: v => Settings.set("lockPower", v) }
                     ])
                 },
@@ -844,6 +872,19 @@ OverlayWindow {
             title: "Notifications",
             sections: [
                 {
+                    title: "Notification Centre",
+                    rows: [
+                        { type: "toggle", id: "notificationsEnabled", title: "Show Notifications", keywords: "mako dunst swaync daemon server",
+                            text: "Shows what apps send, beside the clock and in the bell's list. Off leaves notifications to another app.",
+                            get: () => Settings.notificationsEnabled, set: v => Settings.set("notificationsEnabled", v) },
+                        ...(Settings.notificationsEnabled || !Rivals.ready || Rivals.notifications !== "" ? [] : [{ type: "notice", id: "notificationsOffRisk", title: "Notifications Go Unseen",
+                            text: "Nothing shows what apps send until another app takes them." }]),
+                        ...root.otherApp("notificationsOther", Rivals.notifications, Settings.notificationsEnabled,
+                            [`${Rivals.notifications} Has Them`, `Only one app can take notifications, and ${Rivals.notifications} started first, so none reach the bar. Quit ${Rivals.notifications} to have them shown here.`],
+                            [`${Rivals.notifications} Shows Notifications`, "The bell stays empty, and so does the lock screen's list."])
+                    ]
+                },
+                {
                     title: "Badges",
                     text: "A badge marks a module when something new is waiting.",
                     rows: [
@@ -856,12 +897,12 @@ OverlayWindow {
                 {
                     title: "Disappearing Notifications",
                     text: "These vanish once shown instead of waiting in the centre.",
-                    rows: [
+                    rows: root.dimUnless(Settings.notificationsEnabled, [
                         { type: "list", id: "ephemeralNotificationApps", title: "From These Apps", keywords: "ephemeral", text: "Apps whose notifications vanish once shown.",
                             placeholder: "App name", get: () => Settings.ephemeralNotificationApps, set: v => Settings.set("ephemeralNotificationApps", v) },
                         { type: "list", id: "ephemeralNotificationSummaries", title: "Titles Containing", keywords: "ephemeral", text: "Notifications whose titles hold any of these words vanish once shown.",
                             placeholder: "Words in the title", get: () => Settings.ephemeralNotificationSummaries, set: v => Settings.set("ephemeralNotificationSummaries", v) }
-                    ]
+                    ])
                 }
             ]
         },
@@ -995,6 +1036,21 @@ OverlayWindow {
                     rows: [
                         { type: "text", id: "mpdSocket", title: "Socket", keywords: "mpd music", text: "Where the bar reaches the Music Player Daemon.", placeholder: Settings.defaults.mpdSocket, get: () => Settings.values.mpdSocket, set: v => Settings.set("mpdSocket", v.trim() || Settings.defaults.mpdSocket) },
                         { type: "text", id: "mpdConfig", title: "Config File", keywords: "mpd music equalizer", text: "MPD's config file, where the equalizer is kept. Equalizer changes back it up and restart MPD.", placeholder: Settings.defaults.mpdConfig, get: () => Settings.values.mpdConfig, set: v => Settings.set("mpdConfig", v.trim() || Settings.defaults.mpdConfig) }
+                    ]
+                },
+                {
+                    title: "Administrator Passwords",
+                    rows: [
+                        { type: "toggle", id: "polkitEnabled", title: "Ask for Passwords", keywords: "polkit agent pkexec sudo authentication",
+                            text: "Asks when an app needs administrator rights, in a panel like the lock screen's. Off, another agent asks.",
+                            get: () => Settings.polkitEnabled, set: v => Settings.set("polkitEnabled", v) },
+                        ...(Settings.polkitEnabled || !Rivals.ready || Rivals.polkit !== "" ? [] : [{ type: "notice", id: "polkitOffRisk", title: "Apps Can't Get Administrator Rights",
+                            text: "pkexec, installers and disk tools fail until a polkit agent runs." }]),
+                        ...root.otherApp("polkitOther", Rivals.polkit, Settings.polkitEnabled,
+                            Polkit.registered
+                                ? [`${Rivals.polkit} Is Running Too`, `The bar asks first, so ${Rivals.polkit} never does. It can come out of your startup apps.`]
+                                : [`${Rivals.polkit} Asks for Passwords`, `Only one app can ask, and ${Rivals.polkit} started first. Quit it to have the bar ask.`],
+                            [`${Rivals.polkit} Asks for Passwords`, "Apps that need administrator rights ask in its window."])
                     ]
                 },
                 {

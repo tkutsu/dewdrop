@@ -43,6 +43,8 @@ Dewdrop is your polkit agent, and only one agent can run per session. Remove the
 systemctl --user disable --now hyprpolkitagent
 ```
 
+To keep your agent instead, turn off Settings > Apps > Ask for Passwords ([Keeping other apps](#keeping-other-apps)).
+
 ### Lock screen and hypridle
 
 Dewdrop's lock screen takes over from hyprlock or any other locker. If the bar crashes while the screen is locked, it starts again and locks again. If you use hypridle, replace its `lock_cmd` (often `pidof hyprlock || hyprlock`) so idle locking and `loginctl lock-session` use Dewdrop too, and lock before sleep so a wake never opens on the desktop:
@@ -53,7 +55,20 @@ lock_cmd = qs ipc call lock lock
 before_sleep_cmd = loginctl lock-session
 ```
 
-Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or in Settings > Lock Screen > When Idle. Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
+Dewdrop turns the display off and puts the machine to sleep on its own timers, set under When Idle in the energy popup or in Settings > Lock Screen > When Idle. Set both to Never to leave them to hypridle. Remove hypridle's `listener` blocks that run `dpms off` or `systemctl suspend`, or whichever timer is shorter wins. Sleep from Dewdrop covers the screen before the machine goes down and locks as it wakes, with or without hypridle; `before_sleep_cmd` covers sleeps that start elsewhere, such as closing the lid or `systemctl suspend`. Apps that hold the screen awake through Wayland, such as browsers and mpv playing video, pause both timers; apps that only ask over D-Bus, such as Steam, do not, so use Caffeine for those.
+
+### Keeping other apps
+
+Each of the bar's desktop-wide jobs can be left to the app you already use, with a switch in Settings:
+
+| Job | Switch | Other apps |
+| --- | --- | --- |
+| Wallpaper | Appearance > Wallpaper > Show on Desktop | hyprpaper, swww, swaybg, wpaperd, mpvpaper |
+| Lock screen | Lock Screen > Locking > Require Password | hyprlock, swaylock, gtklock |
+| Notifications | Notifications > Notification Centre > Show Notifications | mako, dunst, swaync, fnott |
+| Password prompts | Apps > Administrator Passwords > Ask for Passwords | polkit-kde, hyprpolkitagent, polkit-gnome, lxpolkit |
+
+When Settings finds one of these running, or in hypridle's `lock_cmd`, it names it under the switch. With the wallpaper left to another app, the lock screen still shows the picture picked in Settings, and the bar's glass shows a plain tint, since it can only see through to a wallpaper it draws itself. Only one app can take notifications or password prompts, so whichever starts first gets them. Once Settings finds the other app has quit, the bar takes them back.
 
 ## Icons
 

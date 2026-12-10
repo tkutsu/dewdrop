@@ -25,7 +25,7 @@ Singleton {
     readonly property var list: {
         root.stamps;
         const at = n => root.arrived[n.id] ?? Number.MAX_SAFE_INTEGER;
-        return [...server.trackedNotifications.values].reverse().sort((a, b) => at(b) - at(a));
+        return [...(server.item?.trackedNotifications.values ?? [])].reverse().sort((a, b) => at(b) - at(a));
     }
     property int stamps: 0
     readonly property int count: list.length
@@ -531,17 +531,35 @@ Singleton {
     }
     Component.onCompleted: saved.text()
 
-    NotificationServer {
+    // Only one app can take notifications at a time, so none while Settings
+    // leaves them to another. One that took them first keeps them, and this
+    // server gets nothing; once Settings finds that app gone, this one starts
+    // afresh to take them back. Never while it holds any: then it has them.
+    LazyLoader {
         id: server
 
-        // Survive a hot reload with everything still held.
-        keepOnReload: true
-        persistenceSupported: true
-        bodySupported: true
-        actionsSupported: true
-        imageSupported: true
+        active: Settings.notificationsEnabled
 
-        onNotification: n => root.receive(n)
+        NotificationServer {
+            // Survive a hot reload with everything still held.
+            keepOnReload: true
+            persistenceSupported: true
+            bodySupported: true
+            actionsSupported: true
+            imageSupported: true
+
+            onNotification: n => root.receive(n)
+        }
+    }
+    Connections {
+        target: Rivals
+
+        function onNotificationsChanged() {
+            if (Rivals.notifications === "" && server.active && root.count === 0) {
+                server.active = false;
+                server.active = Qt.binding(() => Settings.notificationsEnabled);
+            }
+        }
     }
 
     //   qs ipc call notifications toggle | clear | latest | doNotDisturb
