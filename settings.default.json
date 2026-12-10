@@ -310,6 +310,12 @@
     // The pictures Settings > Appearance offers as the wallpaper (jpg and png).
     "wallpaperDir": "~/Pictures/Wallpapers",
 
+    // A shell command run after you pick a wallpaper, with the picture's path
+    // or the #colour as its last argument, for things outside the bar that
+    // should match it, like a login screen. Quick picks in a row run it once,
+    // for the last. Empty runs nothing.
+    "wallpaperCommand": "",
+
     // Where mail attachments are saved from the bar.
     "downloadsDir": "~/Downloads",
 

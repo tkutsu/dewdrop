@@ -264,12 +264,28 @@ Singleton {
             return;
         root.adopt(files[target]);
         root.save();
+        root.announce();
     }
 
     function setColor(hex) {
         root.lastColor = hex;
         root.adopt(hex);
         root.save();
+        root.announce();
+    }
+
+    // wallpaperCommand hears only a pick: not startup, which shows what it
+    // already heard, nor parallax, which changes nothing outside the bar.
+    function announce() {
+        announcer.want = Settings.wallpaperCommand ? (root.color || root.current) : "";
+    }
+
+    // Queued so a run of rerolls cannot finish out of order and leave the
+    // older wallpaper behind; the wait lets them settle into one run.
+    QueuedProcess {
+        id: announcer
+        interval: 500
+        command: ["sh", "-c", Settings.wallpaperCommand + ' "$@"', "sh", arg]
     }
 
     // The Monochrome switch: the colour there was, or back to the picture

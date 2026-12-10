@@ -131,6 +131,7 @@ Singleton {
     readonly property var drawerPins: root.values.drawerPins ?? ({})
     readonly property string downloadsDir: root.expand(root.values.downloadsDir || "~/Downloads")
     readonly property string wallpaperDir: root.expand(root.values.wallpaperDir ?? "")
+    readonly property string wallpaperCommand: (root.values.wallpaperCommand ?? "").trim()
     readonly property real wallpaperParallaxZoom: Math.max(1, Number(root.values.wallpaperParallaxZoom ?? 1) || 1)
     // The lock screen: what the glass shows, whether the picture follows the
     // pointer, and PIN Mode: whether the password is checked without Return

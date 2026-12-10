@@ -36,6 +36,37 @@ ShellRoot {
 }
 """
 
+COMMAND = r"""
+import QtQuick
+import QtTest
+import Quickshell
+import qs.src.core
+import qs.src.services
+ShellRoot {
+    TestCase { id: test; when: false
+        function run() {
+            tryVerify(() => Wallpaper.files.length === 2, 3000);
+            Settings.wallpaperCommand = "'" + Quickshell.shellPath('record') + "'";
+            // A burst of picks settles into one run, for the last.
+            Wallpaper.show(0);
+            Wallpaper.show(1);
+            Wallpaper.setColor('#112233');
+            wait(1500);
+            // Parallax saves state but is not a new wallpaper.
+            Wallpaper.setParallax(true);
+            wait(1000);
+            Wallpaper.show(0);
+            wait(1500);
+            console.log('PASS: picks reach wallpaperCommand');
+        }
+    }
+    Timer { interval: 100; running: true; onTriggered: {
+        try { test.run(); } catch (e) { console.log('FAIL: ' + e); }
+        Qt.quit();
+    } }
+}
+"""
+
 SCENARIO = r"""
 import QtQuick
 import QtQuick.Window
@@ -430,6 +461,7 @@ import QtQuick
 import Quickshell
 QtObject {
     property string wallpaperDir: Quickshell.shellPath('wallpapers')
+    property string wallpaperCommand: ''
     property real wallpaperParallaxZoom: 1.08
     readonly property string font: 'Sans'
     readonly property string monoFont: 'Monospace'
@@ -462,6 +494,13 @@ QtObject {
         (target / 'other wallpapers').mkdir()
         shutil.copy(target / 'wallpapers/a.png', target / 'other wallpapers/only.png')
         run_shell(target, FOLDER_SWITCH)
+        record = target / 'record'
+        record.write_text('#!/bin/sh\nprintf \'%s\\n\' "$1" >> "$(dirname "$0")/heard"\n')
+        record.chmod(0o700)
+        run_shell(target, COMMAND)
+        heard = (target / 'heard').read_text().splitlines()
+        assert heard == ['#112233', str(target / 'wallpapers/a.png')], heard
+        print('PASS: wallpaperCommand hears each settled pick once, and not parallax')
 
 
 if __name__ == '__main__':

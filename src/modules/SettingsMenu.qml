@@ -697,7 +697,9 @@ OverlayWindow {
                         { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
                         { type: "toggle", id: "wallpaperParallax", title: "Parallax", tooltip: "Gives the desktop a sense of depth as you move between workspaces.", text: "The picture pans as you switch workspaces.",
                             get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
-                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : [])
+                        ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : []),
+                        { type: "text", id: "wallpaperCommand", title: "On Change", tooltip: "A shell command run after you pick a wallpaper, with its path or #colour last. Use it to keep a login screen matching.", placeholder: "None",
+                            keywords: "command script hook login greeter", get: () => Settings.values.wallpaperCommand ?? "", set: v => Settings.set("wallpaperCommand", v.trim()) }
                     ]
                 },
                 // Only until the bar shows it: the bar asks for Themis by name
