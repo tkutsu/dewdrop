@@ -39,14 +39,15 @@ ShellRoot {
             menu.contentAlpha = 1; menu.widthRatio = 1;
             saved.reload();
             check(saved.text().trim() === "{}", "opening settings does not write effective defaults");
-            check(menu.pages.map(p => p.title).join("|") === "Bar|Bar Items|Appearance|Clock & Weather|Lock Screen|Notifications|Launcher|Launcher Results|Mail, Tasks & Feeds|Apps|Updates", "eleven tabs appear in the agreed order");
+            check(menu.pages.map(p => p.title).join("|") === "Bar|Bar Items|Media & System|Appearance|Clock & Weather|Lock Screen|Notifications|Launcher|Launcher Results|Mail, Tasks & Feeds|Apps|Updates", "twelve tabs appear in the agreed order");
             const ids = rows().map(r => r.id);
             check(new Set(ids).size === ids.length, "settings and generated rows appear once");
             const covered = new Set(ids.concat(["layoutNames", "launcherPrefixes", "hiddenApps", "webApps", "mailCategories", "feedTitles", "wallpaperParallaxZoom", "worldClocks", "packageNames", "drawerPins", "modulePlaces"], Energy.battery ? [] : ["batteryCommand"]));
             const missing = Object.keys(Settings.defaults).filter(key => !covered.has(key));
             check(missing.length === 0, "every default preference is reachable (missing: " + missing.join(", ") + ")");
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
-            check(sections("Bar") === "Displays|Workspaces|Focus Dot|Keyboard Layout|Keyboard Layout Labels|Now Playing|Sound|Thermometer", "Bar: " + sections("Bar"));
+            check(sections("Bar") === "Displays|Workspaces|Focus Dot|Keyboard Layout|Keyboard Layout Labels", "Bar: " + sections("Bar"));
+            check(sections("Media & System") === "Now Playing|Sound|Thermometer", "Media & System: " + sections("Media & System"));
             check(sections("Bar Items") === "Shown on the Bar|Tray Icons", "Bar Items holds the long lists alone");
             check(sections("Apps") === "Default Apps|Opened by Right Click|Music Player Daemon|Before Logging Out" && sections("Lock Screen") === "Locking|On the Lock Screen|Lock Screen Clock|Password|When Idle", "module settings join the pages they belong to");
             function sectionRows(page, section) { return menu.pages.find(p => p.title === page).sections.find(s => s.title === section).rows.map(r => r.id).join("|"); }

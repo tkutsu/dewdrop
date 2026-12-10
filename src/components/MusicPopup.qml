@@ -425,7 +425,7 @@ Popup {
 
                     SettingsGear {
                         implicitHeight: root.headerButtonSize
-                        page: "Bar"
+                        page: "Media & System"
                         section: "Now Playing"
                     }
                 }

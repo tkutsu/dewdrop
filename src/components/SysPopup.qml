@@ -298,7 +298,7 @@ Popup {
             title: "System Monitor"
 
             SettingsGear {
-                page: "Bar"
+                page: "Media & System"
                 section: "Thermometer"
             }
 

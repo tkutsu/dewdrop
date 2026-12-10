@@ -255,8 +255,8 @@ OverlayWindow {
         list.swap();
     }
 
-    readonly property int boxWidth: 780
-    readonly property int boxHeight: 620
+    readonly property int boxWidth: 860
+    readonly property int boxHeight: 700
     readonly property int boxPad: Theme.panelPadding
     readonly property int sideWidth: 168
 
@@ -622,7 +622,27 @@ OverlayWindow {
                     title: "Keyboard Layout Labels",
                     text: "The short name the bar shows for each layout.",
                     rows: root.layoutRows
+                }
+            ]
+        },
+        {
+            title: "Bar Items",
+            sections: [
+                {
+                    title: "Shown on the Bar",
+                    text: "Auto shows a module only while it is in use.",
+                    rows: [...ModulePlaces.centre, ...ModulePlaces.right].filter(k => root.modules[k]).map(k => root.placement(k))
                 },
+                {
+                    title: "Tray Icons",
+                    text: "Off keeps an icon in the drawer.",
+                    rows: root.trayRows
+                }
+            ]
+        },
+        {
+            title: "Media & System",
+            sections: [
                 {
                     title: "Now Playing",
                     rows: [
@@ -648,21 +668,6 @@ OverlayWindow {
                         { type: "slider", id: "thermometerMax", title: "Full At", keywords: "temperature cpu gpu scale hot warning system monitor", text: "The temperature where the thermometer reads full.",
                             from: 65, to: 100, step: 5, format: v => v + "°", get: () => Settings.thermometerMax, set: v => Settings.set("thermometerMax", v) }
                     ]
-                }
-            ]
-        },
-        {
-            title: "Bar Items",
-            sections: [
-                {
-                    title: "Shown on the Bar",
-                    text: "Auto shows a module only while it is in use.",
-                    rows: [...ModulePlaces.centre, ...ModulePlaces.right].filter(k => root.modules[k]).map(k => root.placement(k))
-                },
-                {
-                    title: "Tray Icons",
-                    text: "Off keeps an icon in the drawer.",
-                    rows: root.trayRows
                 }
             ]
         },

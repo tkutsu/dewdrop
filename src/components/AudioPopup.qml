@@ -38,7 +38,7 @@ Popup {
         }
 
         SettingsGear {
-            page: "Bar"
+            page: "Media & System"
             section: "Sound"
         }
     }
