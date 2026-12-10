@@ -11,9 +11,9 @@ import qs.src.core
 //             "shortcuts" or "search"; "info" for words alone. ("notice", a caution
 //             card above a setting, is SettingNotice's.)
 //   title     its name; empty for a full-width control that needs none
-//   text      what it does, optional
-//   tooltip   a phrase on what it is for, shown in a tag once the pointer
-//             rests on the row; a format field's token list follows it
+//   text      what it does, in a line or two under the title, optional
+//   reference a longer list to look things up in (a format field's
+//             tokens), folded away behind a Show Tokens link under the text
 //   needs     { feature, programs }: what it is missing, with an Install
 //             link, shown under the text while one is (NeedsNote); optional
 //   icon      an icon name or path, or glyph, a Theme.glyph value; optional
@@ -49,7 +49,7 @@ Item {
 
     Accessible.role: Accessible.CheckBox
     Accessible.name: root.setting.title
-    Accessible.description: root.setting.tooltip ?? ""
+    Accessible.description: root.note
     Accessible.ignored: root.setting.type !== "toggle"
     Accessible.checked: root.setting.type === "toggle" && root.setting.get() === true
     Accessible.onPressAction: if (root.setting.type === "toggle" && root.enabled && root.visible)
@@ -106,31 +106,8 @@ Item {
         id: hover
     }
 
-    // Any press on the row, its control's included, answers the tag.
-    PointHandler {
-        id: press
-        acceptedButtons: Qt.AllButtons
-    }
-
-    // The row's help tag, the way macOS gives a control one: rest the pointer
-    // anywhere on the row and it hangs under the title, clear of the row.
-    Item {
-        id: tagAnchor
-        x: words.x
-        width: title.visible ? title.width : words.width
-        height: root.height
-    }
-
-    HoverPopup {
-        anchorItem: tagAnchor
-        anchorHeight: tagAnchor.height
-        hovered: hover.hovered && root.visible && root.enabled
-        pressed: press.active
-        text: root.setting.tooltip ?? ""
-        // Settings help sits over other text, so its fill must hide what is behind it.
-        onItemChanged: if (item)
-            item.chromeItem.color = Qt.binding(() => Theme.solid)
-    }
+    // Whether the reference is unfolded under the text.
+    property bool referenceOpen: false
 
     TapHandler {
         id: rowTap
@@ -196,6 +173,25 @@ Item {
             lineHeight: 1.15
         }
 
+        PopupText {
+            visible: !!root.setting.reference
+            textFormat: Text.RichText
+            text: `<a href="toggle" style="color: ${Theme.label2}">${root.referenceOpen ? "Hide Tokens" : "Show Tokens"}</a>`
+            font.pixelSize: Theme.captionSize
+            onLinkActivated: root.referenceOpen = !root.referenceOpen
+        }
+
+        PopupText {
+            width: parent.width
+            visible: root.referenceOpen && !!root.setting.reference
+            topPadding: 2
+            text: root.setting.reference ?? ""
+            wrapMode: Text.Wrap
+            color: Theme.label2
+            font.pixelSize: Theme.footnoteSize
+            lineHeight: 1.2
+        }
+
         NeedsNote {
             id: needs
 
@@ -214,7 +210,8 @@ Item {
         id: control
 
         x: root.stacked ? root.lead : root.width - width - Theme.popupInset
-        y: root.stacked ? words.y + root.wordsRoom : Math.round((root.height - height) / 2)
+        // Level with the title while a reference hangs open under it.
+        y: root.stacked ? words.y + root.wordsRoom : root.referenceOpen ? 6 : Math.round((root.height - height) / 2)
         width: root.listControl ? root.width - root.lead - Theme.popupInset : Math.min(implicitWidth, root.width - root.lead - Theme.popupInset)
         // Created with its setting already in hand, so it starts in its
         // state instead of springing there from empty as a page opens.

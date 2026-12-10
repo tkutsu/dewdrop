@@ -371,8 +371,7 @@ OverlayWindow {
     // Empty hides the button.
     function helperRow(key: string, module: string, extra: string): var {
         const m = root.modules[module];
-        const tooltip = `The app a right click on ${m.title} opens, as does its popup's open-app button.` + (extra ? " " + extra : "");
-        return { type: "text", id: key, title: m.title, glyph: m.glyph, tooltip, keywords: "right click open with app",
+        return { type: "text", id: key, title: m.title, glyph: m.glyph, text: extra, keywords: "right click open with app",
             placeholder: "None", get: () => Settings.values[key] ?? "", set: v => Settings.set(key, v.trim()),
             needs: { programs: Settings[key] ? [Settings.program(Settings[key])] : [] } };
     }
@@ -401,14 +400,14 @@ OverlayWindow {
     function placement(key: string): var {
         const m = root.modules[key];
         return { type: "choice", id: "pin:" + key, title: m.title, glyph: m.glyph, options: root.pinOptions,
-            tooltip: `Whether ${m.title} shows only while in use, stays on the bar, or waits in the drawer.`, get: () => DrawerPins.mode(key), set: v => DrawerPins.setMode(key, v),
+            get: () => DrawerPins.mode(key), set: v => DrawerPins.setMode(key, v),
             text: root.moduleNotes[key] ?? "", needs: { programs: root.moduleNeeds[key] ?? [] } };
     }
 
     function badgeSwitch(key: string): var {
         const m = root.modules[key];
         return { type: "toggle", id: key + "Badge", title: m.title, glyph: m.glyph,
-            tooltip: `A badge on ${m.title} when something new is waiting.`, get: () => Settings.badgeShown(key), set: v => Settings.set(key + "Badge", v) };
+            get: () => Settings.badgeShown(key), set: v => Settings.set(key + "Badge", v) };
     }
 
     // Running now, and kept in but not running, so it can still be let out.
@@ -431,13 +430,13 @@ OverlayWindow {
     function trayRow(id: string, name: string, icon: string, running: bool): var {
         const key = "tray:" + id;
         return { type: "toggle", id: key, title: running ? name : name + " (not running)", icon, glyph: Theme.glyph.tray,
-            tooltip: `Keeps ${name}'s icon on the bar; off tucks it into the drawer.`, get: () => !DrawerPins.kept(key), set: v => DrawerPins.setMode(key, v ? "auto" : "drawer") };
+            get: () => !DrawerPins.kept(key), set: v => DrawerPins.setMode(key, v ? "auto" : "drawer") };
     }
 
     // A row for anything the launcher can be told to leave out, under the id
     // Launcher filters on (see Settings.hiddenApps).
     function shownInLauncher(id: string, title: string, look: var): var {
-        return Object.assign({ type: "toggle", id: "launcher:" + id, title, tooltip: `Lists ${title} in the launcher's results.`, get: () => !Settings.hiddenApps.includes(id), set: v => {
+        return Object.assign({ type: "toggle", id: "launcher:" + id, title, get: () => !Settings.hiddenApps.includes(id), set: v => {
                 if (v === Settings.hiddenApps.includes(id))
                     Settings.toggleIn("hiddenApps", id);
             } }, look);
@@ -485,7 +484,7 @@ OverlayWindow {
         const fallback = Settings.defaults.launcherPrefixes?.[mode.key] ?? "";
         const symbol = v => v.trim() || fallback;
         return { type: "text", id: "launcherPrefix:" + mode.key, title: mode.title, glyph: mode.glyph, fieldWidth: 36, placeholder: fallback,
-            tooltip: `Type it first in the launcher for ${mode.what}.`,
+            text: `Type it first in the launcher for ${mode.what}.`,
             get: () => Settings.launcherPrefixes[mode.key],
             validate: v => Settings.launcherPrefixProblem(mode.key, symbol(v)),
             set: v => Settings.setLauncherPrefix(mode.key, symbol(v)) };
@@ -524,7 +523,7 @@ OverlayWindow {
 
     // Gmail's inbox tabs, by the names its search takes (category:updates).
     readonly property var mailRows: [["primary", "Primary"], ["updates", "Updates"], ["promotions", "Promotions"], ["social", "Social"], ["forums", "Forums"]].map(([key, title]) => ({
-                type: "toggle", id: "mail:" + key, title, tooltip: `Counts unread mail in Gmail's ${title} tab.`, get: () => Settings.mailCategories.includes(key), set: v => {
+                type: "toggle", id: "mail:" + key, title, get: () => Settings.mailCategories.includes(key), set: v => {
                     if (v !== Settings.mailCategories.includes(key))
                         Settings.toggleIn("mailCategories", key);
                 }
@@ -535,12 +534,12 @@ OverlayWindow {
         const selected = Array.from(Settings.screens);
         const connected = root.connectedScreens;
         const active = selected.filter(name => connected.includes(name));
-        const rows = [{ type: "toggle", id: "screens", title: "All Displays", tooltip: "Puts the bar on every display, now and as they connect.", enabled: connected.length > 0,
+        const rows = [{ type: "toggle", id: "screens", title: "All Displays", text: "Puts the bar on every display, now and as they connect.", enabled: connected.length > 0,
             get: () => Settings.screens.length === 0,
             set: v => Settings.set("screens", v ? [] : root.connectedScreens.slice()) }];
         if (selected.length)
             for (const name of [...new Set([...connected, ...selected])])
-                rows.push({ type: "toggle", id: "screen:" + name, title: name + (connected.includes(name) ? "" : " (Disconnected)"), tooltip: `Puts the bar on ${name}.`,
+                rows.push({ type: "toggle", id: "screen:" + name, title: name + (connected.includes(name) ? "" : " (Disconnected)"),
                     enabled: !selected.includes(name) || (selected.length > 1 && (!connected.includes(name) || active.length > 1)),
                     get: () => Settings.screenOn(name), set: v => root.setDisplay(name, v) });
         return rows;
@@ -555,7 +554,7 @@ OverlayWindow {
     }
 
     readonly property var layoutRows: [...new Set(Keyboard.layouts.map(l => l.name))].map(name => ({
-        type: "text", id: "layout:" + name, title: name, tooltip: `The short name the bar shows for ${name}.`, placeholder: name.slice(0, 2).toUpperCase(),
+        type: "text", id: "layout:" + name, title: name, placeholder: name.slice(0, 2).toUpperCase(),
         get: () => Settings.layoutNames[name] ?? "",
         set: v => {
             const names = Object.assign({}, Settings.layoutNames);
@@ -577,7 +576,7 @@ OverlayWindow {
 
     function webApp(key: string, title: string): var {
         return { type: "dropdown", id: "webApp:" + key, title, keywords: Settings.webAppDefinitions[key].title + " open with",
-            tooltip: `What opens ${Settings.webAppDefinitions[key].title}. Automatic picks its installed web app, then the website.`,
+            text: `What opens ${Settings.webAppDefinitions[key].title}. Automatic picks its installed web app, then the website.`,
             options: Settings.webAppOptions(key), get: () => Settings.webApps[key] || "",
             set: v => Settings.set("webApps", Object.assign({}, Settings.webApps, { [key]: v })) };
     }
@@ -594,46 +593,47 @@ OverlayWindow {
                     title: "Displays",
                     rows: [
                         ...root.displayRows,
-                        { type: "text", id: "displayBus", title: "Brightness Bus", keywords: "brightness ddc monitor", tooltip: "Which monitor the brightness slider dims: its DDC/CI bus from ddcutil detect.",
+                        { type: "text", id: "displayBus", title: "Brightness Bus", keywords: "brightness ddc monitor", text: "Which monitor the brightness slider dims: its DDC/CI bus from ddcutil detect.",
                             placeholder: "First monitor", get: () => Settings.values.displayBus ?? "", set: v => Settings.set("displayBus", v.trim()) }
                     ]
                 },
                 {
                     title: "Workspaces",
                     rows: [
-                        { type: "toggle", id: "groupWindows", title: "Group Windows by App", tooltip: "One icon for each app's windows. A dot marks a group; click it to spread them out.", get: () => Settings.groupWindows, set: v => Settings.set("groupWindows", v) }
+                        { type: "toggle", id: "groupWindows", title: "Group Windows by App", text: "One icon for each app's windows. A dot marks a group; click it to spread them out.", get: () => Settings.groupWindows, set: v => Settings.set("groupWindows", v) }
                     ]
                 },
                 {
                     title: "Focus Dot",
                     text: "A dot under the icon in front.",
                     rows: [
-                        { type: "toggle", id: "windowFocusDot", title: "Focused Window", keywords: "underdot indicator workspaces app", tooltip: "Puts the dot under the app whose window has focus.", get: () => Settings.windowFocusDot, set: v => Settings.set("windowFocusDot", v) },
-                        { type: "toggle", id: "moduleFocusDot", title: "Open Popup", keywords: "underdot indicator module", tooltip: "Puts the dot under the module whose popup is open.", get: () => Settings.moduleFocusDot, set: v => Settings.set("moduleFocusDot", v) }
+                        { type: "toggle", id: "windowFocusDot", title: "Focused Window", keywords: "underdot indicator workspaces app", text: "Puts the dot under the app whose window has focus.", get: () => Settings.windowFocusDot, set: v => Settings.set("windowFocusDot", v) },
+                        { type: "toggle", id: "moduleFocusDot", title: "Open Popup", keywords: "underdot indicator module", text: "Puts the dot under the module whose popup is open.", get: () => Settings.moduleFocusDot, set: v => Settings.set("moduleFocusDot", v) }
                     ]
                 },
                 {
                     title: "Keyboard Layout",
                     rows: [
-                        { type: "toggle", id: "layoutChangeBounce", title: "Show on Change", tooltip: "Brings the layout up for three seconds, with a bounce, whenever it changes.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
-                        { type: "toggle", id: "layoutCapsLock", title: "Show Caps Lock", tooltip: "Swaps the layout for a shift mark while Caps Lock is on.", get: () => Settings.layoutCapsLock, set: v => Settings.set("layoutCapsLock", v) }
+                        { type: "toggle", id: "layoutChangeBounce", title: "Show on Change", text: "Brings the layout up for three seconds, with a bounce, whenever it changes.", get: () => Settings.layoutChangeBounce, set: v => Settings.set("layoutChangeBounce", v) },
+                        { type: "toggle", id: "layoutCapsLock", title: "Show Caps Lock", text: "Swaps the layout for a shift mark while Caps Lock is on.", get: () => Settings.layoutCapsLock, set: v => Settings.set("layoutCapsLock", v) }
                     ]
                 },
                 {
                     title: "Keyboard Layout Labels",
+                    text: "The short name the bar shows for each layout.",
                     rows: root.layoutRows
                 },
                 {
                     title: "Now Playing",
                     rows: [
-                        { type: "toggle", id: "showMpris", title: "Show on the Bar", keywords: "mpris music player", tooltip: "What's playing in browsers and other media apps, with play and pause.", get: () => Settings.showMpris, set: v => Settings.set("showMpris", v) },
-                        { type: "toggle", id: "scrollMusicTitles", title: "Scroll Long Titles", keywords: "music", tooltip: "Glides through a title too long to fit, instead of cutting it short.", get: () => Settings.scrollMusicTitles, set: v => Settings.set("scrollMusicTitles", v) }
+                        { type: "toggle", id: "showMpris", title: "Show on the Bar", keywords: "mpris music player", text: "What's playing in browsers and other media apps, with play and pause.", get: () => Settings.showMpris, set: v => Settings.set("showMpris", v) },
+                        { type: "toggle", id: "scrollMusicTitles", title: "Scroll Long Titles", keywords: "music", text: "Glides through a title too long to fit, instead of cutting it short.", get: () => Settings.scrollMusicTitles, set: v => Settings.set("scrollMusicTitles", v) }
                     ]
                 },
                 {
                     title: "Sound",
                     rows: [
-                        { type: "toggle", id: "groupAppSound", title: "Group Sound by App", keywords: "volume audio streams mixer", tooltip: "One volume slider for each app rather than each stream. Browsers keep one for each tab.",
+                        { type: "toggle", id: "groupAppSound", title: "Group Sound by App", keywords: "volume audio streams mixer", text: "One volume slider for each app rather than each stream. Browsers keep one for each tab.",
                             get: () => Settings.groupAppSound, set: v => Settings.set("groupAppSound", v) }
                     ]
                 },
@@ -643,9 +643,9 @@ OverlayWindow {
                     title: "Thermometer",
                     text: "Past Full At it turns the warning colour and leaves the drawer.",
                     rows: [
-                        { type: "slider", id: "thermometerMin", title: "Empty At", keywords: "temperature cpu gpu scale cool system monitor", tooltip: "The temperature where the thermometer reads empty.",
+                        { type: "slider", id: "thermometerMin", title: "Empty At", keywords: "temperature cpu gpu scale cool system monitor", text: "The temperature where the thermometer reads empty.",
                             from: 20, to: 60, step: 5, format: v => v + "°", get: () => Settings.thermometerMin, set: v => Settings.set("thermometerMin", v) },
-                        { type: "slider", id: "thermometerMax", title: "Full At", keywords: "temperature cpu gpu scale hot warning system monitor", tooltip: "The temperature where the thermometer reads full.",
+                        { type: "slider", id: "thermometerMax", title: "Full At", keywords: "temperature cpu gpu scale hot warning system monitor", text: "The temperature where the thermometer reads full.",
                             from: 65, to: 100, step: 5, format: v => v + "°", get: () => Settings.thermometerMax, set: v => Settings.set("thermometerMax", v) }
                     ]
                 }
@@ -672,33 +672,33 @@ OverlayWindow {
                 {
                     title: "Fonts",
                     rows: [
-                        { type: "dropdown", id: "font", title: "Interface Font", tooltip: "The typeface for the bar, its popups and the launcher.", options: root.fontOptions(Settings.font), get: () => Settings.font, set: v => Settings.set("font", v) },
-                        { type: "dropdown", id: "monoFont", title: "Monospaced Font", tooltip: "The typeface for package lists, file previews and anything that lines up in columns.", options: root.fontOptions(Settings.monoFont), get: () => Settings.monoFont, set: v => Settings.set("monoFont", v) }
+                        { type: "dropdown", id: "font", title: "Interface Font", text: "The typeface for the bar, its popups and the launcher.", options: root.fontOptions(Settings.font), get: () => Settings.font, set: v => Settings.set("font", v) },
+                        { type: "dropdown", id: "monoFont", title: "Monospaced Font", text: "The typeface for package lists, file previews and anything that lines up in columns.", options: root.fontOptions(Settings.monoFont), get: () => Settings.monoFont, set: v => Settings.set("monoFont", v) }
                     ]
                 },
                 {
                     title: "Glass",
                     rows: [
-                        { type: "slider", id: "pillDarkness", title: "Darken Pills", keywords: "dark darkness tint opacity bar", tooltip: "Tints the bar's pills darker, to keep them legible over a bright wallpaper.",
+                        { type: "slider", id: "pillDarkness", title: "Darken Pills", keywords: "dark darkness tint opacity bar", text: "Tints the bar's pills darker, to keep them legible over a bright wallpaper.",
                             from: 0, to: 100, step: 5, format: v => v + "%", get: () => Math.round(Settings.pillDarkness * 100), set: v => Settings.set("pillDarkness", v) },
-                        { type: "toggle", id: "reduceTransparency", title: "Reduce Transparency", keywords: "accessibility frosted", text: "Thick frosted glass instead of clear.", tooltip: "Easier reading over a busy wallpaper.", get: () => Settings.reduceTransparency, set: v => Settings.set("reduceTransparency", v) }
+                        { type: "toggle", id: "reduceTransparency", title: "Reduce Transparency", keywords: "accessibility frosted", text: "Thick frosted glass instead of clear, for easier reading over a busy wallpaper.", get: () => Settings.reduceTransparency, set: v => Settings.set("reduceTransparency", v) }
                     ]
                 },
                 {
                     title: "Wallpaper",
                     rows: [
                         // What only Monochrome or Parallax uses unfolds under its switch.
-                        { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", tooltip: "Fills the desktop with one calm colour of your choosing.", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "A flat colour instead of a picture.",
+                        { type: "toggle", id: "wallpaperMonochrome", title: "Monochrome", text: root.monochrome && !root.pictures ? "On until the folder has a picture." : "One calm colour of your choosing instead of a picture.",
                             enabled: !root.monochrome || root.pictures, get: () => Wallpaper.color !== "", set: v => Wallpaper.setMonochrome(v) },
-                        ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", tooltip: "The colour that fills the desktop.", keywords: "hex hue saturation value" }] : []),
-                        { type: "text", id: "wallpaperDir", title: "Image Folder", tooltip: "Where the wallpaper pictures come from.", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
+                        ...(root.monochrome ? [{ type: "colour", id: "wallpaperColour", title: "Colour", text: "The colour that fills the desktop.", keywords: "hex hue saturation value" }] : []),
+                        { type: "text", id: "wallpaperDir", title: "Image Folder", text: "Where the wallpaper pictures come from.", placeholder: Settings.defaults.wallpaperDir, get: () => Settings.values.wallpaperDir, set: v => Settings.set("wallpaperDir", v.trim() || Settings.defaults.wallpaperDir) },
                         // The thumbnails and the framing speak for themselves, so
                         // no titles: each reads as part of the setting above it.
                         { type: "wallpapers", id: "wallpaperPicture", title: "", keywords: "picture image background thumbnails" },
-                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", tooltip: "Gives the desktop a sense of depth as you move between workspaces.", text: "The picture pans as you switch workspaces.",
+                        { type: "toggle", id: "wallpaperParallax", title: "Parallax", text: "The picture pans as you switch workspaces, for a sense of depth.",
                             get: () => Wallpaper.parallax, set: v => Wallpaper.setParallax(v) },
                         ...(root.framed ? [{ type: "framing", id: "wallpaperFraming", title: "", keywords: "parallax framing zoom crop height" }] : []),
-                        { type: "text", id: "wallpaperCommand", title: "On Change", tooltip: "A shell command run after you pick a wallpaper, with its path or #colour last. Use it to keep a login screen matching.", placeholder: "None",
+                        { type: "text", id: "wallpaperCommand", title: "On Change", text: "Runs after you pick a wallpaper, with its path or #colour last, to keep a login screen matching.", placeholder: "None",
                             keywords: "command script hook login greeter", get: () => Settings.values.wallpaperCommand ?? "", set: v => Settings.set("wallpaperCommand", v.trim()) }
                     ]
                 },
@@ -708,7 +708,7 @@ OverlayWindow {
                 ...(Tools.has("themis") && Tools.themisAtStart ? [] : [{
                     title: "Icons",
                     rows: [
-                        { type: "info", id: "themis", title: "App Icons", tooltip: "Monochrome app icons drawn to match the bar.", needs: { feature: "The bar's monochrome look", programs: ["themis"] } }
+                        { type: "info", id: "themis", title: "App Icons", text: "Monochrome app icons drawn to match the bar.", needs: { feature: "The bar's monochrome look", programs: ["themis"] } }
                     ]
                 }])
             ]
@@ -725,43 +725,42 @@ OverlayWindow {
                 {
                     title: "All Dates and Times",
                     rows: [
-                        { type: "choice", id: "twelveHour", title: "Hour Format", keywords: "24h 12h", tooltip: "Whether times read 14:00 or 2:00 PM, wherever they show.", options: [{ value: false, label: "24h" }, { value: true, label: "12h" }], get: () => Settings.twelveHour, set: v => Settings.setTwelveHour(v) },
-                        { type: "toggle", id: "smallAmPm", title: "Smaller AM/PM", tooltip: "Sets AM and PM in smaller type beside the time.", get: () => Settings.smallAmPm, set: v => Settings.set("smallAmPm", v) },
-                        { type: "choice", id: "dateOrder", title: "Typed Date Order", tooltip: "How a date like 03/04 is read: day, month or year first.", text: "For dates typed in the launcher.", options: [{ value: "dmy", label: "D/M/Y" }, { value: "mdy", label: "M/D/Y" }, { value: "ymd", label: "Y/M/D" }], get: () => Settings.dateOrder, set: v => Settings.set("dateOrder", v) }
+                        { type: "choice", id: "twelveHour", title: "Hour Format", keywords: "24h 12h", text: "Whether times read 14:00 or 2:00 PM, wherever they show.", options: [{ value: false, label: "24h" }, { value: true, label: "12h" }], get: () => Settings.twelveHour, set: v => Settings.setTwelveHour(v) },
+                        { type: "toggle", id: "smallAmPm", title: "Smaller AM/PM", text: "Sets AM and PM in smaller type beside the time.", get: () => Settings.smallAmPm, set: v => Settings.set("smallAmPm", v) },
+                        { type: "choice", id: "dateOrder", title: "Typed Date Order", text: "How the launcher reads a typed date like 03/04.", options: [{ value: "dmy", label: "D/M/Y" }, { value: "mdy", label: "M/D/Y" }, { value: "ymd", label: "Y/M/D" }], get: () => Settings.dateOrder, set: v => Settings.set("dateOrder", v) }
                     ]
                 },
                 {
                     // The date module and its calendar popup.
                     title: "Date on the Bar",
                     rows: [
-                        { type: "text", id: "dateFormat", title: "Custom Format", tooltip: "How the date reads on the bar.\n\n" + root.dateTokens, placeholder: Settings.defaults.dateFormat, get: () => Settings.dateFormat, set: v => Settings.set("dateFormat", v || Settings.defaults.dateFormat) },
-                        { type: "choice", id: "dateCase", title: "Letter Case", tooltip: "How the date on the bar is capitalised.", options: [{ value: "normal", label: "Default" }, { value: "capitalize", label: "Capitalize" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.dateCase, set: v => Settings.set("dateCase", v) },
+                        { type: "text", id: "dateFormat", title: "Custom Format", text: "How the date reads on the bar.", reference: root.dateTokens, placeholder: Settings.defaults.dateFormat, get: () => Settings.dateFormat, set: v => Settings.set("dateFormat", v || Settings.defaults.dateFormat) },
+                        { type: "choice", id: "dateCase", title: "Letter Case", text: "How the date on the bar is capitalised.", options: [{ value: "normal", label: "Default" }, { value: "capitalize", label: "Capitalize" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.dateCase, set: v => Settings.set("dateCase", v) },
                         root.webApp("calendar", "Calendar App")
                     ]
                 },
                 {
                     title: "Time on the Bar",
                     rows: [
-                        { type: "text", id: "timeFormat", title: "Custom Format", tooltip: "How the time reads on the bar.\n\n" + root.dateTokens, placeholder: Settings.defaults.timeFormat, get: () => Settings.timeFormat, set: v => Settings.set("timeFormat", v || Settings.defaults.timeFormat) },
-                        { type: "choice", id: "timeCase", title: "Letter Case", tooltip: "How the time on the bar is capitalised, and AM and PM wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.timeCase, set: v => Settings.set("timeCase", v) }
+                        { type: "text", id: "timeFormat", title: "Custom Format", text: "How the time reads on the bar.", reference: root.dateTokens, placeholder: Settings.defaults.timeFormat, get: () => Settings.timeFormat, set: v => Settings.set("timeFormat", v || Settings.defaults.timeFormat) },
+                        { type: "choice", id: "timeCase", title: "Letter Case", text: "How the time on the bar is capitalised, and AM and PM wherever a time shows.", options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.timeCase, set: v => Settings.set("timeCase", v) }
                     ]
                 },
                 {
                     title: "Weather",
                     rows: [
-                        { type: "location", id: "weatherLocation", title: "Change Location", text: "Also times automatic Night Mode.",
-                            tooltip: "Where the forecast is for. Its sunset and sunrise also time automatic Night Mode.", keywords: "city postal code sunrise sunset" },
-                        { type: "choice", id: "weatherDisplay", title: "Bar Forecast", tooltip: "What the weather on the bar describes: now, the next six hours, or the whole day.",
+                        { type: "location", id: "weatherLocation", title: "Change Location", text: "Its sunrise and sunset also time automatic Night Mode.", keywords: "city postal code sunrise sunset" },
+                        { type: "choice", id: "weatherDisplay", title: "Bar Forecast", text: "What the weather on the bar describes: now, the next six hours, or the whole day.",
                             options: [{ value: "hour", label: "Current Weather" }, { value: "average", label: "Next 6 Hours Average" }, { value: "worst", label: "Next 6 Hours Worst" }, { value: "day", label: "Today" }],
                             get: () => Settings.weatherDisplay, set: v => Settings.set("weatherDisplay", v) },
-                        { type: "text", id: "weatherFormat", title: "Custom Format", tooltip: "How the weather reads on the bar.\n\n{icon}: weather icon.\n{temp}: temperature, a bare number.\nExamples: {icon} {temp}°, {temp}°C {icon}.",
+                        { type: "text", id: "weatherFormat", title: "Custom Format", text: "How the weather reads on the bar: {icon} is the sky, {temp} the bare number, as in {icon} {temp}°.",
                             placeholder: "{icon}{temp}°", validate: v => root.formatProblem(v, ["icon", "temp"]),
                             get: () => Settings.weatherFormat, set: v => Settings.set("weatherFormat", v) },
-                        { type: "choice", id: "weatherUnit", title: "Temperature Unit", tooltip: "The unit for every temperature the bar shows.",
+                        { type: "choice", id: "weatherUnit", title: "Temperature Unit", text: "The unit for every temperature the bar shows.",
                             options: [{ value: "celsius", label: "Celsius" }, { value: "fahrenheit", label: "Fahrenheit" }, { value: "kelvin", label: "Kelvin" }],
                             get: () => Settings.weatherUnit, set: v => Settings.set("weatherUnit", v) },
                         { type: "choice", id: "weatherModel", title: "Forecast Model", keywords: "weather model",
-                            tooltip: "Whose forecast the weather follows. " + Weather.modelAbout + "\nPick the one closest to a thermometer near you.",
+                            text: Weather.modelAbout,
                             options: Weather.modelOptions, get: () => Weather.model, set: v => Settings.set("weatherModel", v) }
                     ]
                 }
@@ -774,7 +773,7 @@ OverlayWindow {
                     title: "Locking",
                     rows: [
                         { type: "toggle", id: "lockEnabled", title: "Require Password", keywords: "lock disable security",
-                            tooltip: "Asks for your password to get back in. Off, nothing locks the screen: not Lock Screen, its key, idle or sleep.",
+                            text: "Asks for your password to get back in. Off, nothing locks the screen, not even idle or sleep.",
                             get: () => Settings.lockEnabled, set: v => Settings.set("lockEnabled", v) },
                         // The risk, while it is taken.
                         ...(Settings.lockEnabled ? [] : [{ type: "notice", id: "lockOffRisk", title: "Anyone at This Computer Can Use It",
@@ -784,41 +783,41 @@ OverlayWindow {
                 {
                     title: "On the Lock Screen",
                     rows: root.whileLocking([
-                        { type: "toggle", id: "lockClock", title: "Time", tooltip: "The time, large, on the lock screen.", get: () => Settings.lockClock, set: v => Settings.set("lockClock", v) },
-                        { type: "toggle", id: "lockNotifications", title: "Notifications", tooltip: "Notifications that arrive while the screen is locked.", get: () => Settings.lockNotifications, set: v => Settings.set("lockNotifications", v) },
-                        { type: "toggle", id: "lockPreviews", title: "Show Previews", tooltip: "What each notification says, readable without unlocking.", text: "Off shows only the app and when.", enabled: Settings.lockNotifications, get: () => Settings.lockPreviews, set: v => Settings.set("lockPreviews", v) },
-                        { type: "toggle", id: "lockPower", title: "Power Buttons", keywords: "sleep restart shut down", tooltip: "Sleep, Restart and Shut Down, without unlocking first. Restart and Shut Down ask twice.", get: () => Settings.lockPower, set: v => Settings.set("lockPower", v) }
+                        { type: "toggle", id: "lockClock", title: "Time", text: "The time, large, on the lock screen.", get: () => Settings.lockClock, set: v => Settings.set("lockClock", v) },
+                        { type: "toggle", id: "lockNotifications", title: "Notifications", text: "Notifications that arrive while the screen is locked.", get: () => Settings.lockNotifications, set: v => Settings.set("lockNotifications", v) },
+                        { type: "toggle", id: "lockPreviews", title: "Show Previews", text: "What each notification says, readable without unlocking. Off shows only the app and when.", enabled: Settings.lockNotifications, get: () => Settings.lockPreviews, set: v => Settings.set("lockPreviews", v) },
+                        { type: "toggle", id: "lockPower", title: "Power Buttons", keywords: "sleep restart shut down", text: "Sleep, Restart and Shut Down, without unlocking first. Restart and Shut Down ask twice.", get: () => Settings.lockPower, set: v => Settings.set("lockPower", v) }
                     ])
                 },
                 {
                     title: "Lock Screen Clock",
                     rows: root.whileLocking([
-                        { type: "choice", id: "lockTwelveHour", title: "Hour Format", tooltip: "Whether the lock screen's time reads 14:00 or 2:00 PM.", enabled: Settings.lockClock,
+                        { type: "choice", id: "lockTwelveHour", title: "Hour Format", text: "Whether the lock screen's time reads 14:00 or 2:00 PM.", enabled: Settings.lockClock,
                             options: [{ value: false, label: "24h" }, { value: true, label: "12h" }], get: () => Settings.lockTwelveHour, set: v => Settings.setLockTwelveHour(v) },
-                        { type: "toggle", id: "lockSmallAmPm", title: "Smaller AM/PM", tooltip: "Sets AM and PM in smaller type beside the lock screen's time.", enabled: Settings.lockClock && Settings.lockTwelveHour,
+                        { type: "toggle", id: "lockSmallAmPm", title: "Smaller AM/PM", text: "Sets AM and PM in smaller type beside the lock screen's time.", enabled: Settings.lockClock && Settings.lockTwelveHour,
                             get: () => Settings.lockSmallAmPm, set: v => Settings.set("lockSmallAmPm", v) },
-                        { type: "text", id: "lockDateLine", title: "Date and Weather", text: "Above the time. Blank hides it.", fieldWidth: 250,
-                            tooltip: "The line of date and weather over the lock screen's time.\n\nDate tokens first, then weather tokens:\n{icon}, {temp}: this hour.\n{avgicon}, {worsticon}: next six hours' average and worst.\n{avgtemp}, {avgdesc}: next six hours' average.\n{desc}: the sky in words.\n{high}, {low}: today's.\n\n"
+                        { type: "text", id: "lockDateLine", title: "Date and Weather", text: "The line above the time. Blank hides it.", fieldWidth: 250,
+                            reference: "Date tokens first, then weather tokens:\n{icon}, {temp}: this hour.\n{avgicon}, {worsticon}: next six hours' average and worst.\n{avgtemp}, {avgdesc}: next six hours' average.\n{desc}: the sky in words.\n{high}, {low}: today's.\n\n"
                                 + root.dateTokens.replace(/\nHour Format rewrites the hours here\.$/, "") + "\n\nExample: ddd d  {icon} {temp}°  {desc}",
                             validate: v => root.formatProblem(v, Settings.lockWeatherTokens, true),
                             get: () => Settings.lockDateLine, set: v => Settings.set("lockDateLine", v) },
-                        { type: "text", id: "lockTimeFormat", title: "Time Format", tooltip: "How the time reads on the lock screen.\n\n" + root.dateTokens, enabled: Settings.lockClock,
+                        { type: "text", id: "lockTimeFormat", title: "Time Format", text: "How the time reads on the lock screen.", reference: root.dateTokens, enabled: Settings.lockClock,
                             get: () => Settings.lockTimeFormat, set: v => Settings.set("lockTimeFormat", v) },
-                        { type: "choice", id: "lockCase", title: "Letter Case", tooltip: "How the lock screen's date and time are capitalised.",
+                        { type: "choice", id: "lockCase", title: "Letter Case", text: "How the lock screen's date and time are capitalised.",
                             options: [{ value: "normal", label: "Default" }, { value: "uppercase", label: "UPPER" }, { value: "lowercase", label: "lower" }], get: () => Settings.lockCase, set: v => Settings.set("lockCase", v) }
                     ])
                 },
                 {
                     title: "Password",
                     rows: root.whileLocking([
-                        { type: "toggle", id: "lockAsTyped", title: "PIN Mode", tooltip: "Unlocks the moment the last character is typed.",
+                        { type: "toggle", id: "lockAsTyped", title: "PIN Mode",
                             text: Settings.lockAsTyped && !Settings.lockPasswordLength ? "Type your password's length below to start." : "Unlocks without Return, like a phone's PIN.",
                             get: () => Settings.lockAsTyped, set: v => Settings.set("lockAsTyped", v) },
                         // The risk, while it is taken.
                         ...(Settings.lockAsTyped ? [{ type: "notice", id: "lockPinRisk", title: "PIN Mode Reveals Your Password's Length",
                             text: "Fine with 12 or more characters on a computer that stays home." }] : []),
                         { type: "text", id: "lockPasswordLength", title: "Password Length", fieldWidth: 56,
-                            tooltip: "Tells PIN Mode when your password is complete. Kept in plain text in this computer's settings.json.",
+                            text: "Tells PIN Mode when your password is complete. Kept in plain text in this computer's settings.json.",
                             enabled: Settings.lockAsTyped,
                             validate: v => v === "" || /^[0-9]+$/.test(v) && Number(v) >= 1 && Number(v) <= 256 ? "" : "A number of characters, like 12.",
                             get: () => Settings.lockPasswordLength || "", set: v => Settings.set("lockPasswordLength", Number(v) || 0) }
@@ -828,9 +827,9 @@ OverlayWindow {
                     // Caffeine and playing video hold both off.
                     title: "When Idle",
                     rows: [
-                        { type: "dropdown", id: "displayOffMinutes", title: "Turn Display Off After", tooltip: "How long the computer sits idle before the display goes dark. Caffeine and playing video hold it off.", keywords: "energy battery screen", options: Energy.waits(Energy.displayOffStops, Settings.displayOffMinutes),
+                        { type: "dropdown", id: "displayOffMinutes", title: "Turn Display Off After", text: "How long the computer sits idle before the display goes dark. Caffeine and playing video hold it off.", keywords: "energy battery screen", options: Energy.waits(Energy.displayOffStops, Settings.displayOffMinutes),
                             get: () => Settings.displayOffMinutes, set: v => Settings.set("displayOffMinutes", v) },
-                        { type: "dropdown", id: "sleepMinutes", title: "Sleep After", tooltip: "How long the computer sits idle before it sleeps. Caffeine and playing video hold it off.", keywords: "energy battery suspend", options: Energy.waits(Energy.sleepStops, Settings.sleepMinutes),
+                        { type: "dropdown", id: "sleepMinutes", title: "Sleep After", text: "How long the computer sits idle before it sleeps. Caffeine and playing video hold it off.", keywords: "energy battery suspend", options: Energy.waits(Energy.sleepStops, Settings.sleepMinutes),
                             get: () => Settings.sleepMinutes, set: v => Settings.set("sleepMinutes", v) }
                     ]
                 }
@@ -841,8 +840,9 @@ OverlayWindow {
             sections: [
                 {
                     title: "Badges",
+                    text: "A badge marks a module when something new is waiting.",
                     rows: [
-                        { type: "choice", id: "badgeCount", title: "Show Count", keywords: "badge dot indicator", tooltip: "When a badge gives its number rather than a plain dot.",
+                        { type: "choice", id: "badgeCount", title: "Show Count", keywords: "badge dot indicator", text: "When a badge gives its number rather than a plain dot.",
                             options: [{ value: "never", label: "Never" }, { value: "hover", label: "On Hover" }, { value: "always", label: "Always" }],
                             get: () => Settings.badgeCount, set: v => Settings.set("badgeCount", v) },
                         ...Settings.badgeKeys.map(key => root.badgeSwitch(key))
@@ -852,9 +852,9 @@ OverlayWindow {
                     title: "Disappearing Notifications",
                     text: "These vanish once shown instead of waiting in the centre.",
                     rows: [
-                        { type: "list", id: "ephemeralNotificationApps", title: "From These Apps", keywords: "ephemeral", tooltip: "Apps whose notifications vanish once shown.",
+                        { type: "list", id: "ephemeralNotificationApps", title: "From These Apps", keywords: "ephemeral", text: "Apps whose notifications vanish once shown.",
                             placeholder: "App name", get: () => Settings.ephemeralNotificationApps, set: v => Settings.set("ephemeralNotificationApps", v) },
-                        { type: "list", id: "ephemeralNotificationSummaries", title: "Titles Containing", keywords: "ephemeral", tooltip: "Notifications whose titles hold any of these words vanish once shown.",
+                        { type: "list", id: "ephemeralNotificationSummaries", title: "Titles Containing", keywords: "ephemeral", text: "Notifications whose titles hold any of these words vanish once shown.",
                             placeholder: "Words in the title", get: () => Settings.ephemeralNotificationSummaries, set: v => Settings.set("ephemeralNotificationSummaries", v) }
                     ]
                 }
@@ -866,10 +866,10 @@ OverlayWindow {
                 {
                     title: "Search Field",
                     rows: [
-                        { type: "choice", id: "launcherHints", title: "Show Mode Symbols", keywords: "hints", tooltip: "Hints in the empty search field at the symbols that start each mode: a few at a time, or all.",
+                        { type: "choice", id: "launcherHints", title: "Show Mode Symbols", keywords: "hints", text: "Hints in the empty search field at the symbols that start each mode: a few at a time, or all.",
                             options: [{ value: "off", label: "Off" }, { value: "cycle", label: "Cycle" }, { value: "all", label: "All" }],
                             get: () => Settings.launcherHints, set: v => Settings.set("launcherHints", v) },
-                        { type: "toggle", id: "launcherHelpHint", title: "Show Help", keywords: "hints", tooltip: "A hint in the empty search field at the symbol that lists every mode.",
+                        { type: "toggle", id: "launcherHelpHint", title: "Show Help", keywords: "hints", text: "A hint in the empty search field at the symbol that lists every mode.",
                             get: () => Settings.launcherHelpHint, set: v => Settings.set("launcherHelpHint", v) }
                     ]
                 },
@@ -881,15 +881,14 @@ OverlayWindow {
                 {
                     title: "File Search",
                     rows: [
-                        { type: "text", id: "fileSearchIgnore", title: "Ignore File", tooltip: "A file of patterns file search leaves out, in fd's ignore-file format.", placeholder: "None", get: () => Settings.values.fileSearchIgnore ?? "", set: v => Settings.set("fileSearchIgnore", v.trim()) }
+                        { type: "text", id: "fileSearchIgnore", title: "Ignore File", text: "A file of patterns file search leaves out, in fd's ignore-file format.", placeholder: "None", get: () => Settings.values.fileSearchIgnore ?? "", set: v => Settings.set("fileSearchIgnore", v.trim()) }
                     ]
                 },
                 {
                     // Last: its editor is a screen tall by itself.
                     title: "Web Search",
                     rows: [
-                        { type: "shortcuts", id: "webShortcuts", title: "Shortcuts", text: "Type the web symbol and a character. %s is your search.",
-                            tooltip: "Search a site straight from the launcher. A blank character makes it the default.",
+                        { type: "shortcuts", id: "webShortcuts", title: "Shortcuts", text: "Type the web symbol, then a site's character. %s stands for your search; a blank character is the default.",
                             get: () => Settings.webShortcuts, set: v => Settings.set("webShortcuts", v) }
                     ]
                 }
@@ -905,12 +904,14 @@ OverlayWindow {
                 },
                 {
                     title: "Power Commands",
+                    text: "Off hides it from the launcher.",
                     rows: root.powerRows
                 },
                 {
                     title: "Apps",
+                    text: "Off hides an app from the launcher.",
                     rows: [
-                        { type: "toggle", id: "showDesktopActions", title: "Include App Shortcuts", tooltip: "Lists the shortcuts apps offer, such as New Private Window, beside the apps.", get: () => Settings.showDesktopActions, set: v => Settings.set("showDesktopActions", v) },
+                        { type: "toggle", id: "showDesktopActions", title: "Include App Shortcuts", text: "Lists the shortcuts apps offer, such as New Private Window, beside the apps.", get: () => Settings.showDesktopActions, set: v => Settings.set("showDesktopActions", v) },
                         { type: "search", id: "appSearch", title: "", placeholder: "Search Apps", get: () => root.appQuery, set: v => root.appQuery = v },
                         ...(root.appRows.split ? [] : root.appRows.shown),
                         ...(root.appRows.hidden.length || root.appRows.shown.length || !root.appQuery.trim() ? [] : [{ type: "info", id: "appSearchNone", title: "", text: `No results for “${root.appQuery.trim()}”` }])
@@ -931,7 +932,7 @@ OverlayWindow {
                     title: "Mail",
                     rows: [
                         root.webApp("gmail", "Open With"),
-                        { type: "text", id: "downloadsDir", title: "Attachments Folder", keywords: "downloads", tooltip: "Where saved mail attachments go.", placeholder: Settings.defaults.downloadsDir, get: () => Settings.values.downloadsDir || Settings.defaults.downloadsDir, set: v => Settings.set("downloadsDir", v.trim() || Settings.defaults.downloadsDir) }
+                        { type: "text", id: "downloadsDir", title: "Attachments Folder", keywords: "downloads", text: "Where saved mail attachments go.", placeholder: Settings.defaults.downloadsDir, get: () => Settings.values.downloadsDir || Settings.defaults.downloadsDir, set: v => Settings.set("downloadsDir", v.trim() || Settings.defaults.downloadsDir) }
                     ]
                 },
                 {
@@ -943,18 +944,18 @@ OverlayWindow {
                     title: "Tasks",
                     rows: [
                         root.webApp("tasks", "Open With"),
-                        { type: "dropdown", id: "defaultTaskList", title: "Default List", tooltip: "Where a new task goes unless you name a list.", placeholder: "No task lists available", options: Tasks.lists.map(l => ({ value: l.id, label: l.title })), get: () => Tasks.defaultList.id, set: v => Settings.set("defaultTaskList", v) }
+                        { type: "dropdown", id: "defaultTaskList", title: "Default List", text: "Where a new task goes unless you name a list.", placeholder: "No task lists available", options: Tasks.lists.map(l => ({ value: l.id, label: l.title })), get: () => Tasks.defaultList.id, set: v => Settings.set("defaultTaskList", v) }
                     ]
                 },
                 {
                     title: "Feeds",
                     text: "Your YouTube subscriptions are included.",
                     rows: [
-                        { type: "list", id: "feedChannels", title: "Extra YouTube Channels", tooltip: "Channels to follow beyond your subscriptions.", placeholder: "@handle or channel link", validate: root.channelProblem, get: () => Settings.feedChannels, set: v => Settings.set("feedChannels", v) },
-                        { type: "slider", id: "feedDays", title: "Look Back", tooltip: "How far back Feeds reaches; older videos are left out.", from: 0, to: root.lookBacks.length - 1, step: 1, format: root.lookBackLabel,
+                        { type: "list", id: "feedChannels", title: "Extra YouTube Channels", text: "Channels to follow beyond your subscriptions.", placeholder: "@handle or channel link", validate: root.channelProblem, get: () => Settings.feedChannels, set: v => Settings.set("feedChannels", v) },
+                        { type: "slider", id: "feedDays", title: "Look Back", text: "How far back Feeds reaches; older videos are left out.", from: 0, to: root.lookBacks.length - 1, step: 1, format: root.lookBackLabel,
                             get: () => root.lookBacks.reduce((best, days, i) => Math.abs(days - Settings.feedDays) < Math.abs(root.lookBacks[best] - Settings.feedDays) ? i : best, 0),
                             set: v => Settings.set("feedDays", root.lookBacks[v]) },
-                        { type: "list", id: "feedUrls", title: "RSS Feeds", keywords: "atom", tooltip: "Sites and blogs to follow by their RSS or Atom feed.", placeholder: "https://example.com/feed.xml", validate: root.feedAddressProblem, get: () => Settings.feedUrls, set: v => Settings.set("feedUrls", v),
+                        { type: "list", id: "feedUrls", title: "RSS Feeds", keywords: "atom", text: "Sites and blogs to follow by their RSS or Atom feed.", placeholder: "https://example.com/feed.xml", validate: root.feedAddressProblem, get: () => Settings.feedUrls, set: v => Settings.set("feedUrls", v),
                             getTitle: url => Settings.feedTitles[url] ?? "", setTitle: (url, title) => Settings.setFeedTitle(url, title) }
                     ]
                 }
@@ -966,15 +967,16 @@ OverlayWindow {
                 {
                     title: "Default Apps",
                     rows: [
-                        { type: "text", id: "terminal", title: "Terminal", tooltip: "Where the bar runs commands. It must accept --title=<title> and -e <command>.",
+                        { type: "text", id: "terminal", title: "Terminal", text: "Where the bar runs commands. It must accept --title=<title> and -e <command>.",
                             placeholder: Tools.terminal || "None found", get: () => Settings.values.terminal ?? "", set: v => Settings.set("terminal", v.trim()),
                             needs: { programs: [Tools.terminal] } },
-                        { type: "text", id: "editor", title: "Editor", tooltip: "The editor that opens text files found in the launcher.", placeholder: Quickshell.env("EDITOR") || "nvim", get: () => Settings.values.editor ?? "", set: v => Settings.set("editor", v.trim()) },
-                        { type: "text", id: "fileManager", title: "File Manager", tooltip: "The app that opens folders. Flags may follow the program name.", placeholder: Settings.defaults.fileManager, get: () => Settings.values.fileManager, set: v => Settings.set("fileManager", v.trim() || Settings.defaults.fileManager) }
+                        { type: "text", id: "editor", title: "Editor", text: "The editor that opens text files found in the launcher.", placeholder: Quickshell.env("EDITOR") || "nvim", get: () => Settings.values.editor ?? "", set: v => Settings.set("editor", v.trim()) },
+                        { type: "text", id: "fileManager", title: "File Manager", text: "The app that opens folders. Flags may follow the program name.", placeholder: Settings.defaults.fileManager, get: () => Settings.values.fileManager, set: v => Settings.set("fileManager", v.trim() || Settings.defaults.fileManager) }
                     ]
                 },
                 {
                     title: "Opened by Right Click",
+                    text: "Also opened by the popup's open-app button. Empty hides the button.",
                     rows: [
                         root.helperRow("networkCommand", "network", ""),
                         root.helperRow("bluetoothCommand", "bluetooth", ""),
@@ -986,14 +988,14 @@ OverlayWindow {
                 {
                     title: "Music Player Daemon",
                     rows: [
-                        { type: "text", id: "mpdSocket", title: "Socket", keywords: "mpd music", tooltip: "Where the bar reaches the Music Player Daemon.", placeholder: Settings.defaults.mpdSocket, get: () => Settings.values.mpdSocket, set: v => Settings.set("mpdSocket", v.trim() || Settings.defaults.mpdSocket) },
-                        { type: "text", id: "mpdConfig", title: "Config File", keywords: "mpd music equalizer", tooltip: "MPD's config file, where the equalizer is kept. Equalizer changes back it up and restart MPD.", placeholder: Settings.defaults.mpdConfig, get: () => Settings.values.mpdConfig, set: v => Settings.set("mpdConfig", v.trim() || Settings.defaults.mpdConfig) }
+                        { type: "text", id: "mpdSocket", title: "Socket", keywords: "mpd music", text: "Where the bar reaches the Music Player Daemon.", placeholder: Settings.defaults.mpdSocket, get: () => Settings.values.mpdSocket, set: v => Settings.set("mpdSocket", v.trim() || Settings.defaults.mpdSocket) },
+                        { type: "text", id: "mpdConfig", title: "Config File", keywords: "mpd music equalizer", text: "MPD's config file, where the equalizer is kept. Equalizer changes back it up and restart MPD.", placeholder: Settings.defaults.mpdConfig, get: () => Settings.values.mpdConfig, set: v => Settings.set("mpdConfig", v.trim() || Settings.defaults.mpdConfig) }
                     ]
                 },
                 {
                     title: "Before Logging Out",
                     rows: [
-                        { type: "text", id: "sessionSaveCommand", title: "Run Command", keywords: "session save logout", tooltip: "Runs before you log out, restart or shut down, to save your session.", placeholder: "None", get: () => Settings.sessionSaveCommand, set: v => Settings.set("sessionSaveCommand", v.trim()) }
+                        { type: "text", id: "sessionSaveCommand", title: "Run Command", keywords: "session save logout", text: "Runs before you log out, restart or shut down, to save your session.", placeholder: "None", get: () => Settings.sessionSaveCommand, set: v => Settings.set("sessionSaveCommand", v.trim()) }
                     ]
                 }
             ]
@@ -1004,16 +1006,16 @@ OverlayWindow {
                 {
                     title: "Update Commands",
                     rows: [
-                        { type: "text", id: "updateCheckCommand", title: "Check", keywords: "checkupdates pending", tooltip: "Finds pending updates. It prints one per line.", placeholder: "checkupdates", get: () => Settings.updateCheckCommand, set: v => Settings.set("updateCheckCommand", v.trim()) },
-                        { type: "text", id: "updateCommand", title: "Upgrade", keywords: "yay pacman", tooltip: "Installs every pending update, from the Updates popup.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
-                        { type: "text", id: "cleanupCommand", title: "Clean Up", tooltip: "Your system upkeep, run from the Updates popup.", placeholder: "None", get: () => Settings.cleanupCommand, set: v => Settings.set("cleanupCommand", v.trim()) },
-                        { type: "toggle", id: "commandsInTerminal", title: "Open in Terminal", tooltip: "Runs Upgrade and Clean Up in a terminal window, so you can follow along.", text: "Off for commands that open their own window.", get: () => Settings.commandsInTerminal, set: v => Settings.set("commandsInTerminal", v) }
+                        { type: "text", id: "updateCheckCommand", title: "Check", keywords: "checkupdates pending", text: "Finds pending updates. It prints one per line.", placeholder: "checkupdates", get: () => Settings.updateCheckCommand, set: v => Settings.set("updateCheckCommand", v.trim()) },
+                        { type: "text", id: "updateCommand", title: "Upgrade", keywords: "yay pacman", text: "Installs every pending update, from the Updates popup.", placeholder: "yay", get: () => Settings.values.updateCommand ?? "", set: v => Settings.set("updateCommand", v.trim()) },
+                        { type: "text", id: "cleanupCommand", title: "Clean Up", text: "Your system upkeep, run from the Updates popup.", placeholder: "None", get: () => Settings.cleanupCommand, set: v => Settings.set("cleanupCommand", v.trim()) },
+                        { type: "toggle", id: "commandsInTerminal", title: "Open in Terminal", text: "Runs Upgrade and Clean Up in a terminal so you can follow along. Off for commands with their own window.", get: () => Settings.commandsInTerminal, set: v => Settings.set("commandsInTerminal", v) }
                     ]
                 },
                 {
                     title: "Installing Programs",
                     rows: [
-                        { type: "text", id: "installCommand", title: "Install Command", tooltip: "Installs a program the bar is missing, its name added on the end.", text: "Used by Install links.", keywords: "package", placeholder: Tools.installCommand || "None", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) }
+                        { type: "text", id: "installCommand", title: "Install Command", text: "What Install links run, with the program's name added on the end.", keywords: "package", placeholder: Tools.installCommand || "None", get: () => Settings.values.installCommand ?? "", set: v => Settings.set("installCommand", v.trim()) }
                     ]
                 }
             ]
@@ -1035,7 +1037,7 @@ OverlayWindow {
                     if (r.type === "search")
                         return false;
                     const labels = r.type === "choice" ? r.options.map(o => o.label) : [];
-                    const words = [page.title, section.title, r.title, r.text ?? "", r.tooltip ?? "", r.keywords ?? "", ...labels].join(" ").toLowerCase();
+                    const words = [page.title, section.title, r.title, r.text ?? "", r.reference ?? "", r.keywords ?? "", ...labels].join(" ").toLowerCase();
                     return terms.every(t => words.includes(t));
                 }) : section.rows;
                 if (!rows.length)
@@ -1491,7 +1493,7 @@ OverlayWindow {
                         id: weatherLocation
                         WeatherLocation {
                             width: list.width
-                            tooltip: entry.shown.setting.tooltip
+                            text: entry.shown.setting.text
                         }
                     }
 

@@ -55,8 +55,8 @@ ShellRoot {
             check(sectionRows("Clock & Weather", "Weather") === "weatherLocation|weatherDisplay|weatherFormat|weatherUnit|weatherModel", "weather is one section: " + sectionRows("Clock & Weather", "Weather"));
             check(menu.pages.every(p => p.sections.every(s => s.title !== p.title)), "no section repeats its page's title");
             const notes = menu.pages.reduce((out, p) => out.concat(...p.sections.map(s => [s.text ?? "", ...s.rows.map(r => r.text ?? "")])), []);
-            const long = notes.filter(t => t.length > 70 || t.includes("\\n"));
-            check(long.length === 0, "every note is one short line: " + long.join(" / "));
+            const long = notes.filter(t => t.length > 120 || t.includes("\\n"));
+            check(long.length === 0, "every note fits two lines: " + long.join(" / "));
             check(row("weatherDisplay").options.map(o => o.value).join("|") === "hour|average|worst|day", "weather offers current, six-hour average, worst and today forecasts");
             check(!row("weatherFormat").validate("{temp} {icon}") && row("weatherFormat").validate("nothing"), "weather format requires an icon or temperature token");
             check(row("weatherFormat").validate("{icon} {tmp}°") === "{tmp} isn't a token. Use {icon} or {temp}.", "weather format names a mistyped token");
@@ -105,12 +105,14 @@ ShellRoot {
 
             menu.query = "weather model"; wait(80);
             const weatherModel = () => find(menu.contentItem, i => i.setting?.id === "weatherModel" && i.controls !== undefined);
-            check(weatherModel().setting.tooltip.includes("Open-Meteo picks"), "Auto's summary is in the weather model's tooltip");
-            const bare = [].concat(...menu.pages.map(p => [].concat(...p.sections.map(s => s.rows))))
-                .filter(r => r.title && r.type !== "notice" && !r.tooltip).map(r => r.id);
-            check(bare.length === 0, "every titled setting has a hover phrase: " + bare.join(", "));
+            check(weatherModel().setting.text.includes("Open-Meteo picks"), "Auto's summary is under the weather model");
+            // A list of like rows (modules, displays, tabs) is explained once, by its section;
+            // the launcher's apps, split into Hidden and Shown, by the Apps section above them.
+            const bare = [].concat(...menu.pages.map(p => [].concat(...p.sections.filter(s => !s.text && !["Hidden", "Shown"].includes(s.title)).map(s => s.rows))))
+                .filter(r => r.title && r.type !== "notice" && !r.text).map(r => r.id);
+            check(bare.length === 0, "every titled setting says what it does: " + bare.join(", "));
             row("weatherModel").set("gfs_seamless"); wait(80);
-            check(weatherModel().setting.tooltip.includes("US National Weather Service"), "choosing a model shows who runs it");
+            check(weatherModel().setting.text.includes("US National Weather Service"), "choosing a model shows who runs it");
             Settings.set("weatherModel", "best_match");
 
             row("screens").set(false);

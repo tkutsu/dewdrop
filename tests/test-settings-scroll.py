@@ -37,10 +37,11 @@ ShellRoot {
                 menu.page = p; wait(80);
                 view.positionViewAtEnd(); view.forceLayout(); wait(30);
                 console.log("HEIGHT: " + menu.pages[p].title + " " + Math.round(view.contentHeight + view.topMargin + view.bottomMargin) + "/" + view.height);
-                // About a screenful each, but for the pages that end on a
+                // A screenful and a half or so, each row with its line on what
+                // it does, but for the pages that end on a
                 // long list: the bar's modules, web shortcuts, apps.
                 if (!["Bar Items", "Launcher", "Launcher Results"].includes(menu.pages[p].title))
-                    check(view.contentHeight + view.topMargin + view.bottomMargin <= view.height * 1.25, "a page scrolls a little at most: " + menu.pages[p].title);
+                    check(view.contentHeight + view.topMargin + view.bottomMargin <= view.height * 1.75, "a page scrolls a little at most: " + menu.pages[p].title);
                 const overflow = view.contentHeight + view.topMargin + view.bottomMargin > view.height;
                 check(menu.auditPageBar.visible === overflow, "page scrollbar reflects overflow: " + menu.pages[p].title);
                 if (view.contentHeight + view.topMargin + view.bottomMargin > view.height + 100)
