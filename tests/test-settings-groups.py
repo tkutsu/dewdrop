@@ -48,7 +48,7 @@ ShellRoot {
             function sections(title) { return menu.pages.find(p => p.title === title).sections.map(s => s.title).join("|"); }
             check(sections("Bar") === "Displays|Workspaces|Focus Dot|Keyboard Layout|Keyboard Layout Labels|Now Playing|Sound|Thermometer", "Bar: " + sections("Bar"));
             check(sections("Bar Items") === "Shown on the Bar|Tray Icons", "Bar Items holds the long lists alone");
-            check(sections("Apps") === "Default Apps|Opened by Right Click|Music Player Daemon|Before Logging Out" && sections("Lock Screen") === "On the Lock Screen|Lock Screen Clock|Password|When Idle", "module settings join the pages they belong to");
+            check(sections("Apps") === "Default Apps|Opened by Right Click|Music Player Daemon|Before Logging Out" && sections("Lock Screen") === "Locking|On the Lock Screen|Lock Screen Clock|Password|When Idle", "module settings join the pages they belong to");
             function sectionRows(page, section) { return menu.pages.find(p => p.title === page).sections.find(s => s.title === section).rows.map(r => r.id).join("|"); }
             check(sectionRows("Apps", "Opened by Right Click") === ["networkCommand", "bluetoothCommand", "disksCommand", "monitorCommand", ...(Energy.battery ? ["batteryCommand"] : [])].join("|"), "right-click apps sit together");
             check(row("monitorCommand").title === "System Monitor" && row("networkCommand").title === "Network", "each right-click app is named by its module");
@@ -174,7 +174,7 @@ ShellRoot {
             // Appearance: Bar over Wallpaper, Monochrome first, the thumbnails untitled.
             check(sections("Appearance").startsWith("Fonts|Glass|Wallpaper"), "Glass sits over Wallpaper: " + sections("Appearance"));
             const wallRows = () => menu.pages.find(p => p.title === "Appearance").sections.find(s => s.title === "Wallpaper").rows.map(r => r.id).join("|");
-            check(wallRows() === "wallpaperMonochrome|wallpaperDir|wallpaperPicture|wallpaperParallax", "Monochrome heads the wallpaper rows: " + wallRows());
+            check(wallRows() === "wallpaperMonochrome|wallpaperDir|wallpaperPicture|wallpaperParallax|wallpaperCommand", "Monochrome heads the wallpaper rows: " + wallRows());
             menu.query = ""; menu.page = menu.pages.findIndex(p => p.title === "Appearance"); wait(40);
             const entry = id => find(menu.contentItem, i => i.modelData?.id === "Appearance/" + id && i.item);
             check(entry("wallpaperDir")?.opacity === 1, "a new page shows its rows at once");
