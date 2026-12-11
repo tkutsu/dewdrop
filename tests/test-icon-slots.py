@@ -94,7 +94,7 @@ def main():
         sources = {
             "modules/Tray.qml": "alternates: [Theme.glyph.vpn, Theme.glyph.vpnOff]",
             "modules/Network.qml": "alternates: [Theme.glyph.wifiStrength[4], Theme.glyph.wired]",
-            "components/BluetoothRune.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
+            "modules/Bluetooth.qml": "alternates: [Theme.glyph.bluetooth, Theme.glyph.bluetoothOff, Theme.glyph.bluetoothConnected]",
             "modules/IdleInhibit.qml": "alternates: [Theme.glyph.idleOn, Theme.glyph.idleOff]",
             "modules/NightMode.qml": "alternates: [Theme.glyph.nightOn, Theme.glyph.nightOff]",
             "modules/Email.qml": "alternates: [Theme.glyph.mailUnread, Theme.glyph.mailRead]",
