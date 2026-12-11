@@ -58,7 +58,7 @@ BarItem {
     // (assets/icons) and drawn 1:1, by tray id. qBittorrent hands over a
     // bare pixmap, so there is no name to theme, Sunshine hands over
     // file paths into its own package, and AntiMicroX a gamepad Themis
-    // only draws under its old name; a mouse says what it is for.
+    // only draws under its old name; a corded mouse says what it is for.
     readonly property var drawings: ({
         steam: "steam-tray",
         qBittorrent: "qbittorrent-tray",
