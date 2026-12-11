@@ -33,12 +33,16 @@ Item {
         fontSize: root.fontSize
     }
 
-    // Squares turned on end, as the font's are, at the height of the rune's
-    // crossing, each as far clear of the rune's ink as the font's own dot
-    // is. The arms reach further left of the spine than the arrowheads do
-    // right, so the pair centres a little right of the spine, not on it.
-    readonly property real waist: rune.width / 2 + 0.37
-    readonly property real reach: 5.5
+    // Rhombi 5px corner to corner at the height of the crossing, each the
+    // same air clear of the rune's ink. Drawn, the arms reach a pixel further
+    // left of the spine than the arrowheads do right, so the pair centres on
+    // the ink a pixel left of the spine. Their middles sit on pixel centres
+    // so the four points land on whole pixels; off them, a rhombus this
+    // small blurs into a round dot.
+    readonly property real diagonal: 5
+    readonly property real middle: Math.floor(rune.width / 2) - 0.5
+    readonly property real waist: Math.round(height / 2) - 0.5
+    readonly property real reach: 6
 
     Repeater {
         model: [-1, 1]
@@ -50,13 +54,13 @@ Item {
             property real k: root.connected ? 1 : 0
             property bool _springs: false
 
-            width: 2.6
-            height: 2.6
+            width: root.diagonal / Math.SQRT2
+            height: width
             rotation: 45
             antialiasing: true
             color: Theme.barInk(dot, Theme.fg, true)
-            x: root.waist + modelData * root.reach - width / 2
-            y: root.height / 2 - height / 2
+            x: root.middle + modelData * root.reach - width / 2
+            y: root.waist - height / 2
             scale: k
             opacity: Math.min(1, k * 1.6)
             visible: k > 0
