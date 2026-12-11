@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="-4 -4 20 20">
-  <!-- A corded mouse: a 1px outlined body on half-pixel lines, 7px wide so
-       its scroll wheel stands on a pixel column, and its cord leaving the
-       top, arching over and trailing off to the right. -->
-  <rect x=".5" y="3.5" width="6" height="8" rx="3" fill="none" stroke="#ececec"/>
-  <path fill="#ececec" d="M3 5h1v2H3Z"/>
-  <path fill="none" stroke="#ececec" d="M3.5 3.5V2.5A2 2 0 0 1 5.5 .5H6.5A2 2 0 0 1 8.5 2.5V7.5A2 2 0 0 0 10.5 9.5H11"/>
-</svg>

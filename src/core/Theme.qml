@@ -921,6 +921,9 @@ Singleton {
 
         window: "\u{f4c3}",           // workspace taskbar fallback
 
+        // AntiMicroX in the tray (nf-md-mouse_variant).
+        mouseCorded: "\u{f037f}",
+
         // Caffeine: the outlined cup, struck through while the screen may
         // sleep (nf-md-coffee_outline). The solid cup is the same drawing
         // filled, cut at the coffee's level over the outline (nf-md-coffee).
