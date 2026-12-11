@@ -33,13 +33,13 @@ Item {
         fontSize: root.fontSize
     }
 
-    // Rhombi 5px corner to corner at the height of the crossing, each the
-    // same air clear of the rune's ink. Drawn, the arms reach a pixel further
-    // left of the spine than the arrowheads do right, so the pair centres on
-    // the ink a pixel left of the spine. Their middles sit on pixel centres
-    // so the four points land on whole pixels; off them, a rhombus this
-    // small blurs into a round dot.
-    readonly property real diagonal: 5
+    // Squares 2.6px a side turned on end, as the font's dots are, at the
+    // height of the crossing, each the same air clear of the rune's ink.
+    // Drawn, the arms reach a pixel further left of the spine than the
+    // arrowheads do right, so the pair centres on the ink a pixel left of
+    // the spine. Their middles sit on pixel centres; off them, a rhombus
+    // this small blurs into a round dot.
+    readonly property real side: 2.6
     readonly property real middle: Math.floor(rune.width / 2) - 0.5
     readonly property real waist: Math.round(height / 2) - 0.5
     readonly property real reach: 6
@@ -54,7 +54,7 @@ Item {
             property real k: root.connected ? 1 : 0
             property bool _springs: false
 
-            width: root.diagonal / Math.SQRT2
+            width: root.side
             height: width
             rotation: 45
             antialiasing: true
