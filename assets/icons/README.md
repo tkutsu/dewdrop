@@ -23,3 +23,8 @@ sunshine-tray.svg is our own drawing: a rounded-square sun with eight
 rays. Its ink is 11px, centred on a pixel rather than between two, so
 the 1px rays land on whole pixels; at 12px every ray split across two.
 Themis has the same drawing on its 16-unit grid as apps/sunshine.svg.
+
+antimicrox-tray.svg is our own drawing: a mouse, its body a 1px outline
+rounded at both ends with only the scroll wheel drawn in. Its ink is 9px
+wide, so the 1px wheel stands on a pixel column, and 12px tall like the
+magnet's.
