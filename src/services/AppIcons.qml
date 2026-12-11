@@ -1,9 +1,34 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Io
 import qs.src.core
 
 Singleton {
+    id: root
+
+    // The names Themis draws itself. Asking Qt only says whether some theme
+    // answers, and Themis inherits hicolor, so an app's own colour artwork
+    // would pass for Themis's. Null until read, or when Themis is not
+    // installed, and then nothing is judged against it.
+    property var themisNames: null
+
+    // Read once, like Qt reads the theme: where icon themes live, as Tools
+    // looks for it, skipping hidden folders inside it.
+    Process {
+        running: true
+        command: ["sh", "-c", 'IFS=:
+            for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+                [ -e "$dir/icons/themis/index.theme" ] || continue
+                find "$dir/icons/themis/" -mindepth 1 -name ".*" -prune -o \\( -name "*.svg" -o -name "*.png" \\) -printf "%f\\n"
+                break
+            done']
+        stdout: StdioCollector {
+            onStreamFinished: if (text !== "")
+                root.themisNames = new Set(text.split("\n").map(file => file.replace(/\.(svg|png)$/, "")))
+        }
+    }
+
     // Games never name themselves. Steam gives each window steam_app_<id>,
     // gamescope (how jc141 launches them) answers to its own name, and Wine
     // takes the .exe's. Asked first, so a Steam game cannot fuzzy-match its

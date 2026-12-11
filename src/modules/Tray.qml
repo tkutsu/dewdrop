@@ -43,8 +43,8 @@ BarItem {
     // Where the theme's artwork is at odds with the bar, the bar draws its own
     // in its place. (nm-applet and blueman were the first two; the bar has
     // its own Network and Bluetooth modules now.) Anything unmatched keeps
-    // its artwork; this is a correction, not a reimplementation of somebody
-    // else's tray icon.
+    // its artwork where Themis draws it (plain, below); this is a
+    // correction, not a reimplementation of somebody else's tray icon.
     //
     // A VPN app (Mullvad, Proton, a WireGuard front end) is the outlined
     // padlock, shut while the internet goes through a tunnel, whichever app
@@ -71,6 +71,18 @@ BarItem {
     // their downloads have come.
     function drawingFor(id: string): string {
         return root.drawings[id] ?? (/torrent|transmission|deluge/i.test(id) ? "qbittorrent-tray" : "");
+    }
+
+    // Everything else is Themis's artwork or the ring the taskbar stands in
+    // with (AppIcon): an app that sends no icon, a pixmap or file, or a name
+    // Themis lacks, which hicolor would answer with the app's own colour logo.
+    function plain(icon: string): bool {
+        if (icon === "")
+            return true;
+        if (AppIcons.themisNames === null)
+            return false;
+        const name = /^image:\/\/icon\/([^/?][^?]*)/.exec(icon)?.[1];
+        return !name || !AppIcons.themisNames.has(name);
     }
 
     // An empty tray still has a place in the open drawer, so it can be moved.
@@ -106,7 +118,8 @@ BarItem {
             // popups (Pill.step), which stops at each icon as at a module.
             readonly property Item tray: root
             readonly property Item pill: root.pill
-            readonly property real footX: entry.vpn ? lock.x + lock.footX : icon.x + icon.footX
+            readonly property real footX: entry.vpn ? lock.x + lock.footX
+                : entry.ringed ? ring.x + ring.footX : icon.x + icon.footX
 
             // SNI has a status for this, but Telegram — the one app here that
             // ever asks — says it by swapping its icon for the attention
@@ -116,6 +129,9 @@ BarItem {
 
             // Drawn as the padlock rather than the app's own artwork.
             readonly property bool vpn: root.isVpn(modelData)
+
+            // Drawn as the ring rather than artwork the bar cannot vouch for.
+            readonly property bool ringed: !vpn && !drawing && root.plain(String(modelData.icon ?? ""))
 
             // A tray app says it is switched off by renaming its icon —
             // blueman-disabled, nm-no-connection, anything wired "-offline" —
@@ -174,7 +190,7 @@ BarItem {
             // the right, so a pixel either side is given back to the gaps.
             Layout.leftMargin: entry.vpn ? -1 : 0
             Layout.rightMargin: entry.vpn ? -1 : 0
-            implicitWidth: Math.round((entry.vpn ? lock.implicitWidth : entry.slot) * entry.out)
+            implicitWidth: Math.round((entry.vpn ? lock.implicitWidth : entry.ringed ? ring.implicitWidth : entry.slot) * entry.out)
 
             // An app changes its artwork with its state too (Telegram's
             // attention variant), and one drawing's ink need not span what
@@ -191,8 +207,8 @@ BarItem {
                 id: icon
                 x: Math.floor((entry.slot - inkWidth) / 2) - inkX
                 anchors.verticalCenter: parent.verticalCenter
-                visible: !entry.vpn
-                source: entry.vpn ? "" : entry.drawing
+                visible: !entry.vpn && !entry.ringed
+                source: entry.vpn || entry.ringed ? "" : entry.drawing
                     ? Theme.panel(entry.drawing)
                     : entry.modelData.icon
                 opacity: Theme.barInk(entry, Qt.rgba(1, 1, 1, 1)).a
@@ -310,6 +326,19 @@ BarItem {
                 shifts: ({ [Theme.glyph.vpn]: -1 })
                 fontSize: Theme.trayGlyphSize - 1
                 nudge: -1
+                transform: Translate {
+                    y: entry.shift
+                }
+            }
+
+            // The taskbar's ring, at its size, so it is one mark wherever it
+            // stands in.
+            Glyph {
+                id: ring
+                height: parent.height
+                visible: entry.ringed
+                text: Theme.glyph.window
+                fontSize: Theme.glyphSizeLarge
                 transform: Translate {
                     y: entry.shift
                 }
