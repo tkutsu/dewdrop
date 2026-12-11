@@ -222,7 +222,6 @@ PanelWindow {
             id: leftPill
 
             side: Pill.Side.Left
-            walksPopovers: false
             backdrop: wallpaperImage
             glassBend: bar.materialBend
             contentZoom: bar.materialZoom

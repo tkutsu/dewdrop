@@ -121,8 +121,7 @@ BarItem {
             // browses the bar (OpenPopup).
             readonly property bool menuOpen: OpenPopup.owner === entry
             // Read off the open menu's owner: the module it belongs to, for
-            // the dot, and the pill, for the wheel stepping along the bar's
-            // popups (Pill.step), which stops at each icon as at a module.
+            // the dot, and its pill.
             readonly property Item tray: root
             readonly property Item pill: root.pill
             readonly property real footX: entry.vpn ? lock.x + lock.footX

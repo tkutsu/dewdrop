@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The wheel walks a pill's popovers, the open module wears the dot, and a press brightens its ink."""
+"""The wheel leaves an open popover alone, the open module wears the dot, and a press brightens its ink."""
 
 import subprocess
 import tempfile
@@ -19,9 +19,6 @@ ShellRoot {
         visible: true
         implicitWidth: 400
         implicitHeight: 60
-        // As Bar.stops: what the wheel walks, left to right.
-        function stops() { return [one, two, three]; }
-
         Pill {
             id: pill
             side: Pill.Side.Right
@@ -39,14 +36,6 @@ ShellRoot {
                 Text { text: "Tue 01 Dec" }
             }
         }
-
-        Pill {
-            id: quiet
-            x: 250
-            side: Pill.Side.Left
-            walksPopovers: false
-            Item { id: three; Layout.preferredWidth: 30; Layout.fillHeight: true; property bool keyOpens: true; property Item pill: quiet }
-        }
     }
 
     TestCase {
@@ -58,18 +47,8 @@ ShellRoot {
             wait(300);
             OpenPopup.set(one);
             mouseWheel(pill, 20, 20, 0, -120);
-            check(OpenPopup.owner === two && OpenPopup.browseHeld, "scrolling down steps to the next module's popover");
-            mouseWheel(pill, 20, 20, 0, -120);
-            check(OpenPopup.owner === two, "it stops at the last one, past which only a pill that does not walk is");
-            OpenPopup.browse(one, true);
-            wait(OpenPopup.browseDelayMs + 100);
-            check(OpenPopup.owner === two, "resting on another module does not take the popover back after a scroll");
-            mouseWheel(pill, 20, 20, 0, 60);
-            check(OpenPopup.owner === two, "half a notch does nothing");
-            mouseWheel(pill, 20, 20, 0, 60);
-            check(OpenPopup.owner === one, "a whole notch up steps back");
+            check(OpenPopup.owner === one, "the wheel leaves the open popover where it is");
             OpenPopup.set(null);
-            check(!OpenPopup.browseHeld, "closing the popover lets browsing go again");
             mouseWheel(pill, 20, 20, 0, -120);
             check(OpenPopup.owner === null, "with nothing open the wheel opens nothing");
 

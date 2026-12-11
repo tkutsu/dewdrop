@@ -28,9 +28,6 @@ Item {
     readonly property alias moduleHost: row
     // The glass alone, for the workspace mark to bend (GlassMark).
     readonly property Item slabItem: slab
-    // Whether the wheel steps through the popovers of this pill's modules
-    // while one is open (below). The workspaces' pill scrolls its strip.
-    property bool walksPopovers: true
 
     // Ordered pills keep unkeyed controls at their ends: leading ones before
     // the ordered modules, trailing ones after. Each end's order puts its
@@ -441,50 +438,6 @@ Item {
     }
 
     PillReorder { id: reorder; pill: root }
-
-    // With a popover open from the centre or right pill, the wheel anywhere
-    // on either steps to the next or previous module's popover along the
-    // bar, stopping at the ends, as the arrow keys do in selection mode. It
-    // goes over the modules' own scrolling while a popover is up. The
-    // pointer then stops browsing until it leaves the pill, so the module
-    // it rests on does not take the popover straight back.
-    property real _wheel: 0
-
-    function step(by: int): void {
-        const stops = (root.QsWindow.window?.stops?.() ?? []).filter(item => item.keyOpens === true && item.pill?.walksPopovers);
-        const at = stops.indexOf(OpenPopup.owner);
-        const next = at < 0 ? null : stops[at + by];
-        if (!next)
-            return;
-        OpenPopup.browseHeld = true;
-        OpenPopup.set(next);
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        z: 2
-        enabled: root.walksPopovers && (OpenPopup.owner?.pill?.walksPopovers ?? false) && OpenPopup.selected === null
-        onEnabledChanged: root._wheel = 0
-        acceptedButtons: Qt.NoButton
-        onWheel: function (wheel) {
-            // Down or right is onwards, as a list scrolls.
-            root._wheel -= wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
-            while (root._wheel >= 120) {
-                root._wheel -= 120;
-                root.step(1);
-            }
-            while (root._wheel <= -120) {
-                root._wheel += 120;
-                root.step(-1);
-            }
-        }
-    }
-
-    HoverHandler {
-        onHoveredChanged: if (!hovered)
-            OpenPopup.browseHeld = false
-    }
-
 
     // The first and last modules have no neighbour on their outer side.
     Binding {

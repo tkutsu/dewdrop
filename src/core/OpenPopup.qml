@@ -19,15 +19,7 @@ Singleton {
     // enough that resting on one reads as instant.
     property int browseDelayMs: 80
     property Item _pending: null
-    // Set when the wheel walks the popovers (Pill.step): resting on a
-    // module would otherwise take the popover straight back to it. The pill
-    // lets go of it as the pointer leaves.
-    property bool browseHeld: false
-    onOwnerChanged: {
-        root.cancelBrowse();
-        if (root.owner === null)
-            root.browseHeld = false;
-    }
+    onOwnerChanged: root.cancelBrowse()
 
     // Layer surfaces hear nothing of clicks in other windows, so Hyprland
     // tells us: a non-consuming bind in hypr/configs/keybinds.lua emits
@@ -77,7 +69,7 @@ Singleton {
             return;
         }
         root.cancelBrowse();
-        if (root.owner === null || root.owner === item || root.browseHeld)
+        if (root.owner === null || root.owner === item)
             return;
         root._pending = item;
         browseDelay.restart();
