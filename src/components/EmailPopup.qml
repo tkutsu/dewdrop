@@ -356,7 +356,7 @@ Popup {
             gesturePolicy: TapHandler.ReleaseWithinBounds
             acceptsTap: !row.isOpen
             onTapped: {
-                if (row.swiping)
+                if (row.tracking || row.leaving)
                     return;
                 if (row.isOpen) {
                     root.expanded = "";

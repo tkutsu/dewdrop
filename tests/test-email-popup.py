@@ -115,6 +115,20 @@ ShellRoot {
                 Email.undo();
                 p.expanded = "";
                 wait(400);
+
+                row = test.list(p).itemAt(0);
+                mousePress(row, row.width - 4, 10);
+                mouseMove(row, row.width - 40, 10);
+                mouseMove(row, row.width - 70, 10);
+                mouseRelease(row, row.width - 70, 10);
+                wait(250);
+                const tail = row.swipe;
+                mouseClick(row, row.width / 2, 10);
+                test.check(p.expanded === "a", "one click opens a row still settling from a short drag: swipe at click=" + tail + ", expanded=" + p.expanded);
+                tryCompare(row, "swiping", false, 1000);
+                tryCompare(row, "swipe", 0, 4000);
+                p.expanded = "";
+                wait(400);
                 console.log("PASS: mail popup pointer routing");
             }
         }

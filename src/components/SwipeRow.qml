@@ -29,7 +29,9 @@ PopupRow {
     property real swipe: 0
     readonly property real reach: row.width * 0.4
     readonly property bool armed: Math.abs(row.swipe) >= row.reach
-    readonly property bool swiping: row.swipe !== 0 || row.tracking
+    // Sub-pixel, the spring's tail runs on for a second after the row looks
+    // still; it is back from then.
+    readonly property bool swiping: Math.abs(row.swipe) >= 0.5 || row.tracking
     property bool tracking: false
     property bool leaving: false
     // How far the row has folded away once it has slid off.
@@ -44,7 +46,8 @@ PopupRow {
     clip: row.leaving
     held: row.swiping
     slide: row.swipe
-    acceptsTap: !row.swiping
+    // A click while the row springs back still lands.
+    acceptsTap: !row.tracking && !row.leaving
 
     Behavior on swipe {
         enabled: !row.tracking && !row.leaving
