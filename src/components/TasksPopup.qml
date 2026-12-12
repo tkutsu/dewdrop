@@ -36,6 +36,9 @@ Popup {
     // tallest size (see Popup.reserveHeight).
     reserveHeight: root.chromeHeight - list.height + root.listCap
     property var editing: null
+    // What each swipe completed, latest last, for the header's Undo. Gone
+    // as the popup closes.
+    property var undos: []
     property string draft: ""
     readonly property var rows: Tasks.rows
     readonly property var dropDestination: reorder.showing
@@ -60,12 +63,14 @@ Popup {
         if (root.editing && root.draft !== root.editText(root.editing)) root.saveEdit();
         else root.cancelEdit();
         Tasks.commit();
+        root.undos = [];
     }
 
     Connections {
         target: Tasks
+        // The last task gone keeps the popup open while it can be undone.
         function onCommitted() {
-            if (Tasks.tasks.length === 0) OpenPopup.close(root.anchorItem);
+            if (Tasks.tasks.length === 0 && !root.undos.length) OpenPopup.close(root.anchorItem);
         }
     }
 
@@ -93,8 +98,16 @@ Popup {
 
     // Gone from the list at once, as a swiped mail is.
     function clear(task) {
+        const family = Tasks.tasks.filter(t => t.id === task.id || (t.listId === task.listId && t.parent === task.id));
+        root.undos = root.undos.concat([family]);
         if (!Tasks.isCrossed(task)) Tasks.complete(task);
         Tasks.commit();
+    }
+
+    function undo() {
+        if (!root.undos.length) return;
+        Tasks.reopen(root.undos[root.undos.length - 1]);
+        root.undos = root.undos.slice(0, -1);
     }
 
     function cancelEdit() {
@@ -154,6 +167,14 @@ Popup {
         addable: Tasks.loaded
         onAdd: Launcher.openWith(Launcher.taskPrefix)
         ReconnectButton {}
+        // Takes back the latest swipe.
+        PopupButton {
+            visible: root.undos.length > 0
+            framed: true
+            glyph: Theme.glyph.undo
+            label: "Undo"
+            onTapped: root.undo()
+        }
         // Faint while a change is still being written or the list is in
         // hand, so a fetch never lands under an edit.
         RefreshStamp {

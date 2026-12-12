@@ -51,6 +51,10 @@ GoogleService {
                 root.renameList(action.id, action.title);
                 continue;
             }
+            if (action.kind === "reopen") {
+                root.reopen(action.tasks);
+                continue;
+            }
             const task = root.tasks.find(t => t.id === action.id);
             if (!task) {
                 root.trouble = "Task is no longer available";
@@ -390,6 +394,42 @@ GoogleService {
             }
         };
         write(children, () => write(parents, finish));
+    }
+
+    // The popup's Undo: tasks a swipe completed, open again where they were.
+    // Ones not yet written are only uncrossed; a write under way finishes
+    // first, then what it completed is reopened, parents before children.
+    function reopen(tasks: var): void {
+        const marks = Object.assign({}, root.crossed);
+        for (const task of tasks) delete marks[task.id];
+        root.crossed = marks;
+        if (root.writing > 0) {
+            root.pending = root.pending.concat([{ kind: "reopen", tasks: tasks }]);
+            return;
+        }
+        const gone = tasks.filter(t => !root.tasks.some(o => o.id === t.id));
+        if (!gone.length) return;
+        root.writing++;
+        root.trouble = "";
+        root.invalidate();
+        root.tasks = root.tasks.concat(gone);
+        const write = (items, next) => {
+            let remaining = items.length;
+            if (!remaining) { next(); return; }
+            for (const task of items) {
+                root.send("PATCH", `${root.api}/lists/${task.listId}/tasks/${task.id}`, { status: "needsAction", completed: null }, () => {
+                    if (--remaining === 0) next();
+                }, (why, status) => {
+                    root.tasks = root.tasks.filter(t => t.id !== task.id);
+                    root.fail(why, status);
+                    if (--remaining === 0) next();
+                });
+            }
+        };
+        write(gone.filter(t => !t.parent), () => write(gone.filter(t => t.parent), () => {
+            root.writing--;
+            root.fetchTasks();
+        }));
     }
 
     // Optimistic sibling positions are replaced by Google's positions on sync.
