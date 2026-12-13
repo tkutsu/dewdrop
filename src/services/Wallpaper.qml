@@ -3,7 +3,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs.src.core
 import qs.src.components
 
@@ -167,34 +166,6 @@ Singleton {
         target: Theme
         property: "backdrop"
         value: root.behind ? Qt.color(root.behind) : "black"
-    }
-
-    // --- the window border ------------------------------------------------------
-    // Hyprland's focused border is the same tinted glass, lifted out of the
-    // near black so it still reads as an edge against a dark window.
-    // decoration.lua keeps a neutral grey for while the shell is down, and a
-    // config reload puts that grey back, so the border is sent again after one.
-    // Keep border IPC tied to selection, rather than sending it every fade frame.
-    readonly property color borderTint: root.tintOf(root.color || root.sampled)
-    readonly property color border: Qt.hsla(Math.max(0, root.borderTint.hslHue), root.borderTint.hslSaturation, 0.38, 1)
-
-    function paintBorder() {
-        const rgba = "rgba(" + String(root.border).slice(1) + "ff)";
-        Quickshell.execDetached(["hyprctl", "eval", `hl.config({ general = { col = { active_border = "${rgba}" } } })`]);
-    }
-
-    // Not while a new image is still being sampled: the tint is black for that
-    // moment, and Hyprland would animate to grey and back.
-    onBorderChanged: if (root.color || root.sampled)
-        root.paintBorder()
-
-    Connections {
-        target: Hyprland
-
-        function onRawEvent(event) {
-            if (event.name === "configreloaded")
-                root.paintBorder();
-        }
     }
 
     // The image's own size, for the bar to cut out just the rows of it that
@@ -399,8 +370,5 @@ Singleton {
             _random();
     }
 
-    Component.onCompleted: {
-        root.rescan();
-        root.paintBorder();
-    }
+    Component.onCompleted: root.rescan()
 }
