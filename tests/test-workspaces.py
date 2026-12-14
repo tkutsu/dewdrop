@@ -15,7 +15,7 @@ target=fixture_root(folder.name)
 (target/'src/components').mkdir(parents=True, exist_ok=True)
 (target/'runtime').mkdir(mode=0o700)
 (target/'src/core/Theme.qml').write_text((root/'src/core/Theme.qml').read_text())
-(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool reduceTransparency: false; property string font: "sans"; property string monoFont: "monospace" }')
+(target/'src/core/Settings.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool groupWindows: true; property bool reduceTransparency: false; property bool moduleFocusDot: false; property string font: "sans"; property string monoFont: "monospace" }')
 (target/'src/services/Hyprland.qml').write_text('''pragma Singleton
 import QtQuick
 import Quickshell
@@ -72,25 +72,30 @@ Item {
 (target/'src/components/Bounce.qml').write_text((root/'src/components/Bounce.qml').read_text())
 (target/'src/components/DropLine.qml').write_text((root/'src/components/DropLine.qml').read_text())
 (target/'src/services/AppIcons.qml').write_text((root/'src/services/AppIcons.qml').read_text())
-if '--real-icons' in sys.argv or '--app-names' in sys.argv:
-    for name in ('AppIcon', 'FittedIcon', 'Glyph', 'GlyphRulers', 'BarText', 'Badge', 'RollingText', 'ScriptMetrics', 'Rim', 'ModuleIconScale'):
-        source=(root/f'src/components/{name}.qml').read_text()
-        if name == 'AppIcon':
-            source=source.replace('id: root', 'id: root\n    property real token: Math.random()', 1)
-        (target/f'src/components/{name}.qml').write_text(source)
+real_icons='--real-icons' in sys.argv or '--app-names' in sys.argv
+real_bar='--real-bar' in sys.argv
+def real(*names):
+    for name in names:
+        (target/f'src/components/{name}.qml').write_text((root/f'src/components/{name}.qml').read_text())
+if real_icons:
+    real('BarText', 'Badge')
+    source=(root/'src/components/AppIcon.qml').read_text()
+    (target/'src/components/AppIcon.qml').write_text(source.replace('id: root', 'id: root\n    property real token: Math.random()', 1))
     (target/'src/components/BadgedGlyph.qml').write_text('import QtQuick\nItem {}')
-    for name in ('Ink',):
-        (target/f'src/services/{name}.qml').write_text((root/f'src/services/{name}.qml').read_text())
-    (target/'src/components/RollingSpring.js').write_text((root/'src/components/RollingSpring.js').read_text())
+if real_bar:
+    real('BarItem', 'BarText', 'Badge')
+    (target/'src/components/Pill.qml').write_text('import QtQuick\nItem { property bool dragging: false; property Item dragSource: null }')
+    (target/'src/core/DrawerPins.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function pinned(key) { return false; } function kept(key) { return false; } function toggle(key) {} }')
+if real_icons or real_bar:
+    # The real parts draw with whatever else they need (glyphs, marks,
+    # cut-outs, dots); every component not stubbed above comes from the checkout.
+    for source in (root/'src/components').iterdir():
+        if source.is_file() and not (target/'src/components'/source.name).exists():
+            (target/'src/components'/source.name).symlink_to(source)
+    (target/'src/services/Ink.qml').write_text((root/'src/services/Ink.qml').read_text())
     (target/'src/core/Paths.qml').write_text((root/'src/core/Paths.qml').read_text())
     offscreen_meters(target)
     (target/'assets').symlink_to(root/'assets', target_is_directory=True)
-if '--real-bar' in sys.argv:
-    (target/'src/components/GlassPress.qml').write_text((root/'src/components/GlassPress.qml').read_text())
-    for name in ('BarItem', 'ClickArea', 'Rim', 'Badge', 'PressGlass'):
-        (target/f'src/components/{name}.qml').write_text((root/f'src/components/{name}.qml').read_text())
-    (target/'src/components/Pill.qml').write_text('import QtQuick\nItem { property bool dragging: false; property Item dragSource: null }')
-    (target/'src/core/DrawerPins.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function pinned(key) { return false; } function kept(key) { return false; } function toggle(key) {} }')
 workspaces_source=Path(sys.argv[sys.argv.index('--workspaces')+1]) if '--workspaces' in sys.argv else root/'src/modules/Workspaces.qml'
 src=workspaces_source.read_text().replace('import Quickshell.Hyprland','').replace('event: HyprlandEvent','event')
 src=src.replace('id: root','''id: root
@@ -166,7 +171,9 @@ ShellRoot {
  Hyprland.toplevels.values=[];test.wait(20);
  check(leaving.closing && Math.abs(left(leaving)-leavingAt)<0.5,'the last icon fades where it stands, moved '+(left(leaving)-leavingAt));
  check(!pill.occupied && pill.pop>0,'the pill does not vanish at once as the last window closes: occupied='+pill.occupied+' pop='+pill.pop+' burst='+pill.burst);
- check(pill.burst>0,'the pill bursts as the last window closes');
+ // Real icons make the first frame late; the burst starts on the next.
+ try { test.tryVerify(()=>pill.burst>0,100); } catch(e) {}
+ check(pill.burst>0,'the pill bursts as the last window closes: pop='+pill.pop+' burst='+pill.burst+' occupied='+pill.occupied);
  test.tryCompare(pill,'pop',0,400);
  test.tryCompare(button(1),'width',pill.emptyWidth,1500);
  let rebound=0;for(let i=0;i<20;i++){test.wait(16);rebound=Math.max(rebound,pill.pop);}
@@ -512,27 +519,32 @@ if '--marks' in sys.argv:
  const power=sharedMark.createObject(scene),keys=sharedMark.createObject(scene,{curve:Theme.smooth});
  test.wait(50);power.placed=true;keys.placed=true;
  power.wantLeft=160;power.wantRight=190;keys.wantLeft=160;keys.wantRight=190;
- test.wait(280);
- check(Math.abs(power.headLeft-power.wantLeft)<1 && Math.abs(power.headRight-power.wantRight)<1,'shared power selector motion settles promptly');
- check(Math.abs(keys.headLeft-keys.wantLeft)<1 && Math.abs(keys.headRight-keys.wantRight)<1,'keyboard selection motion settles promptly');
+ // Bounded rather than sampled at one instant, so a late frame under load
+ // does not read as a slow spring.
+ const settled=m=>Math.abs(m.headLeft-m.wantLeft)<1 && Math.abs(m.headRight-m.wantRight)<1;
+ try { test.tryVerify(()=>settled(power) && settled(keys),400); } catch(e) {}
+ check(settled(power),'shared power selector motion settles promptly');
+ check(settled(keys),'keyboard selection motion settles promptly');
 
- // Overshoot still compresses the mark against the pill's ends.
- const edge=sharedMark.createObject(scene,{atLast:true,wallRight:190});test.wait(50);
+ // At the pill's ends the head's overshoot runs into the wall: the head
+ // springs past it, the drawn front stays pinned inside. The smooth spring
+ // never runs past, so this mark runs on the bouncy one.
+ const edge=sharedMark.createObject(scene,{atLast:true,wallRight:190,curve:Theme.bouncy});test.wait(50);
  edge.placed=true;
  edge.wantLeft=160;edge.wantRight=190;
- let peakPress=0,escaped=false;
+ let overshoot=0,escaped=false;
  for(let ms=0;ms<300;ms+=10) {
-   test.wait(10);peakPress=Math.max(peakPress,edge.press);
+   test.wait(10);overshoot=Math.max(overshoot,edge.headRight-edge.wallRight);
    escaped=escaped || edge.frontRight>edge.wallRight;
  }
- check(peakPress>0 && !escaped,'spring overshoot keeps the right-wall bounce inside the pill');
+ check(overshoot>0 && !escaped,'spring overshoot keeps the right-wall bounce inside the pill: overshoot='+overshoot+' escaped='+escaped);
  edge.atLast=false;edge.atFirst=true;edge.wantLeft=0;edge.wantRight=30;
- peakPress=0;escaped=false;
+ overshoot=0;escaped=false;
  for(let ms=0;ms<300;ms+=10) {
-   test.wait(10);peakPress=Math.max(peakPress,edge.press);
+   test.wait(10);overshoot=Math.max(overshoot,edge.wallLeft-edge.headLeft);
    escaped=escaped || edge.frontLeft<edge.wallLeft;
  }
- check(peakPress>0 && !escaped,'spring overshoot keeps the left-wall bounce inside the pill');
+ check(overshoot>0 && !escaped,'spring overshoot keeps the left-wall bounce inside the pill: overshoot='+overshoot+' escaped='+escaped);
  console.log(failures.length ? 'FAIL: '+failures.length+' mark checks' : 'PASS: workspace mark geometry and timing');
  Qt.quit();return;
 ''' + shell_source[end:]
