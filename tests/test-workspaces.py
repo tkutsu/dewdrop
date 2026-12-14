@@ -71,6 +71,7 @@ Item {
 (target/'src/components/BarText.qml').write_text('import QtQuick\nText { property bool tightWidth; property int fontSize }')
 (target/'src/components/Bounce.qml').write_text((root/'src/components/Bounce.qml').read_text())
 (target/'src/components/DropLine.qml').write_text((root/'src/components/DropLine.qml').read_text())
+(target/'src/services/AppIcons.qml').write_text((root/'src/services/AppIcons.qml').read_text())
 if '--real-icons' in sys.argv or '--app-names' in sys.argv:
     for name in ('AppIcon', 'FittedIcon', 'Glyph', 'GlyphRulers', 'BarText', 'Badge', 'RollingText', 'ScriptMetrics', 'Rim', 'ModuleIconScale'):
         source=(root/f'src/components/{name}.qml').read_text()
@@ -78,7 +79,7 @@ if '--real-icons' in sys.argv or '--app-names' in sys.argv:
             source=source.replace('id: root', 'id: root\n    property real token: Math.random()', 1)
         (target/f'src/components/{name}.qml').write_text(source)
     (target/'src/components/BadgedGlyph.qml').write_text('import QtQuick\nItem {}')
-    for name in ('AppIcons', 'Ink'):
+    for name in ('Ink',):
         (target/f'src/services/{name}.qml').write_text((root/f'src/services/{name}.qml').read_text())
     (target/'src/components/RollingSpring.js').write_text((root/'src/components/RollingSpring.js').read_text())
     (target/'src/core/Paths.qml').write_text((root/'src/core/Paths.qml').read_text())
@@ -115,7 +116,7 @@ ShellRoot {
  id: suite
  property var failures: []
  Component { id: workspace; QtObject { property int id; property string name; property bool active: false; property bool urgent: false; property var lastIpcObject: ({}); property var monitor: null } }
- Component { id: toplevel; QtObject { property string address; property var workspace; property var wayland; property var lastIpcObject: ({}); property bool urgent: false } }
+ Component { id: toplevel; QtObject { property string address; property var workspace; property var wayland; property var lastIpcObject: ({}); property bool urgent: false; property string title } }
  Window { id: scene; visible: true; width: 800; height: 100; Workspaces { id: pill; width: implicitWidth; height: 38 } }
  TestCase { id: test; when: false }
  function check(ok,message) { if (!ok) { failures.push(message); console.log('FAIL: '+message); } }
@@ -288,6 +289,13 @@ ShellRoot {
  test.wait(40);
  check(pill.frozen.placement.a===2 && icon(button(2),'a')!==undefined,'late freeze restores the last drawn placement instead of capturing a placeholder');
  a.workspace=inserted;WorkspaceSync.settled=true;test.wait(300);
+
+ // A game's class names its launcher; its window title names the game.
+ function tip(app) { return app.children.find(c=>c.anchorItem===app && c.text!==undefined).text; }
+ const game=win('game',inserted,'gamescope');game.title='Vault of the Void';
+ Hyprland.toplevels.values=[...Hyprland.toplevels.values,game];test.wait(300);
+ check(tip(icon(button(2),'game'))==='Vault of the Void','a game is named by its window title, not gamescope');
+ check(tip(icon(button(2),'a'))!=='','an app keeps its own name');
 
  console.log(failures.length ? 'FAIL: '+failures.length+' workspace checks' : 'PASS: workspace checks');
  }catch(e){console.log('FAIL: '+e);}

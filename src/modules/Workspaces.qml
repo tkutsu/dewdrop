@@ -978,13 +978,15 @@ BarItem {
                                 Component.onDestruction: if (root.dragSource === app) root.cancelDrag()
 
                                 // The app's name, the way a dock labels its
-                                // icons.
+                                // icons. A game's class names its launcher
+                                // (gamescope, steam_app_<id>), so it goes by
+                                // its window title, where the game names itself.
                                 HoverPopup {
                                     id: label
                                     anchorItem: app
                                     hovered: tap.containsMouse && !root.dragging
                                     pressed: tap.pressed || root.dragging
-                                    text: app.icon.expanded
+                                    text: app.icon.expanded || AppIcons.isGame(app.windowClass)
                                         ? (Hyprland.toplevels.values.find(t => t.address === app.modelData)?.title
                                             || app.entry?.name || app.windowClass)
                                         : (app.entry?.name || app.windowClass)
