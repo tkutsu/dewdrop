@@ -88,7 +88,8 @@ ShellRoot {
 
             const disc = peek.children.find(item => item.grow !== undefined);
             const shape = disc.children[0].children[0];
-            const digits = shape.children[0];
+            const face = disc.children[0].children[1];
+            const digits = face.children[0];
             const cut = peek.children.find(item => item.visible === false && item.children.length === 1 && item.children[0].radius !== undefined).children[0];
             check(disc.width === Theme.badgeDotSize && peek.children[0].layer.enabled && !digits.visible, "a hover badge at rest is a cut-out dot");
             const dotX = disc.x, dotY = disc.y;
@@ -102,16 +103,16 @@ ShellRoot {
 
             peek.dot = false;
             wait(Theme.badgePeekMs - 60);
-            check(disc.morph === 0 && disc.ink === 1, "it waits for the pointer to rest");
+            check(disc.morph === 0, "it waits for the pointer to rest");
             // Every frame until `done`, as the badge draws it.
             const film = done => {
                 const frames = [];
                 for (let i = 0; i < 250 && !done(); i++) {
                     wait(8);
-                    const left = digits.mapToItem(disc, 0, 0).x, right = digits.mapToItem(disc, digits.width, 0).x;
-                    frames.push({ morph: disc.morph, ink: disc.ink, width: disc.width, cut: cut.width, cutHeight: cut.height,
-                        figures: digits.opacity, scale: digits.scale,
-                        inside: left >= 0 && right <= disc.width, off: Math.abs((left + right - disc.width) / 2) });
+                    const middle = digits.mapToItem(disc, digits.width / 2, digits.height / 2);
+                    frames.push({ morph: disc.morph, width: disc.width, cut: cut.width, cutHeight: cut.height,
+                        one: face.visible && face.layer.enabled && !shape.visible,
+                        off: Math.max(Math.abs(middle.x - disc.width / 2), Math.abs(middle.y - disc.height / 2)) });
                 }
                 return frames;
             };
@@ -121,12 +122,12 @@ ShellRoot {
             check(moving.length >= 4, "it grows over several frames: " + moving.length);
             const most = Math.max(...opening.map(f => f.morph));
             check(most <= 1.005, "on a spring that never runs past: " + most.toFixed(4));
-            check(moving.every(f => f.figures > 0 && f.figures < 1 && f.ink > 0 && f.ink < 1), "the dot dissolves into the figures while it grows");
+            check(moving.every(f => f.one), "the dot and the figures are drawn as one shape while it grows");
             check(rises(moving, "width") && rises(moving, "cut") && rises(moving, "cutHeight"), "the dot and its gap both swell to the count");
-            check(rises(moving, "scale") && moving.every(f => f.inside && f.off < 0.01), "the figures grow in the middle of it, never past its edge");
+            check(moving.every(f => f.off < 0.01), "the figures keep to the middle of it");
             const rest = digits.mapToItem(peek, 0, 0);
-            check(digits.opacity === 1 && digits.scale === 1 && Number.isInteger(rest.x) && Number.isInteger(rest.y)
-                && Number.isInteger(disc.x) && Number.isInteger(disc.y), "and rest full size on whole pixels");
+            check(digits.visible && !face.layer.enabled && Number.isInteger(rest.x) && Number.isInteger(rest.y)
+                && Number.isInteger(disc.x) && Number.isInteger(disc.y), "and rest as plain text on whole pixels");
             check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "it settles as the whole count");
             check(peek.children[0].layer.enabled && shape.color.a === 0, "a disc of nothing: the pill, through a gap cut in the icon");
             check(cut.width === disc.width && cut.height === disc.height && cut.radius === disc.height / 2
@@ -134,9 +135,9 @@ ShellRoot {
 
             peek.dot = true;
             const closing = film(() => disc.morph === 0).filter(f => f.morph > 0.05 && f.morph < 0.95);
-            check(closing.length >= 4 && rises(closing.reverse(), "width") && closing.every(f => f.figures > 0 && f.ink > 0 && f.inside),
+            check(closing.length >= 4 && rises(closing.reverse(), "width") && closing.every(f => f.one),
                 "off hover the same move runs back");
-            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible && disc.ink === 1, "into the dot where it was");
+            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible && shape.visible && shape.color.a > 0, "into the dot where it was");
 
             // Leaving at any moment of the opening, the figures go with it.
             const stuck = [];

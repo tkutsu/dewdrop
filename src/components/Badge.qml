@@ -92,13 +92,14 @@ Item {
 
     // A dot that shows its count on hover (Settings.badgeDot) turns into it
     // in one move: the dot and the gap round it swell to the count's disc
-    // while the dot dissolves into the figures, which grow out of it at the
-    // same pace. The pointer has to rest on the module a moment first
-    // (Theme.badgePeekMs), so sweeping along the bar opens nothing. Leaving
-    // runs the same move back from wherever it is.
+    // while the dot pinches into the figures, one solid shape all the way
+    // (badge.frag): crossfaded, they were read through a grey disc. The
+    // pointer has to rest on the module a moment first (Theme.badgePeekMs),
+    // so sweeping along the bar opens nothing. Leaving runs the same move
+    // back from wherever it is.
     //
     // `morph` is how far open it is: 0 a dot, 1 a count. Size, gap and
-    // both fades read it, so none can be left behind by another.
+    // shape read it, so none can be left behind by another.
     property bool _open: false
     property bool _ready: false
     property real morph: _open ? 1 : 0
@@ -111,9 +112,7 @@ Item {
         }
     }
 
-    // How much of the dot is left. It thins out ahead of the figures coming
-    // in, so they are read against the pill rather than against a grey disc.
-    readonly property real ink: Math.pow(Math.max(0, 1 - morph), 2)
+    readonly property bool morphing: morph > 0 && morph < 1
 
     Component.onCompleted: {
         root._open = !root.dot;
@@ -152,24 +151,43 @@ Item {
 
         Rectangle {
             anchors.fill: parent
+            visible: !root.morphing
             radius: height / 2
-            // A clear count's dot fades out to the gap it sits in.
-            color: root.clear ? Qt.rgba(root.dotColor.r, root.dotColor.g, root.dotColor.b, root.dotColor.a * root.ink)
-                : Theme.mix(root.dotColor, root.fill, 1 - root.ink)
+            color: root.morph < 1 ? root.dotColor : root.clear ? "transparent" : root.fill
+        }
 
-            // In the middle of the disc and as far grown as it is, by
-            // its width, so two digits never reach past the dot. An
-            // eight-row figure centred on its capitals in the ten-row disc:
-            // a row over it and a row under.
+        // The count's box with room for the shape to swell past it, in the
+        // middle of the disc. While the badge opens or closes it is drawn
+        // as the dot and the figures in one.
+        Item {
+            id: face
+            readonly property int room: 4
+            x: (parent.width - width) / 2
+            y: (parent.height - height) / 2
+            width: root.countWidth + room * 2
+            height: Theme.badgeSize + room * 2
+            visible: root.morph > 0
+
+            layer.enabled: root.morphing
+            layer.smooth: true
+            // Finer than the screen: figures this small go soft and dim when
+            // they are scaled and cut from a texture of their own size.
+            layer.textureSize: Qt.size(width * 4, height * 4)
+            layer.effect: ShaderEffect {
+                readonly property real morph: root.morph
+                readonly property real zoom: root.width / root.countWidth
+                readonly property size span: Qt.size(width, height)
+                readonly property size disc: Qt.size(root.width, root.height)
+                readonly property color ink: Theme.mix(root.dotColor, Theme.badgeFg, root.morph)
+                fragmentShader: Qt.resolvedUrl("../../assets/shaders/badge.frag.qsb")
+            }
+
+            // An eight-row figure centred on its capitals in the ten-row
+            // disc: a row over it and a row under.
             RollingText {
                 id: label
-                // Not anchors.centerIn, which rounds: the figures wobbled as
-                // the disc grew and came to rest on half a pixel.
-                x: (parent.width - width) / 2
-                y: (parent.height - height) / 2
-                visible: opacity > 0
-                opacity: root.morph
-                scale: root.implicitWidth / root.countWidth
+                x: (face.width - width) / 2
+                y: face.room
                 text: root.text
                 keepsPlaces: true
                 columns: 3
