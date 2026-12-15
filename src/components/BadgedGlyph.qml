@@ -104,9 +104,9 @@ Item {
     readonly property int _discTop: Math.round(Theme.pillTop(root.height) + Theme.badgeLine - Theme.badgeRise - Theme.badgeSize / 2)
 
     // Cut a gap out of the icon round the dot, as the workspace group dot
-    // does, and the count's disc itself out of it, so the figure stands on
-    // the pill. The dot's clearance closes as it opens into the count: the
-    // count's gap is its disc exactly, as the opaque disc covered it.
+    // does, and the count's disc with its own clearance out of it, so the
+    // figure stands on the pill. The one clearance turns into the other as
+    // the dot opens into the count.
     readonly property bool cutting: count.visible
 
     // As big as the icon and where it is, since it is the icon's mask.
@@ -121,7 +121,7 @@ Item {
         DotCut {
             around: Qt.rect(count.x - hole.x, count.y, count.width, count.height)
             grow: count.grow
-            clearance: Theme.focusDotClearance * Math.max(0, 1 - count.morph)
+            clearance: Theme.focusDotClearance + (Theme.badgeClearance - Theme.focusDotClearance) * count.morph
         }
     }
 }

@@ -99,8 +99,9 @@ ShellRoot {
                 const mask = () => glyph.children.find(item => item.visible === false && item.children.length === 1);
                 const hole = () => mask().children[0];
                 const disc = badge().children[0].children[0];
-                const cutIsDisc = () => hole().width === badge().width && hole().height === badge().height
-                    && mask().x + hole().x === badge().x && hole().y === badge().y && hole().radius === badge().height / 2;
+                const cutIsDisc = () => hole().width === badge().width + 2 * Theme.badgeClearance && hole().height === badge().height + 2 * Theme.badgeClearance
+                    && mask().x + hole().x === badge().x - Theme.badgeClearance && hole().y === badge().y - Theme.badgeClearance
+                    && hole().radius === hole().height / 2;
                 // Counts by default are dots now: show the figure.
                 Settings.user = {badgeCount: 'always'};
                 tryVerify(() => badge().morph === 1, 1500);

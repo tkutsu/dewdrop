@@ -130,8 +130,9 @@ ShellRoot {
                 && Number.isInteger(disc.x) && Number.isInteger(disc.y), "and rest as plain text on whole pixels");
             check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "it settles as the whole count");
             check(peek.children[0].layer.enabled && shape.color.a === 0, "a disc of nothing: the pill, through a gap cut in the icon");
-            check(cut.width === disc.width && cut.height === disc.height && cut.radius === disc.height / 2
-                && cut.x === disc.x && cut.y === disc.y, "the gap is the two-digit capsule exactly");
+            check(cut.width === disc.width + 2 * Theme.badgeClearance && cut.height === disc.height + 2 * Theme.badgeClearance
+                && cut.radius === cut.height / 2 && cut.x === disc.x - Theme.badgeClearance && cut.y === disc.y - Theme.badgeClearance,
+                "the gap is the two-digit capsule and its clearance, on whole pixels");
 
             peek.dot = true;
             const closing = film(() => disc.morph === 0).filter(f => f.morph > 0.05 && f.morph < 0.95);
