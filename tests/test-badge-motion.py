@@ -24,17 +24,6 @@ ShellRoot {
         BadgedGlyph { id: peek; x: 150; glyph: "x"; dot: true; badge: "12" }
     }
 
-    // Leaves the module the moment its figures are asked for.
-    Connections {
-        id: leaver
-        target: null
-        ignoreUnknownSignals: true
-        function on_LegibleChanged() {
-            if (leaver.target._legible)
-                peek.dot = true;
-        }
-    }
-
     TestCase {
         when: windowShown
         function check(ok, message) { console.log((ok ? "PASS: " : "FAIL: ") + message); }
@@ -113,86 +102,62 @@ ShellRoot {
 
             peek.dot = false;
             wait(Theme.badgePeekMs - 60);
-            check(disc.morph === 0 && disc.tint === 0, "it waits for the pointer to rest");
-            const columns = () => digits.children.filter(c => c.ch !== undefined && c.ch !== "");
+            check(disc.morph === 0 && disc.ink === 1, "it waits for the pointer to rest");
             // Every frame until `done`, as the badge draws it.
             const film = done => {
                 const frames = [];
                 for (let i = 0; i < 250 && !done(); i++) {
                     wait(8);
-                    const at = digits.mapToItem(peek, digits.width, 0);
-                    const cols = columns();
-                    frames.push({ morph: disc.morph, tint: disc.tint, width: disc.width, cut: cut.width, ink: digits.opacity,
-                        right: at.x, y: at.y,
-                        left: cols.find(c => c.index === 1), leftS: cols.find(c => c.index === 1)?.s ?? -1,
-                        leftRolling: cols.find(c => c.index === 1)?.rolling ?? false,
-                        leftY: cols.find(c => c.index === 1)?.children[0].y ?? 0,
-                        leftX: cols.find(c => c.index === 1)?.mapToItem(peek, 0, 0).x ?? -1,
-                        rightS: cols.find(c => c.index === 0)?.s ?? -1,
-                        rightRolling: cols.find(c => c.index === 0)?.rolling ?? false });
+                    const left = digits.mapToItem(disc, 0, 0).x, right = digits.mapToItem(disc, digits.width, 0).x;
+                    frames.push({ morph: disc.morph, ink: disc.ink, width: disc.width, cut: cut.width, cutHeight: cut.height,
+                        figures: digits.opacity, scale: digits.scale,
+                        inside: left >= 0 && right <= disc.width, off: Math.abs((left + right - disc.width) / 2) });
                 }
                 return frames;
             };
-            const opening = film(() => disc.morph === 1 && digits.opacity === 1 && columns().length === 2 && columns().every(c => !c.rolling));
-            const rest = digits.mapToItem(peek, digits.width, 0);
+            const opening = film(() => disc.morph === 1);
             const moving = opening.filter(f => f.morph > 0.05 && f.morph < 0.95);
-            check(opening.some(f => f.tint > 0.2 && f.tint < 0.8 && f.morph > 0), "the colour changes as it grows, not before");
-            check(opening.filter(f => f.morph >= 0.35).every(f => f.tint === 1), "and is done by a third of the way");
+            const rises = (frames, key) => frames.every((f, i) => i === 0 || f[key] >= frames[i - 1][key]);
             check(moving.length >= 4, "it grows over several frames: " + moving.length);
             const most = Math.max(...opening.map(f => f.morph));
             check(most <= 1.005, "on a spring that never runs past: " + most.toFixed(4));
-            check(moving.every(f => f.cut < f.width + Theme.focusDotClearance * 2), "its gap closes as it grows");
-            check(opening.filter(f => f.morph < disc.roomy).every(f => f.ink === 0), "the figures wait for the room to open");
-            const leftStarts = opening.findIndex(f => f.leftRolling && f.leftS > 0);
-            const rightStarts = opening.findIndex(f => f.rightRolling && f.rightS > 0);
-            check(leftStarts >= 0 && rightStarts === leftStarts, "then roll in together: frames " + leftStarts + ", " + rightStarts);
-            check(opening.some(f => f.leftRolling && f.leftY > 0.5), "rolling up, from below");
-            check(opening.filter(f => f.ink > 0).every(f => f.right === rest.x && f.y === rest.y), "the row stays put while its figures arrive");
-            const leftRest = columns().find(c => c.index === 1).mapToItem(peek, 0, 0).x;
-            check(opening.filter(f => f.ink > 0 && f.leftX >= 0).every(f => f.leftX === leftRest), "each figure rolls up in its own place, not over from the right");
-            check(Number.isInteger(rest.x) && Number.isInteger(rest.y) && Number.isInteger(disc.x) && Number.isInteger(disc.y), "on whole pixels");
-            check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "and settles as the whole count");
+            check(moving.every(f => f.figures > 0 && f.figures < 1 && f.ink > 0 && f.ink < 1), "the dot dissolves into the figures while it grows");
+            check(rises(moving, "width") && rises(moving, "cut") && rises(moving, "cutHeight"), "the dot and its gap both swell to the count");
+            check(rises(moving, "scale") && moving.every(f => f.inside && f.off < 0.01), "the figures grow in the middle of it, never past its edge");
+            const rest = digits.mapToItem(peek, 0, 0);
+            check(digits.opacity === 1 && digits.scale === 1 && Number.isInteger(rest.x) && Number.isInteger(rest.y)
+                && Number.isInteger(disc.x) && Number.isInteger(disc.y), "and rest full size on whole pixels");
+            check(disc.width === disc.countWidth && disc.height === Theme.badgeSize, "it settles as the whole count");
             check(peek.children[0].layer.enabled && shape.color.a === 0, "a disc of nothing: the pill, through a gap cut in the icon");
             check(cut.width === disc.width && cut.height === disc.height && cut.radius === disc.height / 2
                 && cut.x === disc.x && cut.y === disc.y, "the gap is the two-digit capsule exactly");
 
             peek.dot = true;
-            const closing = film(() => disc.morph === 0);
-            check(closing.length > 0 && closing[0].morph === 1 && closing.some(f => f.ink > 0 && f.ink < 1 && f.morph === 1), "off hover the figures fade first");
-            check(closing.filter(f => f.morph < 1).every(f => f.ink === 0), "and are gone before the disc shrinks");
-            check(closing.filter(f => f.tint < 1).every(f => f.morph < 0.35), "it takes its ink again in the last third");
-            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible && disc.tint === 0, "into the dot where it was");
+            const closing = film(() => disc.morph === 0).filter(f => f.morph > 0.05 && f.morph < 0.95);
+            check(closing.length >= 4 && rises(closing.reverse(), "width") && closing.every(f => f.figures > 0 && f.ink > 0 && f.inside),
+                "off hover the same move runs back");
+            check(disc.width === Theme.badgeDotSize && disc.x === dotX && disc.y === dotY && !digits.visible && disc.ink === 1, "into the dot where it was");
 
-            // Leaving at any moment of the opening, the figures go with it:
-            // one that only shut the disc left a figure that had just
-            // started standing on the dot.
+            // Leaving at any moment of the opening, the figures go with it.
             const stuck = [];
-            for (let after = 0; after <= 700; after += 50) {
+            for (let after = 0; after <= 400; after += 50) {
                 peek.dot = false;
                 wait(Theme.badgePeekMs + after);
                 peek.dot = true;
-                tryVerify(() => disc.morph === 0 && !digits.visible, 2000);
-                if (disc.morph !== 0 || digits.visible || disc._legible)
+                tryVerify(() => disc.morph === 0, 2000);
+                if (disc.morph !== 0 || digits.visible)
                     stuck.push(after);
             }
-            // The very moment the figures are told to come.
-            leaver.target = disc;
-            peek.dot = false;
-            tryVerify(() => peek.dot, 2000);
-            leaver.target = null;
-            tryVerify(() => disc.morph === 0, 2000);
-            wait(300);
-            if (digits.visible || disc._legible)
-                stuck.push("as the figures start");
             check(stuck.length === 0, "leaving at any step takes the figures away: " + JSON.stringify(stuck));
 
             peek.dot = false;
-            tryVerify(() => disc._legible && digits.opacity === 1, 2000);
+            tryVerify(() => disc.morph === 1, 2000);
             peek.dot = true;
-            wait(30);
+            tryVerify(() => disc.morph < 0.7, 1000);
             peek.dot = false;
-            tryVerify(() => disc.morph === 1 && digits.opacity === 1, 1000);
-            check(disc._open, "back over it while it closes, it turns round");
+            const turned = disc.morph;
+            const back = film(() => disc.morph === 1);
+            check(turned > 0 && Math.min(...back.map(f => f.morph)) > 0, "back over it while it closes, it turns round");
             peek.dot = true;
             tryVerify(() => disc.morph === 0, 2000);
 

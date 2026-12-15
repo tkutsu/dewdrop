@@ -103,7 +103,7 @@ ShellRoot {
                     && mask().x + hole().x === badge().x && hole().y === badge().y && hole().radius === badge().height / 2;
                 // Counts by default are dots now: show the figure.
                 Settings.user = {badgeCount: 'always'};
-                tryVerify(() => badge().morph === 1 && badge().tint === 1, 1500);
+                tryVerify(() => badge().morph === 1 && badge().ink === 0, 1500);
                 check(disc.color.a === 0, 'a count has no disc of its own');
                 check(icon.layer.enabled && cutIsDisc(), 'its disc is cut out of the icon, so the pill shows behind the figure');
                 glyph.badge = '12';
@@ -113,7 +113,7 @@ ShellRoot {
                 tryVerify(() => badge().width === Theme.badgeSize, 1500);
                 const iconWidth = glyph.implicitWidth;
                 glyph.dot = true;
-                tryVerify(() => badge().morph === 0 && badge().tint === 0, 1000);
+                tryVerify(() => badge().morph === 0 && badge().ink === 1, 1000);
                 check(icon.layer.enabled, 'the dot cuts a clear gap out of the icon');
                 check(hole().width === badge().width + Theme.focusDotClearance * 2
                     && mask().x + hole().x + hole().width / 2 === badge().x + badge().width / 2
@@ -139,7 +139,7 @@ ShellRoot {
                 glyph.badge = ''; wait(20);
                 check(!badge().visible && !icon.layer.enabled, 'empty count removes the dot and its cutout');
                 glyph.badge = label; glyph.dot = false;
-                tryVerify(() => badge().morph === 1 && badge().tint === 1, 1000);
+                tryVerify(() => badge().morph === 1 && badge().ink === 0, 1000);
                 check(badge().visible && !badge().dot && badge().height === Theme.badgeSize, 'switching back restores the count badge');
                 check(icon.layer.enabled && cutIsDisc() && disc.color.a === 0, 'clear again, over its own gap');
             }

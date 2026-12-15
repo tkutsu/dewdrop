@@ -82,11 +82,9 @@ Item {
         // stands in from the box's.
         // A dot sits in the count's disc, at its middle and foot, as the
         // workspace group dot does; one opening into its count moves from
-        // the one place to the other as it grows, and its figure waits
-        // where the count will rest (Badge.settle).
+        // the one place to the other as it grows.
         x: root._discLeft + (1 - morph) * (Theme.badgeDotInset - (width - Theme.badgeDotSize) / 2) + morph * (root._countLeft - root._discLeft)
         y: root._discTop + (1 - morph) * (Theme.badgeSize - height - Theme.badgeDotLift)
-        settle: Qt.point(root._countLeft - x, root._discTop - y)
     }
     // Held where it stood while a face that only flashes by is on show and
     // going (the bell ringing, whose waves widen its ink), so the count
