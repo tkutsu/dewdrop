@@ -360,7 +360,7 @@ BarItem {
         }
 
         // What pressing it will do, as the popup's own button shows it,
-        // rolling over as the music starts or stops.
+        // melting from one to the other as the music starts or stops.
         RollingGlyph {
             id: play
 

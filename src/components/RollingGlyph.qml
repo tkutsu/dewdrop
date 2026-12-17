@@ -9,8 +9,9 @@ import "RollingSpring.js" as Spring
 // kind rolls (muted, plugged in, switched on), and a change within one (the
 // next volume step, a battery tenth) swaps in place, so a roll stays news.
 // Striking the icon through, or lifting the slash off it, never rolls: the
-// slash draws across it instead (Glyph.strike). Nor does turning into a
-// near twin (`twins`): the two faces dissolve where they stand.
+// slash draws across it instead (Glyph.strike). Nor does a face that melts
+// into the next (Glyph.melt), nor turning into a near twin (`twins`): the
+// two faces dissolve where they stand.
 Item {
     id: root
 
@@ -91,8 +92,9 @@ Item {
             return;
         // The same face struck through, or its slash lifted, says only
         // that: the slash draws across the face where it stands
-        // (Glyph.strike) rather than the icon rolling for another.
-        if (Theme.strikeFace(root.text) === Theme.strikeFace(root.shown)) {
+        // (Glyph.strike) rather than the icon rolling for another. A pair
+        // that melts changes shape in place too (Glyph.melt).
+        if (Theme.strikeFace(root.text) === Theme.strikeFace(root.shown) || Theme.melts(root.shown, root.text)) {
             root.settle();
             return;
         }

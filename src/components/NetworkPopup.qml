@@ -119,6 +119,7 @@ Popup {
                     visible: row.hovered && row.modelData.known
                     name: (row.forgetting ? "Confirm forget " : "Forget ") + row.text
                     glyph: row.forgetting ? Theme.glyph.check : Theme.glyph.close
+                    alternates: [Theme.glyph.close, Theme.glyph.check]
                     glyphSize: Theme.captionSize
                     warn: row.forgetting
                     onTapped: {
