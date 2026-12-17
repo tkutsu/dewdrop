@@ -20,7 +20,7 @@ The clock and the weather hold the middle. Music joins them on the left, the bel
 
 ## The Launcher
 
-One shortcut for the small stuff: open apps, preview files, jump to a window, search your clipboard, pick an emoji, read mail, browse your music, do quick maths, or type in a task, timer, alarm or calendar event. Type `?` for every mode and your Hyprland keybinds.
+One shortcut for the small stuff: open apps, preview files, jump to a window, search your clipboard, pick an emoji, run a command, read mail, browse your music, do quick maths, or type in a task, timer, alarm or calendar event. Type `?` for every mode and your Hyprland keybinds.
 
 ![A keyboard launcher tour through every mode](docs/media/launcher-tour.gif)
 

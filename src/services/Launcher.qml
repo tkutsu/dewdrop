@@ -70,6 +70,8 @@ Singleton {
     // Emoji by name or by what people call them. The colon that starts a
     // :shortcode: in chat apps.
     readonly property string emojiPrefix: Settings.launcherPrefixes.emoji ?? ""
+    // A command, run in a terminal. The prompt it would be typed at.
+    readonly property string commandPrefix: Settings.launcherPrefixes.command ?? ""
     // Every symbol above with what it does, for when the query line's one word
     // each is not enough or the settings have moved them, and Hyprland's
     // keybinds under them (LauncherKeys).
@@ -86,6 +88,7 @@ Singleton {
         { prefix: root.calcPrefix, hint: "calc", about: "Calculator" },
         { prefix: root.mailPrefix, hint: "email", about: "Gmail: unread, read and search" },
         { prefix: root.emojiPrefix, hint: "emoji", about: "Emoji, copied" },
+        { prefix: root.commandPrefix, hint: "run", about: "Commands, run in a terminal" },
         { prefix: root.powerPrefix, hint: "power", about: "Lock, sleep, restart and shut down" },
         { prefix: root.helpPrefix, hint: "help" }
     ]
@@ -96,7 +99,7 @@ Singleton {
     // session, and what you make or fetch from your own things.
     readonly property var hintGroups: [
         ["web", "email", "emoji", "music"],
-        ["windows", "power", "help"],
+        ["windows", "run", "power", "help"],
         ["calc", "plan", "clipboard", "files", "text"]
     ].map(group => group.map(hint => root.modes.find(m => m.hint === hint)))
     // Which group the empty field shows. Every opening starts on the first.
@@ -196,6 +199,7 @@ Singleton {
         case root.mailPrefix: return Theme.glyph.mailUnread;
         case root.powerPrefix: return Theme.glyph.launcherPower;
         case root.emojiPrefix: return Theme.glyph.launcherEmoji;
+        case root.commandPrefix: return Theme.glyph.launcherCommand;
         case root.helpPrefix: return Theme.glyph.launcherHelp;
         case root.taskPrefix: {
             switch (Tasks.plan(c.text, root.planKind).kind) {
@@ -348,7 +352,8 @@ Singleton {
         [root.textPrefix]: LauncherText,
         [root.mailPrefix]: LauncherMail,
         [root.clipPrefix]: LauncherClipboard,
-        [root.emojiPrefix]: LauncherEmoji
+        [root.emojiPrefix]: LauncherEmoji,
+        [root.commandPrefix]: LauncherCommands
     })
 
     readonly property var modeResults: ({
@@ -362,6 +367,7 @@ Singleton {
             [root.taskPrefix]: rest => root.taskResults(rest),
             [root.powerPrefix]: rest => root.powerResults(rest),
             [root.emojiPrefix]: rest => LauncherEmoji.results(rest),
+            [root.commandPrefix]: rest => LauncherCommands.results(rest),
             [root.helpPrefix]: rest => root.helpResults(rest)
         })
 
@@ -651,7 +657,7 @@ Singleton {
         ["Ctrl + Enter", "Play, Show in Folder or New Mail"],
         ["Ctrl + Delete", "Delete a clipboard entry"],
         ["→ / ←", "Open or close an artist or record"],
-        ["→", "Complete a path"]
+        ["→", "Complete a path or command"]
     ]
 
     // --- tasks and timers ----------------------------------------------------
@@ -1247,6 +1253,12 @@ Singleton {
                 { key: "copy-path", label: "Copy Path", live: true },
                 { key: "complete-path", label: "Complete Path", live: true }
             ].filter(a => !root.textMode || a.key !== "complete-path");
+        // The typed line is complete as it stands.
+        if (row.kind === "command")
+            return [
+                { key: "activate", label: "Run", live: true },
+                { key: "complete-command", label: "Complete Command", live: !row.typed }
+            ];
         if (row.kind === "clip")
             return [
                 { key: "activate", label: "Copy", live: true },
@@ -1313,7 +1325,8 @@ Singleton {
                 const row = root.selected;
                 if (row?.kind === "path")
                     root.replaceQuery(LauncherFiles.tildeHome(row.path) + (row.dir ? "/" : ""));
-            }
+            },
+            "complete-command": () => root.replaceQuery(root.commandPrefix + root.selected.title)
         })
 
     // Buttons, Enter and shortcuts all land here.

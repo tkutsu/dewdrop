@@ -205,6 +205,7 @@ In music mode an artist or a record opens in place, with a chevron at the end of
 | `#` | MPD library and playlists |
 | `=` | Calculator |
 | `:` | Emoji, by name or keyword (`:lol`, `:puppy`, `:thumbs`); Enter copies it |
+| `>` | Run a command in a terminal (see below) |
 | `?` | These modes; Enter goes to the selected one |
 
 Settings > Launcher > Mode Symbols changes these characters. The rest of this section uses the defaults.
@@ -216,6 +217,8 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("qs ipc call launcher toggle"), { descripti
 ```
 
 Binds that share a description and modifiers share a row (`Super + I / ←`). A note at the end counts the binds without one.
+
+In `>` mode the first row is the command as typed, and Enter runs it. Under it are the closest commands from your shell's history (fish, bash or zsh), then installed programs. Enter on one runs it, and → puts it in the query to change first. Commands run in your login shell, and the terminal stays open until you press Enter. Its window title ends in `(floating)`, for a Hyprland window rule to match. Commands that span several lines are left out of the list.
 
 In `@` mode, names and email addresses match fuzzily above message results. For example, `@sampl` can suggest `rsample@example.com`; selecting it fills a `from:` search. Gmail search operators still work as typed.
 

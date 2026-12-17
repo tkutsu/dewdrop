@@ -649,18 +649,18 @@ ShellRoot {
             Launcher.db = ({});
             Launcher.show();
             check(Launcher.modes.some(mode => mode.prefix === ":" && mode.hint === "emoji"), "the emoji mode is in the hints");
-            check(!Launcher.modes.some(mode => mode.prefix === ">") && !Launcher.actions.cmd, "run mode and dispatch removed");
+            check(Launcher.modes.some(mode => mode.prefix === ">" && mode.hint === "run"), "the run mode is in the hints");
             check(Launcher.queryHints.map(h => h.prefix + h.hint).join() === "?help", "by default the empty field hints help alone");
             Settings.launcherHelpHint = false;
             check(Launcher.queryHints.length === 0, "help off too, it hints nothing");
             Settings.launcherHelpHint = true;
             Settings.launcherHints = "all";
             Settings.launcherHelpHint = false;
-            check(Launcher.queryHints.map(h => h.prefix).join("") === '.@:#_!=,\"/*', "help off leaves it out of all");
+            check(Launcher.queryHints.map(h => h.prefix).join("") === '.@:#_>!=,\"/*', "help off leaves it out of all");
             Settings.launcherHelpHint = true;
             Settings.launcherHints = "off";
             Settings.launcherHints = "all";
-            check(Launcher.queryHints.map(h => h.prefix).join("") === '.@:#_!?=,\"/*', "all hints every mode, in the groups' order");
+            check(Launcher.queryHints.map(h => h.prefix).join("") === '.@:#_>!?=,\"/*', "all hints every mode, in the groups' order");
             Settings.launcherHints = "cycle";
             check(Launcher.queryHints === Launcher.hintGroups[0], "cycling, an empty query hints the first group of modes");
             Launcher.query = ",";
@@ -697,7 +697,7 @@ ShellRoot {
             check(Launcher.shown && Launcher.query === Launcher.musicPrefix, "Enter on a help row goes to that mode");
             Launcher.query = "";
             Launcher.query = ">echo test";
-            check(Launcher.classification.mode === "main" && !Launcher.results.some(r => r.kind === "cmd"), "former run prefix is ordinary search");
+            check(Launcher.classification.mode === ">" && Launcher.results[0].kind === "command" && Launcher.results[0].title === "echo test", "> offers to run what is typed");
             for (const query of ["lol", "greece"]) {
                 Launcher.query = query;
                 check(Launcher.classification.mode === "main" && !Launcher.results.some(r => r.kind === "emoji"), "emoji stay in their own mode for " + query);
@@ -927,7 +927,7 @@ ShellRoot {
             check(sawWide && sawNarrow && !geometryChanged && box.width === 680, "lateral spring settles without scaling text, height or corners");
             check(box.height === 54 && box.radius === Theme.panelRadius && !list.enabled, "starts with field only and existing radius");
             check(divider.opacity === 0 && hint.visible && placeholder.visible && searchIcon.visible, "compact field shows Search, magnifier and mode hints without divider");
-            check(Launcher.hintGroups.map(group => group.map(mode => mode.prefix).join("")).join(" ") === '.@:# _!? =,\"/*', "requested hint groups: look up, the session, your own things");
+            check(Launcher.hintGroups.map(group => group.map(mode => mode.prefix).join("")).join(" ") === '.@:# _>!? =,\"/*', "requested hint groups: look up, the session, your own things");
             check([].concat(...Launcher.hintGroups).length === Launcher.modes.length && Launcher.modes.every(mode => [].concat(...Launcher.hintGroups).includes(mode)), "every mode is in one group");
             check(Launcher.hintPage === 0 && Launcher.queryHints === Launcher.hintGroups[0], "an opening starts on the first group");
             keys.tryVerify(() => Launcher.hintPage === 1, hint.turnMs + 1000);
@@ -954,7 +954,7 @@ ShellRoot {
             Settings.launcherHints = "all";
             keys.tryVerify(() => modes.children.filter(c => c.modelData).length === Launcher.modes.length, 500);
             keys.wait(30);
-            check(hint.visible && hint.room >= hint.implicitWidth, "all twelve fit the empty field");
+            check(hint.visible && hint.room >= hint.implicitWidth, "every mode's hint fits the empty field");
             check(placeholder.visible === (hint.implicitWidth <= hint.bare - placeholder.implicitWidth) && !placeholder.visible, "Search gives way to the whole line");
             input.adopt("x"); keys.wait(30);
             check(!hint.visible && !placeholder.visible, "typing takes the line away");
@@ -990,7 +990,7 @@ ShellRoot {
                 ["example.com/docs", Theme.glyph.launcherWeb], ["no-fixture-can-match-this", Theme.glyph.launcherWeb],
                 ["_zzmissingwindow", Theme.glyph.launcherWeb],
                 ["@", Theme.glyph.mailUnread], ["person@example.com", Theme.glyph.mailUnread],
-                ["!", Theme.glyph.launcherPower], ["?", Theme.glyph.launcherHelp], [":", Theme.glyph.launcherEmoji],
+                ["!", Theme.glyph.launcherPower], ["?", Theme.glyph.launcherHelp], [":", Theme.glyph.launcherEmoji], [">", Theme.glyph.launcherCommand],
                 ["", Theme.glyph.launcher]
             ]) {
                 input.adopt(query); keys.wait(30);
@@ -1451,6 +1451,7 @@ def main():
         (services / "Launcher.qml").write_text(source)
         (services / "LauncherMail.qml").write_text((ROOT / "src/services/LauncherMail.qml").read_text())
         (services / "LauncherEmoji.qml").write_text((ROOT / "src/services/LauncherEmoji.qml").read_text())
+        (services / "LauncherCommands.qml").write_text((ROOT / "src/services/LauncherCommands.qml").read_text().replace("import Quickshell.Hyprland", "import qs.src.services as TestDesktop").replace("Hyprland.dispatch", "TestDesktop.Hyprland.dispatch"))
         # Hyprland's bind list, as hyprctl binds -j gives it on a Lua config.
         bind = lambda key, modmask=64, description="", **extra: dict({"key": key, "modmask": modmask, "keycode": 0, "submap": "", "mouse": False, "release": False, "non_consuming": False, "catch_all": False, "has_description": bool(description), "description": description, "dispatcher": "function: 0x1", "arg": "20"}, **extra)
         (target / "binds.json").write_text(json.dumps([
@@ -1479,9 +1480,9 @@ def main():
         prefixes = json.loads(re.search(r'"launcherPrefixes": (\{.*?\n    \})', (ROOT / "settings.default.json").read_text(), re.S).group(1))
         settings.write_text(settings.read_text().replace("property var disabled:", "property var webShortcuts: " + json.dumps(defaults) + "; property var launcherPrefixes: " + json.dumps(prefixes) + "; property var disabled:"))
         (target / "src/core/Paths.qml").write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nQtObject { function state(name) { return Quickshell.shellPath("state/" + name); } function script(name) { return "/tmp/unused/" + name; } }\n')
-        (target / "src/core/Tools.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { function has(name) { return true; } function label(name) { return name; } }\n')
+        (target / "src/core/Tools.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property bool hasTerminal: true; property string terminal: "kitty"; function has(name) { return true; } function label(name) { return name; } }\n')
         (target / "src/core/StateFile.qml").write_text((ROOT / "src/core/StateFile.qml").read_text())
-        (target / "src/core/Theme.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property int revealMs: 10; property var glyph: ({lock: "", alarm: "alarm", timer: "timer", tasks: "tasks", launcher: "apps", launcherCalc: "calc", clipboard: "clip", launcherWindow: "windows", folder: "files", launcherMusic: "music", launcherWeb: "web", launcherPower: "power-mode", launcherHelp: "help", launcherEmoji: "emoji", launcherText: "text", mailUnread: "mail", powerShutdown: "power", powerConfirm: "tick", keyboard: "keys", vol: ["sound"], wifiStrength: ["network"]}) }\n')
+        (target / "src/core/Theme.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject { property int revealMs: 10; property var glyph: ({lock: "", alarm: "alarm", timer: "timer", tasks: "tasks", launcher: "apps", launcherCalc: "calc", clipboard: "clip", launcherWindow: "windows", folder: "files", launcherMusic: "music", launcherWeb: "web", launcherPower: "power-mode", launcherHelp: "help", launcherEmoji: "emoji", launcherCommand: "command", launcherText: "text", mailUnread: "mail", powerShutdown: "power", powerConfirm: "tick", keyboard: "keys", vol: ["sound"], wifiStrength: ["network"]}) }\n')
         (components / "QueuedProcess.qml").write_text('import QtQuick\nQtObject { property string want: ""; property string arg: ""; property int interval: 60; property var command: []; signal result(arg: string, text: string); function cancel() { want = ""; } }\n')
         (components / "FileQuery.qml").write_text((ROOT / "src/components/QueuedProcess.qml").read_text())
         (target / "shell.qml").write_text(TEST)

@@ -542,9 +542,9 @@ OverlayWindow {
                         Row {
                             id: modeHints
                             anchors.verticalCenter: parent.verticalCenter
-                            // 7, three times the gap inside each hint; set
-                            // when all eleven modes had to fit the box at once.
-                            spacing: 7
+                            // Three times the gap inside each hint, and the
+                            // most that lets every mode fit the box at once.
+                            spacing: 6
 
                             Repeater {
                                 model: Launcher.queryHints
@@ -697,6 +697,7 @@ OverlayWindow {
                         // way a shell's Tab does. Written with its "~", so
                         // the query stays in the files mode, and a
                         // directory ends in "/" ready for the next name.
+                        // A command is completed the same way.
                         // Anywhere short of the end both are the cursor's.
                         case Qt.Key_Left:
                             if (input.cursorPosition < input.text.length || input.selectionStart !== input.selectionEnd
@@ -711,10 +712,10 @@ OverlayWindow {
                                     return;
                                 break;
                             }
-                            const row = Launcher.selected;
-                            if (!Launcher.pathMode || row?.kind !== "path")
+                            const complete = Launcher.rowActions.find(a => a.live && a.key.startsWith("complete-"));
+                            if (!complete)
                                 return;
-                            Launcher.runs["complete-path"]();
+                            Launcher.runs[complete.key]();
                             break;
                         default:
                             // Everything else this takes is a step one way or the

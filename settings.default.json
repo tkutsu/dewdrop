@@ -298,6 +298,7 @@
         "mail": "@",
         "power": "!",
         "emoji": ":",
+        "command": ">",
         "help": "?"
     },
 

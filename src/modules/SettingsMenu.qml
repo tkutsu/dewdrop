@@ -495,6 +495,7 @@ OverlayWindow {
         { key: "calc", title: "Calculator", glyph: Theme.glyph.launcherCalc, what: "the calculator" },
         { key: "mail", title: "Mail", glyph: Theme.glyph.mailUnread, what: "your Gmail" },
         { key: "emoji", title: "Emoji", glyph: Theme.glyph.launcherEmoji, what: "emoji to copy" },
+        { key: "command", title: "Commands", glyph: Theme.glyph.launcherCommand, what: "a command to run in a terminal" },
         { key: "power", title: "Power", glyph: Theme.glyph.launcherPower, what: "lock, sleep, restart and shut down" },
         { key: "help", title: "Help", glyph: Theme.glyph.launcherHelp, what: "a list of every mode" }
     ].map(mode => {

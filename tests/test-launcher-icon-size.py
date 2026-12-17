@@ -18,7 +18,7 @@ from test_support import ROOT, offscreen_meters, shell_env
 NAMES = (
     "launcher", "launcherCalc", "clipboard", "launcherWindow", "folder",
     "tasks", "timer", "alarm", "event", "launcherMusic", "launcherWeb",
-    "mailUnread", "launcherPower", "launcherHelp", "launcherEmoji",
+    "mailUnread", "launcherPower", "launcherHelp", "launcherEmoji", "launcherCommand",
 )
 
 QML = '''import QtQuick
