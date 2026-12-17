@@ -74,13 +74,12 @@ Singleton {
         return [root.shell, "-ic", 'trap : INT; eval "$1"; exec "$0" -i', root.shell, command];
     }
 
-    // An ordinary terminal, with no title of its own, so the shell names it and
-    // it tiles like any other. Hyprland starts it, for the session's
-    // environment rather than the bar's own.
+    // "(floating)" is for a window rule to match. Hyprland starts it, for the
+    // session's environment rather than the bar's own.
     function activate(r, mode): bool {
         if (r?.kind !== "command")
             return false;
-        const run = Settings.inTerminal(root.shellRunning(r.title), "", false);
+        const run = Settings.inTerminal(root.shellRunning(r.title), r.title + " (floating)", false);
         Hyprland.dispatch(HyprExec.dispatch(run, "{}", Settings.home));
         // Counted after the box has gone, so the list does not re-rank under
         // the exit.

@@ -218,7 +218,7 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("qs ipc call launcher toggle"), { descripti
 
 Binds that share a description and modifiers share a row (`Super + I / ←`). A note at the end counts the binds without one.
 
-In `>` mode the first row is the command as typed, and Enter runs it. Under it are the closest commands from your shell's history (fish, bash or zsh), then installed programs. Enter on one runs it, and → puts it in the query to change first. It opens your terminal (Settings > Apps > Terminal) and runs the command in your login shell, as if you had typed it there, so you are left at the prompt. Commands that span several lines are left out of the list.
+In `>` mode the first row is the command as typed, and Enter runs it. Under it are the closest commands from your shell's history (fish, bash or zsh), then installed programs. Enter on one runs it, and → puts it in the query to change first. It opens your terminal (Settings > Apps > Terminal) and runs the command in your login shell, as if you had typed it there, so you are left at the prompt. Its window title ends in `(floating)`, for a Hyprland window rule to match. Commands that span several lines are left out of the list.
 
 In `@` mode, names and email addresses match fuzzily above message results. For example, `@sampl` can suggest `rsample@example.com`; selecting it fills a `from:` search. Gmail search operators still work as typed.
 
