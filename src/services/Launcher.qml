@@ -1134,19 +1134,17 @@ Singleton {
             app: (r, i, mode) => {
                 root.hide();
                 root.bump(r.id);
-                // execute() ignores Terminal=true, so a TUI app would start
-                // with nowhere to draw. An action runs in its app's terminal.
+                // A TUI app (Terminal=true) needs a terminal to draw in, and an
+                // action runs in its app's.
                 const run = r.action ?? r.entry;
                 const command = r.entry.runInTerminal ? Settings.inTerminal(run.command, run.name, false) : run.command;
-                const dir = r.entry.workingDirectory;
+                // Hyprland starts it, so it gets the session's environment:
+                // from here it would inherit the bar's own Qt settings
+                // (shell.qml's pragmas) and lose the system's Qt theme.
                 // Shift+Enter starts it on an empty workspace and leaves you
                 // where you are.
-                if (mode === "aside")
-                    Hyprland.dispatch(HyprExec.dispatch(command, '{ workspace = "empty silent" }', dir));
-                else if (r.entry.runInTerminal)
-                    Quickshell.execDetached({ command, workingDirectory: dir });
-                else
-                    run.execute();
+                const rules = mode === "aside" ? '{ workspace = "empty silent" }' : "{}";
+                Hyprland.dispatch(HyprExec.dispatch(command, rules, r.entry.workingDirectory));
             },
             calc: (r, i) => {
                 root.hide();

@@ -564,6 +564,10 @@ ShellRoot {
             check(Launcher.rowActions.map(a => a.key + (a.shown === false ? "-" : "")).join() === "activate,aside-", "Open Aside is a shortcut, not a button");
             check(Launcher.runShortcut("shift+return") && Hyprland.launched === `hl.dsp.exec_cmd("'/usr/bin/true'", { workspace = "empty silent" })` && !Launcher.shown, "Shift+Enter opens an app on an empty workspace, silently: " + Hyprland.launched);
             Launcher.show();
+            Launcher.query = "launcher regression app";
+            Launcher.activate(Launcher.results.findIndex(r => r.kind === "app" && !r.action));
+            check(Hyprland.launched === `hl.dsp.exec_cmd("'/usr/bin/true'", {})` && !Launcher.shown, "Enter opens an app through Hyprland, clear of the bar's environment: " + Hyprland.launched);
+            Launcher.show();
             Launcher.db = ({});
 
             LauncherMusic.rows = [{kind: "music-track", title: "Track", subtitle: ""}];
