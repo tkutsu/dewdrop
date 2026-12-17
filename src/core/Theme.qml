@@ -870,15 +870,6 @@ Singleton {
         return face.startsWith("wifi:") ? "wifi:" : face;
     }
 
-    // Faces that melt into each other as one solid shape (Glyph.melt): the
-    // triangle parts into the two bars, the cross or the arrows bend into
-    // the tick. Kept to pairs of one bold shape each; finer drawings (lists,
-    // the microphone) break into bits half way.
-    readonly property var meltPairs: [[glyph.playing, glyph.paused], [glyph.close, glyph.check], [glyph.refresh, glyph.check]]
-    function melts(from: string, to: string): bool {
-        return from !== to && meltPairs.some(pair => pair.includes(from) && pair.includes(to));
-    }
-
     readonly property var glyph: ({
         warning: "\u{f002a}",         // nf-md-alert_outline
         info: "\u{f02fd}",            // nf-md-information_outline

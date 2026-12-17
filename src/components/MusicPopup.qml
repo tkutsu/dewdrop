@@ -278,23 +278,20 @@ Popup {
                         anchors.rightMargin: 4
 
                         Repeater {
-                            // Asked for rather than read here: a model that
-                            // changed with the music made the buttons anew,
-                            // and the middle one could not melt.
                             model: [
                                 {
-                                    name: () => "Previous track",
-                                    glyph: () => Theme.glyph.mediaPrev,
+                                    name: "Previous track",
+                                    glyph: Theme.glyph.mediaPrev,
                                     act: () => Mpd.prev()
                                 },
                                 {
-                                    name: () => Mpd.state === "play" ? "Pause music" : "Play music",
-                                    glyph: () => Mpd.state === "play" ? Theme.glyph.paused : Theme.glyph.playing,
+                                    name: Mpd.state === "play" ? "Pause music" : "Play music",
+                                    glyph: Mpd.state === "play" ? Theme.glyph.paused : Theme.glyph.playing,
                                     act: () => Mpd.toggle()
                                 },
                                 {
-                                    name: () => "Next track",
-                                    glyph: () => Theme.glyph.mediaNext,
+                                    name: "Next track",
+                                    glyph: Theme.glyph.mediaNext,
                                     act: () => Mpd.next()
                                 }
                             ]
@@ -309,8 +306,7 @@ Popup {
 
                                 Glyph {
                                     anchors.centerIn: parent
-                                    text: parent.modelData.glyph()
-                                    alternates: parent.index === 1 ? [Theme.glyph.playing, Theme.glyph.paused] : []
+                                    text: parent.modelData.glyph
                                     fontSize: Theme.glyphSizeLarge + (parent.index === 1 ? 4 : 0)
                                     implicitHeight: parent.height
                                     color: "white"
@@ -326,7 +322,7 @@ Popup {
                                 }
 
                                 Accessible.role: Accessible.Button
-                                Accessible.name: modelData.name()
+                                Accessible.name: modelData.name
                                 Accessible.onPressAction: if (enabled && visible)
                                     modelData.act()
                                 readonly property var keyPress: modelData.act

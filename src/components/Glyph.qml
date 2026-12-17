@@ -171,45 +171,8 @@ Item {
             easing.bezierCurve: Theme.easeInOut
         }
     }
-
-    // How far a new face has melted out of the old one, 0 to 1: the two are
-    // drawn as one solid shape (GlyphMelt) where the glyph stands, for a pair
-    // that melts (Theme.melts) in a slot with room for both. Turned back on
-    // its way, it carries on from the shape it has.
-    property real melt: 1
-    // Never melts: the old face in a melt, which changes when it turns back.
-    property bool still: false
-    property string meltFrom: ""
-    property string _was: ""
-    readonly property bool melting: melt < 1
-    onMeltingChanged: pour.setSource(root.melting ? Qt.resolvedUrl("GlyphMelt.qml") : "", { glyph: root })
-
-    function _pour(): void {
-        pouring.stop();
-        if (!root.still && root.slotted && root.visible && Theme.melts(root._was, root.shown)) {
-            const back = root.melting && root.meltFrom === root.shown;
-            root.meltFrom = root._was;
-            root.melt = back ? 1 - root.melt : 0;
-            pouring.start();
-        } else {
-            root.melt = 1;
-        }
-        root._was = root.shown;
-    }
-
-    SpringAnimation {
-        id: pouring
-        target: root
-        property: "melt"
-        to: 1
-        spring: Theme.smooth.spring
-        damping: Theme.smooth.damping
-        epsilon: 0.002
-    }
-
     // Off `shown` itself: `face` has not heard of it yet when this runs.
     onShownChanged: {
-        root._pour();
         const face = Theme.strikeFace(root.shown);
         root._drawsStrike = face === root._strikeFace && root.visible;
         root._strikeFace = face;
@@ -222,7 +185,6 @@ Item {
     // is drawn in keeps only what is inside it: the slash still drawing back
     // off a face that has already given its room back, ink hanging past the
     // box.
-    readonly property alias canvas: canvas
     readonly property color _solid: Qt.rgba(inkColor.r, inkColor.g, inkColor.b, 1)
     Item {
         id: canvas
@@ -327,10 +289,6 @@ Item {
                     : root.face.startsWith("search:") ? searchMark : wifiMark
             }
         }
-    }
-
-    Loader {
-        id: pour
     }
 
     // The mark on show, for a caller that animates it (SearchMark.bead).

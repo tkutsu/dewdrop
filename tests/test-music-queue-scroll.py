@@ -215,7 +215,7 @@ def main():
         path.write_text(path.read_text()
             .replace("id: root", "id: root\n    property alias auditList: list\n    property alias auditReorder: reorder", 1)
             .replace("height: root.transportBand\n\n                                Glyph",
-                     'height: root.transportBand\n                                objectName: modelData.name()\n\n                                Glyph', 1))
+                     'height: root.transportBand\n                                objectName: modelData.name\n\n                                Glyph', 1))
         (target / "shell.qml").write_text(SHELL)
         result = subprocess.run(["qs", "-p", str(target), "--no-color"], env=shell_env(target),
                                 capture_output=True, text=True, timeout=20)

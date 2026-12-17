@@ -110,7 +110,6 @@ QtObject {
     function slashed(face) { return "slash:" + face; }
     function unslashed(glyph) { return glyph.startsWith("slash:") ? glyph.slice(6) : glyph; }
     function strikeFace(glyph) { const face = unslashed(glyph); return face.startsWith("wifi:") ? "wifi:" : face; }
-    function melts(from, to) { return false; }
     property var glyph: ({ENTRIES})
 }
 '''.replace("ENTRIES", ",\n".join(entries)))
