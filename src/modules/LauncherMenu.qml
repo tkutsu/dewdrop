@@ -77,19 +77,6 @@ OverlayWindow {
             Launcher.activate(Launcher.index, "queue");
     }
 
-    // The sides follow LauncherMotion's width curve; contents never scale.
-    property alias widthRatio: motion.widthRatio
-    property alias contentAlpha: motion.contentAlpha
-    property alias exitBlur: motion.exitBlur
-    readonly property real extraWidth: root.boxWidth * (root.widthRatio - 1)
-    readonly property bool presenting: root.opened || root.contentAlpha > 0
-
-    LauncherMotion {
-        id: motion
-        opened: root.opened
-        dismissMs: Launcher.dismissMs
-    }
-
     // --- power veil ----------------------------------------------------------
     // In the ! mode the screen behind the box dims and blurs, and a click off
     // the box closes the launcher instead of reaching whatever is under it.
@@ -108,14 +95,8 @@ OverlayWindow {
             if (Launcher.shown) {
                 root.frecencyOpen = false;
                 Launcher.chosenAction = "activate";
-                box.bodyHeight = Qt.binding(() => box.restHeight);
-                list.model = Qt.binding(() => Launcher.results);
                 input.adopt(Launcher.query);
                 list.pointerLive = false;
-            } else {
-                // Launching re-ranks frecency, so keep the departing rows intact.
-                box.bodyHeight = box.restHeight;
-                list.model = Launcher.results.slice();
             }
         }
     }
@@ -298,8 +279,7 @@ OverlayWindow {
         y: box.y
         width: box.width
         height: box.height
-        visible: root.presenting && box.height > 0
-        opacity: root.contentAlpha
+        visible: box.height > 0
         offset.y: Theme.shadowY + 12 * root.elevation
         radius: box.radius
         blur: Theme.shadowBlur + 32 * root.elevation
@@ -331,7 +311,7 @@ OverlayWindow {
             }
         }
 
-        // Query top and baseline stay fixed while both sides move about center.
+        // Query top and baseline stay fixed as the box grows under them.
         y: Math.round((root.height - root.fullHeight) / 2)
         // Preview modes still extend rightward from the settled query position.
         property real bodyWidth: root.boxWidth + (root.previewing ? root.panelGap + root.panelWidth : 0)
@@ -343,10 +323,9 @@ OverlayWindow {
             }
         }
 
-        x: Math.round((root.width - root.boxWidth - root.extraWidth) / 2)
-        width: Math.round(box.bodyWidth + root.extraWidth)
+        x: Math.round((root.width - root.boxWidth) / 2)
+        width: Math.round(box.bodyWidth)
         height: Math.round(box.bodyHeight)
-        visible: root.presenting
         clip: true
         // The popups' frost, at an alpha held over the 0.3 that keeps the
         // compositor blurring behind it, and thickened over a bright screen.
@@ -368,24 +347,12 @@ OverlayWindow {
             z: 10
         }
 
-        // Defocus the departing glass, then fade only in the final frames so
-        // the compositor's blur cutoff does not interrupt most of the exit.
-        layer.enabled: root.exitBlur > 0
-        layer.effect: MultiEffect {
-            blurEnabled: true
-            blurMax: 16
-            blur: root.exitBlur
-            autoPaddingEnabled: false
-            opacity: 1 - Math.max(0, (root.exitBlur - 0.4) / 0.6)
-        }
-
         // The box is not "off the launcher": clicking its padding should do
         // nothing, not dismiss. Only the screen around it closes.
         MouseArea {
             anchors.fill: parent
         }
 
-        // Text follows the left edge at its native size; glass alpha keeps blur.
         Column {
             id: content
 
@@ -401,8 +368,7 @@ OverlayWindow {
             // The list's width rather than the box's, which are no longer the
             // same thing: what the box grew for the panel is not the list's
             // to lay out in.
-            width: Math.round(root.boxWidth + root.extraWidth) - root.boxPad * 2
-            opacity: root.contentAlpha
+            width: root.boxWidth - root.boxPad * 2
             spacing: root.contentGap
 
             // Reveal wrapped lines beside the fixed icon, growing only downward.
@@ -486,8 +452,6 @@ OverlayWindow {
                         id: hint
 
                         readonly property int clearance: 24
-                        // Measured on the settled box, not the field's live width:
-                        // the open spring must not blink a hint that fits at rest.
                         readonly property real bare: root.boxWidth - root.boxPad * 2 - input.x - input.leftPadding - hint.clearance
                         readonly property real room: hint.bare - (placeholder.visible ? placeholder.implicitWidth : input.contentWidth)
 
@@ -1010,10 +974,9 @@ OverlayWindow {
         // the two panels rather than the same geometry written on each: the
         // two modes that grow one never do it at the same time.
         //
-        // It shares the query's fixed baseline and content fade.
+        // It shares the query's fixed baseline.
         Item {
-            x: Math.round(root.boxWidth + root.extraWidth) - root.boxPad + root.panelGap
-            opacity: root.contentAlpha
+            x: root.boxWidth - root.boxPad + root.panelGap
             y: content.y
             width: root.panelWidth
             height: Math.round(box.bodyHeight) - root.boxPad * 2

@@ -793,16 +793,6 @@ import qs.src.modules
 ShellRoot {
     LauncherMenu { id: menu }
     TestCase { id: keys; when: false }
-    property bool trackEntrance: true
-    property bool sawWide: false
-    property bool sawNarrow: false
-    property bool geometryChanged: false
-    Timer { interval: 16; repeat: true; running: Launcher.shown && trackEntrance; onTriggered: {
-        const box = keys.findChild(menu, "box"), input = keys.findChild(menu, "input");
-        sawWide = sawWide || box.width > 680;
-        sawNarrow = sawNarrow || box.width < 680;
-        geometryChanged = geometryChanged || box.height !== 54 || box.radius !== Theme.panelRadius || Math.abs(box.x + box.width / 2 - menu.width / 2) > 1 || input.scale !== 1 || input.font.pixelSize !== Theme.queryTextSize;
-    } }
     function check(ok, message) { if (!ok) throw new Error(message); }
     function checkActionSelection(input) {
         const thread = {id: "action-mail", subject: "Mail", from: "Sender Name", address: "sender@example.org", at: 0, unread: false, messages: []};
@@ -923,8 +913,6 @@ ShellRoot {
             const searchIcon = keys.findChild(menu, "searchIcon");
             const actionBar = keys.findChild(menu, "actionBar");
             const actionButtons = keys.findChild(menu, "actionButtons");
-            trackEntrance = false;
-            check(sawWide && sawNarrow && !geometryChanged && box.width === 680, "lateral spring settles without scaling text, height or corners");
             check(box.height === 54 && box.radius === Theme.panelRadius && !list.enabled, "starts with field only and existing radius");
             check(divider.opacity === 0 && hint.visible && placeholder.visible && searchIcon.visible, "compact field shows Search, magnifier and mode hints without divider");
             check(Launcher.hintGroups.map(group => group.map(mode => mode.prefix).join("")).join(" ") === '.@:# _>!? =,\"/*', "requested hint groups: look up, the session, your own things");
@@ -962,17 +950,13 @@ ShellRoot {
             Settings.launcherHints = "cycle";
             keys.tryVerify(() => hint.visible && showing(0) && placeholder.visible, 500);
             keys.wait(30);
-            // Wider symbols leave the hint under a pixel to spare at rest, and the
-            // open spring narrows the box by eight.
+            // Wider symbols leave the hint under a pixel to spare.
             const defaultPrefixes = Settings.launcherPrefixes;
             const defaultHintWidth = modes.implicitWidth;
             Settings.launcherPrefixes = Object.assign({}, defaultPrefixes, {web: "@", mail: "%"});
             keys.tryVerify(() => modes.implicitWidth > defaultHintWidth, 500);
             console.log("MEASURE: hint wants " + hint.implicitWidth + " of " + hint.room);
-            for (const ratio of [1012 / 960, 948 / 960, 1.03, 1]) {
-                menu.widthRatio = ratio;
-                check(hint.visible, "the hint holds through the spring at " + ratio);
-            }
+            check(hint.visible, "the hint holds at the tightest fit");
             Settings.launcherPrefixes = defaultPrefixes;
             keys.tryVerify(() => modes.implicitWidth === defaultHintWidth, 500);
             check(!keys.findChild(menu, "disclosure"), "chevron removed");
@@ -1106,19 +1090,6 @@ ShellRoot {
             input.adopt(longText); keys.wait(250);
             check(queryRow.height === queryRow.targetHeight && box.height === box.restHeight, "interrupted resize settles at the latest query height");
             input.adopt(""); keys.wait(250);
-            Launcher.hide();
-            list.model = [{kind: "info", title: "Hidden result below the compact box"}];
-            keys.wait(60);
-            const compactExit = keys.grabImage(menu.contentItem);
-            const stripY = Math.round(box.y + box.height + 10);
-            let brightStrip = 0;
-            for (let x = Math.round(box.x + 20); x < box.x + box.width - 20; x++) {
-                const pixel = compactExit.pixel(x, stripY);
-                if (Math.min(pixel.r, pixel.g, pixel.b) > 0.24)
-                    brightStrip++;
-            }
-            check(brightStrip < box.width / 2, "compact exit does not expose the hidden result highlight below the glass");
-            Launcher.show(); keys.wait(400);
             menu.requestActivate(); input.forceActiveFocus();
             if (Quickshell.env("LAUNCHER_TEST_GPU")) {
                 console.log("PASS: launcher menu wrapping, selection, clipboard and fixed icon");
@@ -1255,7 +1226,7 @@ ShellRoot {
             const initialBox = keys.findChild(openedMode, "box");
             const highlight = initialList.highlightItem;
             const leftInset = initialList.mapToItem(initialBox, highlight.x, 0).x;
-            const rightInset = Math.round(openedMode.boxWidth + openedMode.extraWidth) - leftInset - highlight.width;
+            const rightInset = openedMode.boxWidth - leftInset - highlight.width;
             check(leftInset === openedMode.boxPad && rightInset === leftInset, "result highlight has equal frame insets");
             check(initialBox.radius - leftInset === highlight.radius, "result highlight and frame have concentric corners");
             check(initialList.itemAtIndex(0).opacity > initialList.itemAtIndex(6).opacity && initialList.itemAtIndex(6).opacity < 1, "a launcher created in a mode visibly cascades its rows");
@@ -1312,20 +1283,11 @@ ShellRoot {
             keys.keyClick(Qt.Key_Return); keys.wait(45); keys.keyClick(Qt.Key_Escape); keys.wait(30); keys.keyClick(Qt.Key_Return); keys.wait(250);
             check(menu.expanded && box.height === box.restHeight, "interrupted expansion settles at current intent");
             Launcher.hide(); keys.wait(120); Launcher.show(); keys.wait(400);
-            check(!menu.frecencyOpen && box.height === 54 && box.width === 680 && menu.contentAlpha === 1 && menu.exitBlur === 0 && !box.layer.enabled, "reopening during exit restores compact geometry and sharp rendering");
-            const closingHeight = box.height;
-            const closingCenter = box.y + box.height / 2;
-            const closingGlass = box.color.a;
-            Launcher.hide(); keys.wait(80);
-            check(box.height === closingHeight && box.width > 680, "chosen exit gently expands sideways at fixed height");
-            check(Math.abs(box.y + box.height / 2 - closingCenter) <= 1 && input.scale === 1, "exit keeps the baseline fixed without scaling text");
-            check(menu.exitBlur > 0 && box.layer.enabled, "exit defocuses the glass");
-            check(box.color.a === closingGlass && box.opacity === 1, "exit keeps the frost fill intact before the final fade");
-            check(menu.contentAlpha > 0.5, "text remains readable in the first part of the exit");
-            keys.wait(100);
-            check(Launcher.active && menu.presenting && box.height > 0, "window survives past the old 160ms cutoff");
-            keys.wait(100);
-            check(!Launcher.active && !menu.presenting && menu.contentAlpha === 0 && menu.exitBlur === 1 && Math.abs(menu.widthRatio - 1.03) < .0001, "exit finishes before the window is released");
+            check(!menu.frecencyOpen && box.height === 54 && box.width === 680, "reopening before the window is released restores the compact box");
+            Launcher.hide(); keys.wait(30);
+            check(Launcher.active, "closing keeps the window a moment");
+            keys.wait(300);
+            check(!Launcher.active, "then releases it");
 
             // The ! veil.
             Launcher.show(); keys.wait(400);
@@ -1388,7 +1350,7 @@ def check_menu(target, env):
     (components / "Rim.qml").write_text((ROOT / "src/components/Rim.qml").read_text())
     (components / "TextCaret.qml").write_text((ROOT / "src/components/TextCaret.qml").read_text())
     (components / "TextMenu.qml").write_text((ROOT / "src/components/TextMenu.qml").read_text())
-    for name in ("PopupButton", "PopupText", "PressGlass", "ClickArea", "LauncherMotion", "LauncherRow", "SmoothScroll"):
+    for name in ("PopupButton", "PopupText", "PressGlass", "ClickArea", "LauncherRow", "SmoothScroll"):
         component_source = (ROOT / f"src/components/{name}.qml").read_text()
         if name == "LauncherRow":
             component_source = component_source.replace('id: queueControl\n', 'id: queueControl\n            objectName: "queueControl"\n')

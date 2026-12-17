@@ -29,7 +29,6 @@ ShellRoot {
             check(Math.abs(view.itemAtIndex(0).y - view.contentY - view.topMargin) <= 1, "first heading keeps its top padding");
         }
         function run() {
-            menu.contentAlpha = 1; menu.widthRatio = 1;
             menu.requestActivate();
             const view = menu.auditList;
             const longPages = [];

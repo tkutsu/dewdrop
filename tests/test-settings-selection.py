@@ -114,10 +114,10 @@ def main():
         # Keep the real overlay hover/dismissal logic, replacing only Wayland plumbing.
         overlay = target / "src/components/OverlayWindow.qml"
         source = overlay.read_text().replace("import QtQuick\n", "import QtQuick\nimport QtQuick.Window\n")
-        source = source.replace("PanelWindow {", "Window {", 1)
+        source = source.replace("PanelWindow {", "Window {", 1).replace("visible: root.shown", "visible: true")
         start = source.index("    function pickScreen(): void {")
         end = source.index("    HoverHandler {", start)
-        source = source[:start] + "    function pickScreen(): void {}\n    width: 1100; height: 800; visible: true\n\n" + source[end:]
+        source = source[:start] + "    function pickScreen(): void {}\n    width: 1100; height: 800\n\n" + source[end:]
         overlay.write_text(source)
         outside = target / "src/components/OutsideClick.qml"
         outside.write_text(outside.read_text().replace("import Quickshell.Hyprland", "import qs.src.services")

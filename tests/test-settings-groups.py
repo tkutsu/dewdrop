@@ -36,7 +36,6 @@ ShellRoot {
         }
         function hits(query) { menu.query = query; return menu.entries.filter(e => e.setting).map(e => e.setting.id); }
         function run() {
-            menu.contentAlpha = 1; menu.widthRatio = 1;
             saved.reload();
             check(saved.text().trim() === "{}", "opening settings does not write effective defaults");
             check(menu.pages.map(p => p.title).join("|") === "Bar|Bar Items|Media & System|Appearance|Clock & Weather|Lock Screen|Notifications|Launcher|Launcher Results|Mail, Tasks & Feeds|Apps|Updates", "twelve tabs appear in the agreed order");

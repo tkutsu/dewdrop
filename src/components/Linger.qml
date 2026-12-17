@@ -22,9 +22,7 @@ Timer {
     property bool active: false
 
     // How long the surface outlives the intent. A reveal's length, because a
-    // menu folding shut is its reveal run backwards — but not every way out is
-    // a fold: the launcher leaves on a choice with a longer animation of its
-    // own and says so here. See modules/LauncherMenu.qml.
+    // menu folding shut is its reveal run backwards.
     property int hold: Theme.revealMs
 
     interval: root.hold

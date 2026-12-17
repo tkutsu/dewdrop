@@ -145,17 +145,23 @@ hl.config({
 	},
 })
 
--- The alpha floor keeps blur to the panels on transparent surfaces, and each
--- surface animates itself, so Hyprland's own layer animation stays out of it.
+-- The alpha floor keeps blur to the panels on transparent surfaces. Most
+-- surfaces animate themselves, so Hyprland's own layer animation stays out of
+-- it, but only the compositor can fade a blur, so it has the ones that come and
+-- go whole.
+--
+-- The launcher and the settings window materialize, as the bar does: they fade
+-- up from a touch small, and leave the same way. Not from a touch large:
+-- Hyprland stretches a layer's closing picture past its size, but never the live
+-- surface, which slides in from the corner instead.
+--
 -- `order` stacks surfaces that share the overlay layer: the launcher and the
 -- settings window over other apps' overlays (kitty's quick access terminal
 -- would otherwise draw over them when it opens later), and the password panel
 -- over everything, since a password can be asked for at any time.
 local layer_rules = {
-	{ match = { namespace = "quickshell:launcher" }, ignore_alpha = 0.3, blur = true, animation = "none", order = 1 },
-	-- The launcher's ! veil is the exception: only the compositor can fade a blur.
+	{ match = { namespace = "quickshell:launcher" }, ignore_alpha = 0.3, blur = true, animation = "popin 97%", order = 1 },
 	{ match = { namespace = "quickshell:veil" }, blur = true, animation = "fade" },
-	-- So is the password panel, which comes and goes with its window.
 	{ match = { namespace = "quickshell:polkit" }, ignore_alpha = 0.3, blur = true, animation = "fade", order = 2 },
 	-- Tray menus and tooltips are child popups, so they need blur_popups on the bar.
 	{ match = { namespace = "quickshell:bar" }, ignore_alpha = 0.3, blur = true, blur_popups = true },
@@ -177,16 +183,15 @@ hl.window_rule({
 	size = { "monitor_w*0.6", "monitor_h*0.8" },
 })
 
--- Popups and the veil fade their blur along with the surface, which only the
--- compositor can do. Popups arrive fast and leave faster and plainer; the veil
--- is slow enough to be seen.
+-- Popups arrive fast and leave faster and plainer. Panels and the veil fade on an
+-- even curve, slow at both ends, and leave a little quicker than they come.
 hl.curve("dewdrop_smooth", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.0 } } })
 hl.curve("dewdrop_linear", { type = "bezier", points = { { 1, 1 }, { 1, 1 } } })
-hl.curve("dewdrop_ease", { type = "bezier", points = { { 0.25, 0.1 }, { 0.25, 1.0 } } })
+hl.curve("dewdrop_ease", { type = "bezier", points = { { 0.42, 0.0 }, { 0.58, 1.0 } } })
 hl.animation({ leaf = "fadePopupsIn", enabled = true, speed = 1, bezier = "dewdrop_smooth" })
 hl.animation({ leaf = "fadePopupsOut", enabled = true, speed = 1.2, bezier = "dewdrop_linear" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 4, bezier = "dewdrop_ease" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2.5, bezier = "dewdrop_ease" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.4, bezier = "dewdrop_ease" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.2, bezier = "dewdrop_ease" })
 
 -- Scrolling over the bar's workspaces and dragging a window onto one call into
 -- this, which also keeps the numbered workspaces free of gaps.

@@ -147,10 +147,8 @@ Singleton {
     // --- state ---------------------------------------------------------------
 
     property bool shown: false
-    readonly property int dismissMs: 200
     // Whether the window exists, which is not the same thing as being wanted:
-    // LauncherMenu.qml defocuses and fades when `shown` goes false, so the window
-    // has to outlive the intent by the length of that. See qs.Linger.
+    // it outlives the intent a moment, to pass the focus on. See qs.Linger.
     readonly property bool active: linger.active
     // Once the window is gone, so is the question: left set, the last mode's
     // bindings would keep answering it for nobody (every window title change
@@ -280,8 +278,6 @@ Singleton {
         id: linger
 
         shown: root.shown
-        // Keep the surface alive through the launcher's defocus and fade.
-        hold: root.dismissMs
     }
 
     function toggle(): void {

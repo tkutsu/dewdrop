@@ -31,7 +31,6 @@ ShellRoot {
         function card(id) { return rows().find(r => r.id === id) ?? null; }
         function title(id) { return card(id)?.title ?? ""; }
         function run() {
-            menu.contentAlpha = 1; menu.widthRatio = 1;
             check(!Rivals.ready && card("wallpaperOther") === null && card("notificationsOffRisk") === null, "nothing is said before the look answers");
 
             Rivals.read("OTHERS");

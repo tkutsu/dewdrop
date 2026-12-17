@@ -10,8 +10,12 @@ import qs.src.core
 // The screen-sized surface the launcher or the settings window is drawn on.
 //
 // Both share a transparent drawing layer, keyboard focus while
-// wanted, a first frame at zero for the reveal, and a click outside the
-// box closing it. Each menu chooses its input area.
+// wanted, and a click outside the box closing it. Each menu chooses its
+// input area.
+//
+// Coming and going is the compositor's to animate, as the surface maps and
+// unmaps (hypr/dewdrop.lua): only it can fade the blur along with the glass,
+// and it moves all of it as one, on its own frame clock.
 //
 // Drawn transparent on purpose: hypr/dewdrop.lua's layer rule ignores anything
 // under 0.3 alpha, so only the box on top of this gets blurred and the rest of the
@@ -20,10 +24,10 @@ import qs.src.core
 PanelWindow {
     id: root
 
-    // Whether the box is wanted on screen. Not whether this window exists: the
-    // box animates itself shut, so the surface outlives the intent by the
-    // length of that (see qs.Linger).
+    // Whether the box is wanted on screen. Not whether this window exists: it
+    // stays a moment after it unmaps (see qs.Linger), to pass the focus on.
     required property bool shown
+    visible: root.shown
     // The layer namespace, after "quickshell:". Needs a matching rule in
     // hypr/dewdrop.lua to be blurred.
     required property string name
@@ -34,10 +38,8 @@ PanelWindow {
     // Clicking anywhere that is not the box.
     signal dismissed
 
-    // What the reveal animates off. It has to start false even though the box
-    // is already wanted by the time the window exists — a Behavior does not run
-    // on a property's first value, so without a frame at zero the box would
-    // simply appear at full size.
+    // `shown`, once the window is whole: it is already wanted by the time it
+    // exists, and what starts on opening has to see that change.
     property bool completed: false
     readonly property bool opened: root.completed && root.shown
 
@@ -122,7 +124,7 @@ PanelWindow {
     }
 
     // An exclusive layer has the click outside reach its window but hands the
-    // keyboard back to the window before. So once the keyboard has gone, focus
+    // keyboard back to the window before. So once the layer has gone, focus
     // what was clicked (dewdrop.lua's focus_under_cursor).
     property bool clickedOut: false
 
@@ -141,22 +143,22 @@ PanelWindow {
     Connections {
         target: root.inputItem.Window.window
         function onActiveChanged() {
-            if (root.inputItem.Window.window.active)
-                return;
-            if (root.clickedOut) {
-                root.clickedOut = false;
-                Hyprland.dispatch("focus_under_cursor()");
-            }
-            root.reclaim();
+            if (!root.inputItem.Window.window.active)
+                root.reclaim();
         }
     }
 
     Connections {
         target: Hyprland
-        enabled: root.shown
         function onRawEvent(event: HyprlandEvent): void {
-            if (event.name === "closelayer")
+            if (event.name !== "closelayer")
+                return;
+            if (root.clickedOut && event.data === "quickshell:" + root.name) {
+                root.clickedOut = false;
+                Hyprland.dispatch("focus_under_cursor()");
+            } else {
                 root.reclaim();
+            }
         }
     }
 

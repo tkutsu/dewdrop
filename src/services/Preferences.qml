@@ -12,7 +12,6 @@ Singleton {
     id: root
 
     property bool shown: false
-    readonly property int dismissMs: 200
 
     // Where a popup's gear (SettingsGear) asked the window to open: a page by
     // its title and one of its sections, or "" for all of them, and a row's
@@ -26,14 +25,13 @@ Singleton {
     property string page: ""
     property real scroll: 0
 
-    // Up, or still blurring and fading away.
+    // Up, or only just gone (Linger).
     readonly property bool active: linger.active
 
     Linger {
         id: linger
 
         shown: root.shown
-        hold: root.dismissMs
     }
 
     function toggle(): void {

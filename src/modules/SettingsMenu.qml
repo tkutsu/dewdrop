@@ -30,20 +30,6 @@ OverlayWindow {
     inputItem: box
     onDismissed: Preferences.hide()
 
-    // Match the launcher's width bounce and defocus without scaling the controls.
-    property alias widthRatio: motion.widthRatio
-    property alias contentAlpha: motion.contentAlpha
-    property alias exitBlur: motion.exitBlur
-    readonly property real extraWidth: root.boxWidth * (root.widthRatio - 1)
-    readonly property bool presenting: root.opened || root.contentAlpha > 0
-
-    LauncherMotion {
-        id: motion
-        opened: root.opened
-        dismissMs: Preferences.dismissMs
-    }
-
-
     property int page: 0
     property string query: ""
     // The Apps list's own search (SettingSearch), which a new page, a search
@@ -1127,8 +1113,6 @@ OverlayWindow {
         y: box.y
         width: box.width
         height: box.height
-        visible: root.presenting
-        opacity: root.contentAlpha
         offset.y: Theme.shadowY
         radius: box.radius
         blur: Theme.shadowBlur
@@ -1138,23 +1122,13 @@ OverlayWindow {
     Rectangle {
         id: box
 
-        x: Math.round((root.width - root.boxWidth - root.extraWidth) / 2)
+        x: Math.round((root.width - root.boxWidth) / 2)
         y: Math.round((root.height - root.boxHeight) / 2)
-        width: Math.round(root.boxWidth + root.extraWidth)
+        width: root.boxWidth
         height: root.boxHeight
-        visible: root.presenting
         clip: true
         radius: Theme.panelRadius
         color: Theme.frostOver(under.luma)
-
-        // Keep the glass above the compositor's blur cutoff until the final fade.
-        layer.enabled: root.exitBlur > 0
-        layer.effect: MultiEffect {
-            blurEnabled: true
-            blurMax: 16
-            blur: root.exitBlur
-            opacity: 1 - Math.max(0, (root.exitBlur - 0.4) / 0.6)
-        }
 
         Rim {
             anchors.fill: parent
@@ -1170,11 +1144,7 @@ OverlayWindow {
         Item {
             id: content
 
-            // Animate the surrounding glass without rewrapping the settings text.
-            x: Math.round((box.width - width) / 2)
-            width: root.boxWidth
-            height: root.boxHeight
-            opacity: root.contentAlpha
+            anchors.fill: parent
 
             // The page's keys (pageKey above), with the focus here while they
             // walk it, and Escape from anywhere in the box.
