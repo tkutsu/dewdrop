@@ -10,9 +10,10 @@ import "../lib/Fuzzy.js" as Fuzzy
 Singleton {
     id: root
 
-    // [{ char, name, words }], read from assets/emoji.json the first time the
-    // mode opens and kept: unlike the clipboard, it cannot change while the
-    // shell is running. See scripts/emoji-data.py for where it comes from.
+    // [{ char, name, words, starts }], read from assets/emoji.json the first
+    // time the mode opens and kept: unlike the clipboard, it cannot change
+    // while the shell is running. See scripts/emoji-data.py for where it
+    // comes from.
     property var entries: []
 
     // Every typed word has to begin a word of the emoji's name or keywords.
@@ -33,8 +34,6 @@ Singleton {
                 if (s > best)
                     best = s;
             }
-            if (!best)
-                return null;
             total += best;
         }
         return total;
@@ -47,15 +46,17 @@ Singleton {
             return [Launcher.noteRow(Theme.glyph.launcher, "No emoji list", "assets/emoji.json is missing")];
 
         const terms = query.split(/\s+/).filter(t => t.length).map(t => Fuzzy.prepQuery(t));
+        // Most entries hold no word starting this way, and one string search
+        // a term says so; scoring all two thousand takes several frames a key.
+        const starts = terms.map(t => " " + t);
         const scored = [];
         root.entries.forEach((e, i) => {
-            const m = root.score(terms, e);
-            if (m === null)
+            if (!starts.every(t => e.starts.includes(t)))
                 return;
             // Among equal matches the shorter name is the plainer emoji
             // ("red heart" before "heart with arrow", "fire" before "fire
             // engine"), then Unicode's order, faces before flags.
-            scored.push({ s: m + Launcher.frecencyWeight * Math.log2(1 + Launcher.frecency("emoji:" + e.char)) - e.name.length * 0.01 - i * 1e-5, e });
+            scored.push({ s: root.score(terms, e) + Launcher.frecencyWeight * Math.log2(1 + Launcher.frecency("emoji:" + e.char)) - e.name.length * 0.01 - i * 1e-5, e });
         });
         scored.sort((a, b) => b.s - a.s);
         return scored.slice(0, Launcher.maxResults).map(x => ({
@@ -79,13 +80,18 @@ Singleton {
         onLoadFailed: file.loaded = true
         onLoaded: {
             try {
-                root.entries = JSON.parse(file.text()).map(([char, name, keywords]) => ({
-                    char,
-                    // CLDR writes names in lower case; a row reads as a sentence.
-                    name: name.charAt(0).toUpperCase() + name.slice(1),
-                    words: Fuzzy.prepQuery(name).split(/[\s:,]+/).filter(w => w).map(w => [w, true])
-                        .concat(Fuzzy.prepQuery(keywords).split(/\s+/).filter(w => w).map(w => [w, false]))
-                }));
+                root.entries = JSON.parse(file.text()).map(([char, name, keywords]) => {
+                    const words = Fuzzy.prepQuery(name).split(/[\s:,]+/).filter(w => w).map(w => [w, true])
+                        .concat(Fuzzy.prepQuery(keywords).split(/\s+/).filter(w => w).map(w => [w, false]));
+                    return {
+                        char,
+                        // CLDR writes names in lower case; a row reads as a sentence.
+                        name: name.charAt(0).toUpperCase() + name.slice(1),
+                        words,
+                        // Every word behind a space, so " par" finds one that starts so.
+                        starts: words.map(([word]) => " " + word).join("")
+                    };
+                });
             } catch (e) {
                 root.entries = [];
             }

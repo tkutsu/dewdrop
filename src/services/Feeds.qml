@@ -39,8 +39,8 @@ Singleton {
     readonly property string api: "https://www.googleapis.com/youtube/v3"
     readonly property string web: "https://www.youtube.com/feed/subscriptions"
 
-    // Check public feeds often; paid fallbacks have their own cooldown.
-    readonly property int pollMs: 5 * 60000
+    // A request a channel each time, so no more often than new videos matter.
+    readonly property int pollMs: 15 * 60000
     readonly property int retryMs: 2 * 60000
     // How far back videos look, and how many rows a feed shows at a time.
     readonly property int days: Settings.feedDays
@@ -53,7 +53,8 @@ Singleton {
     // asked instead, and how long the subscriptions and a handle that names
     // no channel are believed. A video the API did not return (private,
     // removed, still processing) is asked about again after `staleMs` too.
-    readonly property int staleMs: 15 * 60000
+    // Just under a poll, so it is always the next one that asks.
+    readonly property int staleMs: root.pollMs - 60000
     readonly property int subscriptionsMs: 6 * 3600000
     readonly property int unknownHandleMs: 24 * 3600000
 
