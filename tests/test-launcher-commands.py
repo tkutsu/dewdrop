@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """List the closest commands from a shell's history in the > mode, and run one."""
 
+import json
 import shutil
 import subprocess
 import tempfile
@@ -50,6 +51,7 @@ ShellRoot {
             Launcher.runs["complete-command"]();
             check(Launcher.query === ">git checkout main" && Launcher.index === 0 && Launcher.shown, "completing puts the command in the query");
 
+            console.log("ARGV: " + JSON.stringify(LauncherCommands.shellRunning("cd /usr/share")));
             Launcher.query = ">echo 'a b'";
             Launcher.runAction(Launcher.actionIndex);
             check(!Launcher.shown && Launcher.frecency("command:echo 'a b'") > 0, "Enter runs, closes and remembers");
@@ -98,6 +100,13 @@ def run(shell):
         print(shell, output, sep="\n", end="")
         errors = ("FAIL:", "TypeError:", "ReferenceError:", "Unable to assign", "Binding loop")
         assert result.returncode == 0 and "PASS: commands complete" in output and not any(e in output for e in errors), output
+
+        # The shell outlives the command, where the command left it.
+        if shutil.which(shell):
+            argv = json.loads(output.split("ARGV: ")[1].splitlines()[0])
+            left = subprocess.run(argv, env=env, input="pwd\n", capture_output=True, text=True, timeout=20)
+            assert "/usr/share\n" in left.stdout, left
+            print(f"PASS: {shell} prompts where the command left it")
 
 
 if __name__ == "__main__":

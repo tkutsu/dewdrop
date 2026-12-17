@@ -64,13 +64,23 @@ Singleton {
         root.inMode = false;
     }
 
-    // Held open once the command ends, which would otherwise take its output
-    // with it. "(floating)" is for a window rule to match. Hyprland starts it,
-    // for the session's environment rather than the bar's own.
+    // The shell that runs the command and then prompts, as though it had been
+    // typed there: a cd holds, and an error or a Ctrl+C still ends at the
+    // prompt. Only fish takes a command to run first. The others run it and
+    // become a fresh shell; the trap keeps a Ctrl+C from ending them before.
+    function shellRunning(command: string): var {
+        if (root.shell.endsWith("/fish"))
+            return [root.shell, "-C", command];
+        return [root.shell, "-ic", 'trap : INT; eval "$1"; exec "$0" -i', root.shell, command];
+    }
+
+    // An ordinary terminal, with no title of its own, so the shell names it and
+    // it tiles like any other. Hyprland starts it, for the session's
+    // environment rather than the bar's own.
     function activate(r, mode): bool {
         if (r?.kind !== "command")
             return false;
-        const run = Settings.inTerminal([root.shell, "-ic", r.title], r.title + " (floating)", true);
+        const run = Settings.inTerminal(root.shellRunning(r.title), "", false);
         Hyprland.dispatch(HyprExec.dispatch(run, "{}", Settings.home));
         // Counted after the box has gone, so the list does not re-rank under
         // the exit.
