@@ -302,6 +302,8 @@ Singleton {
         }
         if (!root.shown)
             root.show();
+        if (!root.shown)
+            return;
         root.query = prefix;
         // Whether anything hears this depends on whether show() built the
         // window before returning, which is the loader's business and not
@@ -310,7 +312,11 @@ Singleton {
         root.queryReplaced(prefix);
     }
 
+    // Not over the lock: the curtain that covers a sleep is only a layer, and
+    // this one would open on top of it with the keyboard.
     function show(): void {
+        if (Lock.guarded)
+            return;
         OpenPopup.dismiss();
         root.rankingNow = Date.now();
         root.query = "";

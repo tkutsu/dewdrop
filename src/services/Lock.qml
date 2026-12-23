@@ -84,6 +84,7 @@ Singleton {
             return;
         if (kept.phase === "") {
             Launcher.hide();
+            Preferences.hide();
             OpenPopup.dismiss();
             root.password = "";
             root.message = "";

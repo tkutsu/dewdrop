@@ -20,6 +20,7 @@ MOCKS = {
         property string trouble: ""
         function ensure() {}''',
     "Preferences": "property bool shown: false",
+    "Lock": "property bool guarded: false",
     "Hyprland": '''property var toplevels: ({values: []})
         property string launched: ""
         function dispatch(command) {

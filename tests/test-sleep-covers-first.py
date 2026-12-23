@@ -43,8 +43,14 @@ ShellRoot {
                 // kept phase load first.
                 check(Lock.phase === "", "starts unlocked");
                 wait(300);
+                Preferences.shown = true;
                 Power.run("--suspend");
                 check(Lock.phase === "cover" && Lock.sleeping && !Lock.held, "sleep covers the screen, no lock yet");
+                check(!Preferences.shown, "the settings window closes under the cover");
+                Preferences.toggle();
+                Launcher.toggle();
+                Launcher.openWith("@");
+                check(!Preferences.shown && !Launcher.shown && Launcher.query === "", "neither it nor the launcher opens over the cover");
                 wait(300);
                 check(sleeps() === 0, "no sleep while the cover fades in");
                 tryVerify(() => sleeps() === 1, 1500);
@@ -94,7 +100,7 @@ def main():
         result = subprocess.run(['qs', '-p', str(target), '--no-color'], env=shell_env(target), capture_output=True, text=True, timeout=30)
         output = result.stdout + result.stderr
         print(output, end='')
-        assert output.count('PASS:') == 9 and not any(error in output for error in (
+        assert output.count('PASS:') == 11 and not any(error in output for error in (
             'FAIL:', 'TypeError:', 'ReferenceError:', 'Unable to assign', 'Binding loop')), output
 
 

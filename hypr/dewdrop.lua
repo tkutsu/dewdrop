@@ -157,8 +157,9 @@ hl.config({
 --
 -- `order` stacks surfaces that share the overlay layer: the launcher and the
 -- settings window over other apps' overlays (kitty's quick access terminal
--- would otherwise draw over them when it opens later), and the password panel
--- over everything, since a password can be asked for at any time.
+-- would otherwise draw over them when it opens later), the password panel over
+-- those, since a password can be asked for at any time, and the lock screen's
+-- curtain over everything.
 local layer_rules = {
 	{ match = { namespace = "quickshell:launcher" }, ignore_alpha = 0.3, blur = true, animation = "popin 97%", order = 1 },
 	{ match = { namespace = "quickshell:veil" }, blur = true, animation = "fade" },
@@ -167,7 +168,7 @@ local layer_rules = {
 	{ match = { namespace = "quickshell:bar" }, ignore_alpha = 0.3, blur = true, blur_popups = true },
 	{ match = { namespace = "quickshell:backdrop" }, animation = "none" },
 	-- The lock screen's curtain fades itself, in step with the lock.
-	{ match = { namespace = "quickshell:curtain" }, animation = "none" },
+	{ match = { namespace = "quickshell:curtain" }, animation = "none", order = 3 },
 }
 for _, rule in ipairs(layer_rules) do
 	hl.layer_rule(rule)

@@ -8,8 +8,8 @@ import qs.src.services
 // each, its name under it. They
 // run what the launcher's power rows run (Power.qml). Restart and Shut Down
 // end whatever is open, so they arm on the first press and act on the second,
-// and the pointer leaving one disarms it; Sleep goes at once, and the lock is
-// still up when the machine wakes.
+// and the pointer leaving one disarms it. Sleep takes one press: the curtain
+// covers the screen, and the lock is back as the machine wakes (Lock.qml).
 Row {
     id: root
 

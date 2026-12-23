@@ -34,8 +34,9 @@ Singleton {
         shown: root.shown
     }
 
+    // Not over the lock, as the launcher is not (Launcher.show).
     function toggle(): void {
-        root.shown = !root.shown;
+        root.shown = !root.shown && !Lock.guarded;
     }
 
     function open(page: string, section: string, row: string): void {
