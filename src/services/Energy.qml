@@ -96,6 +96,20 @@ Singleton {
             .map(minutes => ({ value: minutes, label: say(minutes) }));
     }
 
+    // Quickshell 0.3.2 can close its Wayland connection before it destroys
+    // these monitors: when the bar quits during a hot reload, or after one
+    // that failed. Destroying one then crashes, and the crash handler starts
+    // the bar again. Turned off as the bar quits, they are gone in time.
+    property bool quitting: false
+
+    Connections {
+        target: Qt.application
+
+        function onAboutToQuit() {
+            root.quitting = true;
+        }
+    }
+
     // A timeout of 0 would report idle at once, so Never turns the monitor
     // off instead.
     //
@@ -105,7 +119,7 @@ Singleton {
     // its timer), this one would never send "on", and a key press doesn't
     // wake the screen by itself, so it sends that first.
     IdleMonitor {
-        enabled: Settings.displayOffMinutes > 0 && !Caffeine.active
+        enabled: Settings.displayOffMinutes > 0 && !Caffeine.active && !root.quitting
         timeout: Settings.displayOffMinutes * 60
         respectInhibitors: true
         onIsIdleChanged: Hyprland.dispatch(`hl.dsp.dpms({ action = "${isIdle ? "off" : "on"}" })`)
@@ -114,7 +128,7 @@ Singleton {
     }
 
     IdleMonitor {
-        enabled: Settings.sleepMinutes > 0 && !Caffeine.active
+        enabled: Settings.sleepMinutes > 0 && !Caffeine.active && !root.quitting
         timeout: Settings.sleepMinutes * 60
         respectInhibitors: true
         onIsIdleChanged: if (isIdle)

@@ -46,6 +46,9 @@ ShellRoot {
             } else {
                 check(!display.enabled && Energy.sent.length === count, "Caffeine on a lit screen sends nothing");
                 check(!Energy.sent.includes("suspend"), "nothing suspends");
+                Caffeine.turn(false);
+                Energy.quitting = true;
+                check(!display.enabled && !sleep.enabled, "both timers are gone before the bar quits");
                 console.log("DONE");
                 Qt.quit();
             }
