@@ -209,7 +209,7 @@ BarItem {
             property int widest: 0
             readonly property int measured: icon.span ? icon.inkWidth : 0
             onMeasuredChanged: widest = Math.max(widest, measured)
-            readonly property int slot: Math.max(widest, measured) || icon.inkWidth
+            readonly property int slot: widest || icon.inkWidth
 
             FittedIcon {
                 id: icon
