@@ -24,6 +24,7 @@ QtObject {
     property var availableSources: []
     property var outStreams: []
     property var streams: []
+    property var apps: []
     property var source: null
     property var sink: null
     property int micVolume: 0
@@ -152,8 +153,7 @@ ShellRoot {
                 scroll(120);test.wait(30);
                 audio.togglePopup();test.wait(30);
                 check(audio.popupOpen && !hud.open, "opening the full menu dismisses mini feedback");
-                const master = row(audio.popupItem.contentItem);
-                const masterSlider = master.children.find(child => child.name === 'Output volume');
+                const masterSlider = slider(audio.popupItem.contentItem);
                 check(masterSlider.rotation === 0 && masterSlider.width > masterSlider.height,
                     "full sound popover keeps its horizontal slider");
                 test.mouseWheel(masterSlider, masterSlider.width / 2, masterSlider.height / 2, 0, 60);

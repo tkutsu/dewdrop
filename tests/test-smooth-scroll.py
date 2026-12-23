@@ -46,29 +46,23 @@ ShellRoot {
             wait(100);
             list.contentY = list.originY - list.topMargin;
             const start = list.contentY;
-            const startedAt = Date.now();
             mouseWheel(list, list.width / 2, list.height / 2, 0, -120);
-            const immediate = list.contentY;
-            wait(32);
-            const first = list.contentY;
-            const firstAt = Date.now();
-            wait(32);
-            const second = list.contentY;
-            const secondAt = Date.now();
-            console.log("WHEEL: " + [start, immediate, first, second]);
-            check(Math.abs(immediate - start) < 1, "wheel starts without a position jump");
-            check(first > start && second > first, "wheel moves across successive frames");
-            check((second - first) / (secondAt - firstAt) > (first - start) / (firstAt - startedAt), "wheel accelerates after starting");
-            wait(120);
-            const middle = list.contentY;
-            const middleAt = Date.now();
-            wait(48);
-            const late = list.contentY;
-            const lateAt = Date.now();
-            wait(48);
-            check((list.contentY - late) / (Date.now() - lateAt) < (late - middle) / (lateAt - middleAt), "wheel decelerates before stopping");
-            wait(500);
-            check(list.contentY > second, "wheel eases into its resting position");
+            check(Math.abs(list.contentY - start) < 1, "wheel starts without a position jump");
+            // Every step of the glide, then its speed over the first, middle
+            // and last fifth of the way: single frames are too short to time.
+            // The list rests on whole pixels, so a step can round back by one.
+            const trace = [{ t: Date.now(), y: list.contentY }];
+            const record = () => trace.push({ t: Date.now(), y: list.contentY });
+            list.contentYChanged.connect(record);
+            wait(700);
+            list.contentYChanged.disconnect(record);
+            const way = list.contentY - start;
+            const reached = part => trace.find(p => p.y - start >= way * part - 0.01).t;
+            const speeds5 = [[0, 0.2], [0.4, 0.6], [0.8, 1]].map(([from, to]) => way * 0.2 / Math.max(1, reached(to) - reached(from)));
+            console.log("WHEEL: " + trace.length + " steps, " + speeds5);
+            check(trace.length > 5 && trace.every((p, i) => i === 0 || p.y > trace[i - 1].y - 1), "wheel moves across successive frames");
+            check(speeds5[1] > speeds5[0], "wheel accelerates after starting");
+            check(speeds5[2] < speeds5[1], "wheel decelerates before stopping");
             const rest = list.contentY;
             check(Math.abs(rest - start - 120) < 1, "one notch reaches its full scroll distance");
             mouseWheel(list, list.width / 2, list.height / 2, 0, -120);

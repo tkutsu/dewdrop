@@ -13,6 +13,7 @@ QML = r'''import QtQuick
 import QtQuick.Layouts
 import QtTest
 import Quickshell
+import qs.src.bar
 import qs.src.core
 import qs.src.components
 import qs.src.modules
@@ -22,6 +23,7 @@ ShellRoot {
         implicitWidth: 1800; implicitHeight: 100
         Item {
             id: host; anchors.fill: parent
+            property string time: "7:15 PM"
             Pill {
                 id: clockPill; side: Pill.Side.Centre; drawsSlab: false
                 order: ["time", "audio", "bell"]; moduleGap: Theme.gap + 3
@@ -30,7 +32,7 @@ ShellRoot {
                 BarItem {
                     id: timeClock; settingsKey: "time"; visibilityKey: "time"
                     Layout.leftMargin: -1; Layout.rightMargin: -1
-                    RollingText { Layout.fillHeight: true; tightWidth: true; text: "7:15 PM"; smallRanges: [{start: 5, end: 7}] }
+                    RollingText { Layout.fillHeight: true; tightWidth: true; text: host.time; smallRanges: [{start: host.time.length - 2, end: host.time.length}] }
                 }
                 NotificationBell { id: bell; settingsKey: "bell"; visibilityKey: "bell"; stowed: quiet }
             }
@@ -67,12 +69,10 @@ ShellRoot {
                 Notifications.waiting = 1; wait(700);
                 settled("bell visible with a pinned time anchor");
                 const initial = clockPill.x;
-                const width = clockPill.width;
-                // With nothing pinned the whole pill centres, so the bell's
-                // width moves it off the time. Positions animate once the
-                // startup grace is over.
+                // The pill is centred on the time, so a longer one moves its
+                // left edge. Positions animate once the startup grace is over.
                 tryVerify(() => clockPill._positionReady, Theme.startMs + 500);
-                Settings.user = Object.assign({}, Settings.user, {drawerPins: {}});
+                host.time = "10:15 PM";
                 let moving = false, fractional = false;
                 for (let i = 0; i < 35; i++) {
                     wait(16);
@@ -83,8 +83,7 @@ ShellRoot {
                 }
                 check(moving && fractional && clockPill.x !== initial,
                     "existing transition keeps smooth fractional motion between aligned endpoints");
-                settled("whole pill centred with nothing pinned");
-                check(clockPill.width === width, "pixel alignment preserves layout widths");
+                settled("centred on a longer time");
                 const final = clockPill.x; wait(150);
                 check(clockPill.x === final, "no delayed correction after settling");
                 Notifications.waiting = 0; wait(700); settled("return to one central module");
@@ -119,7 +118,7 @@ def main():
         icon = target / "src/components/FittedIcon.qml"
         icon.write_text(icon.read_text().replace("id: image", 'id: image; objectName: "alignmentImage"'))
         source = (ROOT / "src/bar/Bar.qml").read_text()
-        start = source.index("        readonly property var clockItems:")
+        start = source.index("        readonly property var anchorItems:")
         # Up to animatePosition, which reads the bar's own bell and notice.
         end = source.index("        animatePosition:", start)
         (target / "shell.qml").write_text(QML.replace("CENTRAL_ANCHOR", source[start:end]))
