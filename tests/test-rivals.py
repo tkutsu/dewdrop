@@ -47,7 +47,7 @@ ShellRoot {
             check(title("polkitOther") === "polkit-kde Asks for Passwords", "polkit: " + title("polkitOther"));
             check(!card("wallpaperParallax").enabled && !card("ephemeralNotificationApps").enabled && !card("lockNotifications").enabled,
                 "rows for a job left to another app are dimmed");
-            check(!Polkit.registered, "no agent while polkit is left to another app");
+            check(Polkit.starts === 0, "no agent while polkit is left to another app");
 
             // Left to nobody.
             Rivals.read("NONE");
@@ -55,7 +55,6 @@ ShellRoot {
                 "with nobody else doing them, the unseen jobs warn");
 
             // Both doing each.
-            console.log("MARK: jobs on");
             for (const key of ["wallpaperEnabled", "notificationsEnabled", "polkitEnabled", "lockEnabled"])
                 Settings.set(key, true);
             Rivals.read("OTHERS");
@@ -64,6 +63,14 @@ ShellRoot {
             check(title("notificationsOther") === "mako Has Them", "notifications on: " + title("notificationsOther"));
             check(title("polkitOther") === (Polkit.registered ? "polkit-kde Is Running Too" : "polkit-kde Asks for Passwords"), "polkit on: " + title("polkitOther"));
             check(card("notificationsOffRisk") === null && card("polkitOffRisk") === null && card("wallpaperParallax").enabled, "and nothing warns or dims");
+
+            // An agent that lost the job at startup, to one Settings never saw.
+            Rivals.read("NONE");
+            const starts = Polkit.starts;
+            Rivals.read("NONE");
+            check(Polkit.starts === starts + 1, "an unregistered agent starts afresh whenever nobody else is found");
+            Rivals.read("OTHERS");
+            check(Polkit.starts === starts + 1, "and not while another has the job");
             console.log("PASS: rivals complete");
             Qt.quit();
         }
@@ -81,6 +88,16 @@ def main():
         source = rivals.read_text()
         assert source.count("        look.running = true;") == 1
         rivals.write_text(source.replace("        look.running = true;", "", 1))
+        # An agent that never gets the job, and counts its starts.
+        polkit = target / "src/services/Polkit.qml"
+        source = polkit.read_text()
+        assert source.count("        PolkitAgent {}") == 1 and source.count("    id: root\n") == 1
+        polkit.write_text(source.replace("        PolkitAgent {}", """        QtObject {
+            property var flow: null
+            property bool isActive: false
+            property bool isRegistered: false
+            Component.onCompleted: root.starts++
+        }""").replace("    id: root\n", "    id: root\n    property int starts: 0\n"))
         menu = target / "src/modules/SettingsMenu.qml"
         menu.write_text(menu.read_text().replace('layer.enabled: contentHeight + topMargin + bottomMargin > height', 'layer.enabled: false'))
         (target / "src/components/OverlayWindow.qml").write_text('import QtQuick\nimport QtQuick.Window\nWindow { required property bool shown; required property string name; required property Item inputItem; signal dismissed; readonly property bool opened: shown; width: 1100; height: 800; visible: true }')
@@ -93,9 +110,6 @@ def main():
         print(output, end="")
         assert result.returncode == 0 and "PASS: rivals complete" in output and not any(
             error in output for error in ("FAIL:", "TypeError:", "ReferenceError:", "Unable to assign", "Binding loop")), output
-        # Polkit's agent tries to register only once it is turned on.
-        polkit = output.find("quickshell.service.polkit")
-        assert polkit == -1 or polkit > output.index("MARK: jobs on"), "an agent registered while polkit was off"
 
 
 if __name__ == "__main__":

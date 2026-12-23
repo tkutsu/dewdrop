@@ -68,7 +68,7 @@ Each of the bar's desktop-wide jobs can be left to the app you already use, with
 | Notifications | Notifications > Notification Centre > Show Notifications | mako, dunst, swaync, fnott |
 | Password prompts | Apps > Administrator Passwords > Ask for Passwords | polkit-kde, hyprpolkitagent, polkit-gnome, lxpolkit |
 
-When Settings finds one of these running, or in hypridle's `lock_cmd`, it names it under the switch. With the wallpaper left to another app, the lock screen still shows the picture picked in Settings, and the bar's glass shows a plain tint, since it can only see through to a wallpaper it draws itself. Only one app can take notifications or password prompts, so whichever starts first gets them. Once Settings finds the other app has quit, the bar takes them back.
+When Settings finds one of these running, or in hypridle's `lock_cmd`, it names it under the switch. With the wallpaper left to another app, the lock screen still shows the picture picked in Settings, and the bar's glass shows a plain tint, since it can only see through to a wallpaper it draws itself. Only one app can take notifications or password prompts, so whichever starts first gets them. Once the other app quits, the bar takes notifications at once, and password prompts the next time you open Settings.
 
 ## Icons
 

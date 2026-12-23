@@ -24,6 +24,8 @@ Singleton {
     property string lock: ""
     // Whether the first look has answered, so nothing is said before it has.
     property bool ready: false
+    // Each look's answer is in, changed or not.
+    signal looked
 
     // Program names, as they run, and the name each goes by when it differs.
     readonly property var daemons: ({
@@ -56,6 +58,7 @@ Singleton {
         const commands = (hypridle ?? "").replace(/#.*/g, "");
         root.lock = root.lockers.find(name => new RegExp(`(^|[\\s/;|&])${name}\\b`, "m").test(commands)) ?? "";
         root.ready = true;
+        root.looked();
     }
 
     Process {

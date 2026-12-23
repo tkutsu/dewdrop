@@ -532,9 +532,8 @@ Singleton {
     Component.onCompleted: saved.text()
 
     // Only one app can take notifications at a time, so none while Settings
-    // leaves them to another. One that took them first keeps them, and this
-    // server gets nothing; once Settings finds that app gone, this one starts
-    // afresh to take them back. Never while it holds any: then it has them.
+    // leaves them to another. One that took them first keeps them until it
+    // quits, and Quickshell then takes them for this server by itself.
     LazyLoader {
         id: server
 
@@ -549,16 +548,6 @@ Singleton {
             imageSupported: true
 
             onNotification: n => root.receive(n)
-        }
-    }
-    Connections {
-        target: Rivals
-
-        function onNotificationsChanged() {
-            if (Rivals.notifications === "" && server.active && root.count === 0) {
-                server.active = false;
-                server.active = Qt.binding(() => Settings.notificationsEnabled);
-            }
         }
     }
 

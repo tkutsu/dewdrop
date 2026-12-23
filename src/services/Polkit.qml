@@ -12,8 +12,8 @@ import qs.src.core
 //
 // One agent per session, so another one already running (polkit-kde, lxpolkit)
 // keeps the job and this stays unregistered: nothing shows, nothing breaks.
-// None at all while Settings leaves the job to another. Once Settings finds
-// the other gone, an unregistered agent starts afresh to take the job.
+// None at all while Settings leaves the job to another. Whenever Settings looks
+// and finds no other, an unregistered agent starts afresh to take the job.
 // Requests that arrive while one is up wait their turn.
 Singleton {
     id: root
@@ -33,7 +33,7 @@ Singleton {
     Connections {
         target: Rivals
 
-        function onPolkitChanged() {
+        function onLooked() {
             if (Rivals.polkit === "" && agent.active && !root.registered) {
                 agent.active = false;
                 agent.active = Qt.binding(() => Settings.polkitEnabled);
