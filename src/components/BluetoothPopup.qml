@@ -24,10 +24,10 @@ Popup {
     }
 
     function detail(device): string {
+        if (Bluetooth.connectFailed(device))
+            return device.paired ? "Couldn't Connect" : "Couldn't Pair";
         if (!device.paired)
             return "Pair";
-        if (Bluetooth.connectFailed(device))
-            return "Couldn't Connect";
         const battery = Bluetooth.battery(device);
         return device.connected && battery >= 0 ? battery + "%" : "";
     }

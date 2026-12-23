@@ -23,6 +23,7 @@ ShellRoot {
         property bool paired: true
         property bool connected: false
         property bool pairing: false
+        property bool trusted: false
         property int state: BlueZ.BluetoothDeviceState.Disconnected
         // BlueZ still paging from an earlier try refuses at once.
         property bool busy: false
@@ -33,6 +34,8 @@ ShellRoot {
             if (busy) state = BlueZ.BluetoothDeviceState.Disconnected;
         }
         function disconnect() { connected = false; state = BlueZ.BluetoothDeviceState.Disconnected; }
+        function pair() { pairing = true; }
+        function cancelPair() { pairing = false; }
     }
     QtObject {
         id: adapter
@@ -116,6 +119,25 @@ ShellRoot {
                 Bluetooth.powered = false;
                 until(() => !Bluetooth.connecting(headphones), "turning Bluetooth off ends the retries");
                 check(!Bluetooth.connectFailed(headphones), "turning Bluetooth off is not a failure");
+                Bluetooth.powered = true;
+                reset();
+
+                headphones.paired = false;
+                Bluetooth.activate(headphones);
+                check(headphones.pairing && !Bluetooth.connectFailed(headphones), "pairing is not a failure");
+                headphones.pairing = false;
+                check(Bluetooth.connectFailed(headphones), "a pairing that ends unpaired fails");
+                Bluetooth.activate(headphones);
+                check(headphones.pairing && !Bluetooth.connectFailed(headphones), "clicking again pairs afresh");
+                Bluetooth.activate(headphones);
+                check(!headphones.pairing && !Bluetooth.connectFailed(headphones), "calling a pairing off is not a failure");
+                Bluetooth.activate(headphones);
+                headphones.paired = true;
+                check(headphones.trusted && headphones.calls === 1 && Bluetooth.connecting(headphones), "a paired device connects");
+                headphones.pairing = false;
+                headphones.state = BlueZ.BluetoothDeviceState.Disconnected;
+                headphones.busy = true;
+                until(() => Bluetooth.connectFailed(headphones), "a connect after pairing that comes to nothing fails");
                 console.log("PASS: Bluetooth connect attempts");
             } catch (error) { console.log("FAIL: " + error + "\n" + error.stack); }
             Mock.MockBluetooth.defaultAdapter = null;

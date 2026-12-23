@@ -121,13 +121,17 @@ Singleton {
             device.disconnect();
         else if (device.paired)
             connect(device);
-        else if (device.pairing)
+        else if (device.pairing) {
+            // Called off, not failed.
+            if (root.pairCleanup[device.address])
+                root.pairCleanup[device.address]();
             device.cancelPair();
+        }
         else
             pair(device);
     }
 
-    // Addresses whose last click to connect ended without a connection:
+    // Addresses whose last click to connect or pair came to nothing:
     // headphones still in their case, or held by a phone. Quickshell only
     // logs why, and a row that quietly goes back to Connect reads as nothing
     // having happened. A device that turns up connected after all wins.
@@ -235,9 +239,10 @@ Singleton {
             if (device.paired) {
                 cleanup();
                 device.trusted = true;
-                device.connect();
+                root.connect(device);
             } else if (!device.pairing) {
                 cleanup();
+                root.mark("failed", key, true);
             }
         };
         root.pairCleanup[key] = cleanup;
